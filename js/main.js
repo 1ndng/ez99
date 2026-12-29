@@ -1,0 +1,153 @@
+// 首頁、劇情進度、共用工具。六款遊戲在 js/games/。
+const Games = {};
+const Main = (() => {
+  const T = window.T, IDS = ['runner', 'date', 'cook', 'dress', 'pet', 'beat'], KEY = 'p6-save';
+  const app = document.getElementById('app');
+  const fresh = loop => ({
+    v: 1, loop: !!loop, thanks: false,
+    // first：初次異常階段　fix：六款全部維修中　second：第二階段　admin：開放修改權限
+    phase: 'first', read: false, last: null, secs: 0,
+    // plays 遊玩次數　glitch 遇過幾次初次異常　broken 維修中　seen 看過第二階段
+    g: Object.fromEntries(IDS.map(i => [i, { plays: 0, glitch: 0, broken: false, seen: false, best: 0 }])),
+  });
+  let S = fresh();
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.v === 1) S = o; } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+  const t = (s, v = {}) => s.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const bg = k => `background-image:url("${art(k)}")`;
+  let cur = null;
+  setInterval(() => { if (!document.hidden) { S.secs += 5; if (S.secs % 30 === 0) save(); } }, 5000);
+
+  // 彈出方塊；按鈕是 [文字, 動作, 樣式]
+  const popup = ({ title, pic, lines = [], small, buttons }) => {
+    const v = document.createElement('div'); v.className = 'veil';
+    v.innerHTML = `<div class="win" role="dialog">${title ? `<header>${title}</header>` : ''}<div class="in">${pic ? img(pic) : ''}${lines.map(x => `<p>${x}</p>`).join('')}${small ? `<small>${small}</small>` : ''}<div class="bs">${buttons.map((b, i) => `<button data-i="${i}" class="${b[2] || ''}">${b[0]}</button>`).join('')}</div></div></div>`;
+    v.onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.fx('tap'); v.remove(); buttons[b.dataset.i][1]?.(); };
+    app.append(v); return v;
+  };
+
+  const intro = () => {
+    app.innerHTML = `<div class="intro" style='${bg('tile')}'></div>`;
+    const lines = S.loop ? T.intro.again : T.intro.lines;
+    const v = popup({ title: T.intro.title, pic: 'mascot', lines, small: S.loop ? T.intro.againNotice : T.intro.notice, buttons: [[T.intro.start, home, 'main']] });
+    v.style.background = 'none';
+  };
+
+  const news = () => {
+    const H = T.home;
+    if (S.thanks) return H.thanksNews.map(x => [x]);
+    if (S.loop) return H.normal.map(x => [x]);
+    if (S.phase === 'fix') return S.read ? [[H.adminRead, 'notice'], [H.noGames]] : [[H.adminUnread, 'notice'], ...IDS.map(i => [t(H.broken, { name: T.names[i] })])];
+    if (S.phase === 'second') return H.fixed.map(x => [x]);
+    if (S.phase === 'admin') return H.alert.map(x => [x, 'bad']);
+    const a = IDS.flatMap(i => S.g[i].broken ? [[t(H.broken, { name: T.names[i] })]] : S.g[i].glitch ? [[t(H.retry, { name: T.names[i] }), 'bad']] : []);
+    return a.length ? a : H.news.map(x => [x]);
+  };
+
+  function home() {
+    cur?.kill(); cur = null;
+    let arrived = false;
+    if (!S.loop) {
+      if (S.phase === 'first' && IDS.every(i => S.g[i].broken)) { S.phase = 'fix'; S.read = false; arrived = true; }
+      if (S.phase === 'second' && IDS.every(i => S.g[i].seen)) S.phase = 'admin';
+    }
+    save();
+    const H = T.home, empty = S.phase === 'admin', best = S.g.runner.best + S.g.beat.best;
+    const rank = [[H.you, best], [T.names.runner, 9800], [T.names.beat, 7600]].sort((a, b) => b[1] - a[1]);
+    app.innerHTML = `<div class="url"><span>${T.site.url}</span><button id="snd">${Snd.on ? T.site.soundOn : T.site.soundOff}</button></div>
+    <div class="home" style='${bg('tile')}'>
+      <div class="banner">${img('banner_bg')}${empty ? '' : img(S.thanks ? 'banner_thanks' : 'banner_people')}<div class="logo">${window.ASSET_FILES?.logo ? `<img src="${ASSET_FILES.logo}" alt="${T.site.logo}">` : T.site.logo}</div></div>
+      ${S.thanks ? `<div class="wel">${H.thanks}</div>` : S.loop ? `<div class="wel">${H.welcome}</div>` : ''}
+      <div class="grid">${IDS.map(i => { const g = S.g[i], fix = !S.loop && (S.phase === 'first' || S.phase === 'fix') && g.broken, nw = !S.loop && ((S.phase === 'first' && g.glitch && !g.broken) || (S.phase === 'second' && !g.seen));
+        return `<button class="game" data-g="${i}">${nw ? `<span class="new">${H.isNew}</span>` : ''}<span class="pic">${img('icon_bg_' + i)}${empty ? '' : img('icon_char_' + i)}${fix ? img('fix_mark') : ''}</span><b>${fix ? H.fixing : g.seen && !S.loop ? T.iconsAfter[i] : T.icons[i]}</b></button>`; }).join('')}</div>
+      <div class="box"><h2>${img('ui_board')}${H.board}</h2>${news().map(([x, k]) => k === 'notice' ? `<button class="lk" id="notice" ${arrived ? 'hidden' : ''}>${x}</button>` : `<p class="${k || ''}">${x}</p>`).join('')}</div>
+      ${S.phase === 'fix' ? '' : `<div class="box"><h2>${img('ui_rank')}${empty ? H.online : H.rank}</h2>${empty ? `<p>${t(H.stay, { n: Math.max(1, Math.round(S.secs / 60)) })}</p>` : rank.map((r, i) => `<p><span>${i + 1}. ${r[0]}</span><span>${r[1].toLocaleString()}</span></p>`).join('')}</div>`}
+      <div class="foot"><div>${T.site.footer}</div>${empty ? `<button id="adm">${H.adminLink}</button>` : T.site.version}</div>
+    </div>`;
+    const q = s => app.querySelector(s);
+    q('#snd').onclick = e => { e.target.textContent = Snd.toggle() ? T.site.soundOn : T.site.soundOff; };
+    if (q('#notice')) { q('#notice').onclick = notice; if (arrived) { const b = q('#notice'); setTimeout(() => { if (b.isConnected) { b.hidden = false; b.style.display = ''; Snd.fx('coin'); } }, 3500); b.style.display = 'none'; } }
+    if (q('#adm')) q('#adm').onclick = Admin;
+    q('.grid').onclick = e => { const b = e.target.closest('.game'); if (b) enter(b.dataset.g); };
+    Snd.music(S.phase === 'fix' || empty ? 'quiet' : 'home');
+    if (location.hash === '#test') testMenu();
+  }
+
+  const repairBox = i => popup({ title: t(T.repair.title, { name: T.names[i] }), pic: 'fix', lines: [T.repair.body], buttons: [[T.site.ok]] });
+  const notice = () => { S.read = true; save(); popup({ title: T.notice.title, lines: T.notice.lines, buttons: [[T.notice.yes, () => { S.phase = 'second'; home(); popup({ title: T.repair.doneTitle, pic: 'mascot', lines: [T.repair.doneBody], buttons: [[T.repair.doneOk, null, 'main']] }); Snd.fx('ok'); }, 'main'], [T.notice.no, home]] }); };
+  const enter = i => {
+    Snd.init(); Snd.fx('tap');
+    if (!S.loop && (S.phase === 'first' || S.phase === 'fix') && S.g[i].broken) return repairBox(i);
+    // 元彬出門後，即使權限已開放仍找得到他
+    if (S.phase === 'admin' && i !== 'dress') return popup({ lines: [T.home.empty], buttons: [[T.site.ok]] });
+    open(i);
+  };
+
+  function open(id) {
+    cur?.kill();
+    app.innerHTML = `<div class="bar"><button class="bk">${T.site.back}</button><span>${T.games[id]}</span><button class="sd">${Snd.on ? T.site.soundOn : T.site.soundOff}</button></div><div class="stage"></div><div class="ctl"></div>`;
+    const q = s => app.querySelector(s), offs = [], g = S.g[id];
+    let alive = true;
+    const x = cur = {
+      id, g, T, t, pick, save, stage: q('.stage'), ctl: q('.ctl'), prev: S.last,
+      mode: S.loop ? 'normal' : S.phase === 'first' ? 'first' : 'second',
+      get W() { return this.stage.clientWidth; }, get H() { return this.stage.clientHeight; },
+      add(html, to) { const d = document.createElement('div'); d.innerHTML = html.trim(); const e = d.firstChild; (to || this.stage).append(e); return e; },
+      after(ms, f) { const h = setTimeout(() => alive && f(), ms); offs.push(() => clearTimeout(h)); return () => clearTimeout(h); },
+      frame(f) { let last = performance.now(), run = true; const go = n => { if (!alive || !run) return; const d = Math.min(.05, (n - last) / 1000); last = n; if (f(d) === false) run = false; else requestAnimationFrame(go); }; requestAnimationFrame(go); const stop = () => { run = false; }; offs.push(stop); return stop; },
+      press(e, f) { e.addEventListener('pointerdown', v => { v.preventDefault(); Snd.init(); f(v); }); e.addEventListener('click', v => { if (v.detail === 0) f(v); }); },
+      say(txt, css = 'top:12%', ms = 1600) { this.stage.querySelectorAll('.say').forEach(s => s.dataset.c === css && s.remove()); const e = this.add(`<div class="say mid" style="${css}">${txt}</div>`); e.dataset.c = css; if (ms) this.after(ms, () => e.remove()); return e; },
+      popup(o) { if (alive) return popup(o); },
+      hint() { q('.bk')?.classList.add('flash'); },
+      seen() { if (!g.seen && S.phase === 'second') { g.seen = true; save(); } },
+      // 初次異常第一次遇到：記錄。第二次：強制退出並維修
+      glitch() { g.glitch++; save(); },
+      broke() { g.broken = true; if (!g.glitch) g.glitch = 1; save(); Snd.fx('off'); home(); if (S.phase !== 'fix') repairBox(id); },
+      most() { return IDS.filter(i => i !== id).sort((a, b) => S.g[b].plays - S.g[a].plays)[0]; },
+      leave() { x.onLeave?.(); home(); }, home,
+      kill() { alive = false; offs.forEach(f => f()); },
+    };
+    q('.bk').onclick = () => { Snd.fx('tap'); x.leave(); };
+    q('.sd').onclick = e => { e.target.textContent = Snd.toggle() ? T.site.soundOn : T.site.soundOff; };
+    if (S.last !== id) S.last2 = S.last;
+    S.last = id; g.plays++; save();
+    Snd.music(id === 'beat' ? null : id);
+    Games[id](x);
+  }
+
+  function Admin() {
+    let n = 0; const done = [];
+    Snd.stop();
+    const F = T.admin.fields;
+    const draw = (changed = 0) => {
+      const id = IDS[n], fin = n >= IDS.length;
+      app.innerHTML = `<div class="adm"><header><span>${T.admin.title}</span><button id="x">×</button></header>
+      ${fin ? IDS.map(i => `<div class="cm" data-c>${T.admin.comments[i]}</div>`).join('') : `<div class="av">${img(`avatar_${id}_${changed >= 4 ? 'smile' : 'stare'}`)}</div><div>${t(T.admin.member, { name: T.names[id] })}</div>${F.map((f, i) => { const on = i < 3 ? changed <= i : changed > 3; return `<div class="f"><span>${f}</span><i class="${on ? '' : 'x'}">${on ? T.admin.on : T.admin.off}</i></div>`; }).join('')}<div class="cm">${T.admin.comments[id]}</div>`}
+      <div>${t(T.admin.left, { n: IDS.length - n - (changed >= 4 ? 1 : 0) })}</div>
+      <button class="go">${fin ? T.admin.save : changed >= 4 ? T.admin.nextOne : t(T.admin.apply, { name: T.names[id] })}</button></div>`;
+      app.querySelector('#x').onclick = () => popup({ lines: [T.admin.unsaved], buttons: [[T.admin.stay]] });
+      const go = app.querySelector('.go');
+      go.disabled = changed > 0 && changed < 4;
+      go.onclick = () => { Snd.init(); if (fin) return commit(); if (changed >= 4) { n++; draw(); } else { [1, 2, 3, 4].forEach(c => setTimeout(() => { Snd.fx('off'); draw(c); }, c * 420 - 400)); } };
+    };
+    const commit = () => {
+      const secs = S.secs; S = fresh(true); S.secs = secs; S.thanks = true; save();
+      const go = app.querySelector('.go'), cs = [...app.querySelectorAll('[data-c]')]; go.disabled = true; app.querySelector('#x').disabled = true; go.textContent = T.admin.saving;
+      cs.forEach((c, i) => setTimeout(() => { c.style.visibility = 'hidden'; Snd.fx('off'); }, 700 + i * 800));
+      setTimeout(() => { const a = app.querySelector('.adm'); a.innerHTML = T.admin.done.map(x => `<div>${x}</div>`).join('') + `<button class="go">${T.admin.home}</button>`; Snd.fx('ok'); a.querySelector('.go').onclick = home; }, 700 + cs.length * 800 + 500);
+    };
+    draw();
+  }
+
+  // 網址加上 #test 才會出現，方便直接跳到任何階段
+  function testMenu() {
+    const set = f => () => { S = fresh(); f(S); save(); home(); };
+    const all = (s, o) => IDS.forEach(i => Object.assign(s.g[i], { plays: 2, glitch: 2, ...o }));
+    const L = [['重置為第一次玩', () => {}], ['六款都遇過一次異常', s => all(s, { glitch: 1 })], ['只差成燦就全部維修', s => { all(s, { broken: true }); Object.assign(s.g.cook, { broken: false, glitch: 1, level: 4 }); }], ['全部維修中', s => all(s, { broken: true })], ['第二階段', s => { all(s, { broken: true }); s.phase = 'second'; }], ['開放管理員', s => { all(s, { broken: true, seen: true }); s.phase = 'admin'; }], ['二周目', s => { s.loop = true; }]];
+    const d = document.createElement('details'); d.className = 'test'; d.innerHTML = `<summary>測試</summary><div>${L.map((l, i) => `<button data-i="${i}">${l[0]}</button>`).join('')}</div>`;
+    d.onclick = e => { const b = e.target.closest('button'); if (b) set(L[b.dataset.i][1])(); }; app.append(d);
+  }
+
+  return { boot() { if (S.thanks) { S.thanks = false; save(); } intro(); addEventListener('hashchange', () => { if (!cur) home(); }); }, get S() { return S; } };
+})();
