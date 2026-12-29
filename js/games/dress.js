@@ -9,6 +9,9 @@ Games.dress = x => {
     const acc = on.acc ? img(`dress_acc_${on.acc + 1}`) : '', low = on.acc >= 4;
     q('.bust').innerHTML = img('dress_base') + (own ? img('dress_face_' + f) + img('dress_own') : img(`dress_wear_${on.wear + 1}`) + (low ? acc : '') + img(`dress_make_${on.make + 1}`) + img('dress_face_' + f) + img(`dress_hair_${on.hair + 1}`) + (low ? '' : acc));
   };
+  // 選項縮圖：把同一套圖層縮小、對準該部位
+  const mini = i => { const v = tab === 'wear' || (tab === 'acc' && i >= 4) ? 'low' : tab === 'make' ? 'near' : '', o = { ...on, hair: tab === 'hair' ? i : on.hair, make: tab === 'make' ? i : on.make, wear: tab === 'wear' ? i : on.wear, acc: tab === 'acc' ? i : 0 };
+    return `<span class="mini ${v}">${['dress_base', `dress_wear_${o.wear + 1}`, `dress_make_${o.make + 1}`, 'dress_face_normal', `dress_hair_${o.hair + 1}`].concat(o.acc ? `dress_acc_${o.acc + 1}` : []).map(k => img(k)).join('')}</span>`; };
   if (mode === 'second') {
     const last = () => { q('#ms').textContent = D.free; doll('proud', true); x.say(D.self, 'top:70%', 0); x.ctl.innerHTML = `<button id="bk">${T.site.leave}</button>`; x.ctl.firstChild.onclick = x.leave; };
     if (g.out) return last();
@@ -26,7 +29,7 @@ Games.dress = x => {
   const label = () => { q('#ms').innerHTML = g.part < 2 ? `${t(D.missionLabel, { name: D.missions[g.part] })}<br>${D.missionHint[g.part]}` : D.free; };
   const refuse = a => { no++; doll('angry'); Snd.fx('bad'); x.say(a[(no - 1) % a.length], 'top:70%', 1700); if (no === 5) x.hint(); };
   const ctl = () => {
-    x.ctl.innerHTML = `<div class="c4 tabs">${TAB.map(k => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${D.tabs[k]}</button>`).join('')}</div><div class="opts">${D.items[tab].map((n, i) => `<button data-i="${i}" class="${on[tab] === i ? 'on' : ''}">${n}</button>`).join('')}</div><button class="main" data-go>${D.go}</button>`;
+    x.ctl.innerHTML = `<div class="c4 tabs">${TAB.map(k => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${D.tabs[k]}</button>`).join('')}</div><div class="opts">${D.items[tab].map((n, i) => `<button data-i="${i}" class="${on[tab] === i ? 'on' : ''}">${mini(i)}${n}</button>`).join('')}</div><button class="main" data-go>${D.go}</button>`;
   };
   x.ctl.onclick = e => {
     const b = e.target.closest('button'); if (!b || busy) return;

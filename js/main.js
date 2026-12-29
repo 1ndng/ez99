@@ -48,7 +48,7 @@ const Main = (() => {
   };
 
   function home() {
-    cur?.kill(); cur = null;
+    cur?.kill(); cur = null; delete app.dataset.g;
     let arrived = false;
     if (!S.loop) {
       if (S.phase === 'first' && IDS.every(i => S.g[i].broken)) { S.phase = 'fix'; S.read = false; arrived = true; }
@@ -86,7 +86,7 @@ const Main = (() => {
   };
 
   function open(id) {
-    cur?.kill();
+    cur?.kill(); app.dataset.g = id;
     app.innerHTML = `<div class="bar"><button class="bk">${T.site.back}</button><span>${T.games[id]}</span><button class="sd">${Snd.on ? T.site.soundOn : T.site.soundOff}</button></div><div class="stage"></div><div class="ctl"></div>`;
     const q = s => app.querySelector(s), offs = [], g = S.g[id];
     let alive = true;
