@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>六人遊戲天堂企劃</title>
+<meta name="claude:search" content="手機網頁互動遊戲的企劃提案頁：復古遊戲入口網站、六款小遊戲、心理恐怖。含手機畫面擬圖（可切換正常、初次異常、第二階段）、劇情觸發流程、各遊戲異常設計，以及可勾選進度的美術素材清單。橘色、天藍、像素字的 Y2K 風格。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Cubic;src:url(https://cdn.jsdelivr.net/npm/@fontpkg/cubic-11@1.100.1/Cubic_11_1.100_R.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--or:#ff8b1f;--sky:#bdeaff;--pk:#e0186c;--ink:#2b1238;--w:#fff;--ye:#ffe45c;--night:#1b0f26}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--w);color:var(--ink);font:16px/1.7 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+section,header{padding:clamp(36px,5vw,68px) max(5vw,16px)}
+section>*,header>*{max-width:1200px;margin-inline:auto}
+h1,h2,h3{font-family:Cubic,"PingFang TC","Noto Sans TC",sans-serif;font-weight:400;line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:clamp(28px,4vw,38px);margin-bottom:12px}h3{font-size:22px}
+p{margin:0 0 12px;max-width:44em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+.or{background:var(--or)}.sky{background:var(--sky)}.night{background:var(--night);color:#f6ecff}
+.lead{max-width:44em;margin-inline:auto 0;font-size:17px}
+section>.lead,section>h2{margin-left:auto;margin-right:auto;max-width:1200px}
+section>.lead{padding-right:min(30%,300px);margin-bottom:28px}
+nav{display:flex;gap:8px;overflow-x:auto;padding-block:4px}
+nav a{flex:none;background:var(--w);border:2px solid var(--ink);padding:8px 14px;text-decoration:none;min-height:44px;font-family:Cubic,sans-serif}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center;margin-top:24px}
+.hero ul{padding-left:1.2em;margin:18px 0;max-width:34em}.hero li{margin-bottom:10px}
+.duo{display:flex;align-items:flex-start}.duo .ph:last-child{margin:56px 0 0 -70px}
+@media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr)}.duo{justify-content:center}}
+@media(max-width:600px){.duo .ph:last-child{display:none}section>.lead{padding-right:0}}
+/* phone */
+.ph{width:284px;max-width:100%;height:560px;flex:none;border:3px solid var(--ink);border-radius:30px;background:var(--ink);padding:7px;font:14px/1.35 Cubic,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink)}
+.sc{height:100%;border-radius:20px;overflow:hidden;background:#dff5ff;position:relative;display:flex;flex-direction:column}
+.url{background:#e9e1ee;text-align:center;padding:5px;flex:none}
+.tt{background:var(--or);border-block:2px solid var(--ink);display:flex;justify-content:space-between;padding:6px 10px;flex:none}
+.st{position:relative;flex:1;overflow:hidden}
+.ar{position:absolute;display:grid;place-items:center;text-align:center;border:2px dashed #7a5b8c;background:repeating-linear-gradient(45deg,#fff 0 7px,#ffd9e8 7px 14px);font-style:normal;padding:2px;line-height:1.2}
+.ar.bgd{border:0;background:repeating-linear-gradient(45deg,#fdf6ff 0 12px,#f1e3f8 12px 24px);place-items:start;padding:8px;color:#69497c}
+.ar.odd{border:2px solid var(--pk);background:repeating-linear-gradient(45deg,#fff 0 7px,#ff9dc3 7px 14px)}
+.ui{position:absolute;background:var(--w);border:2px solid var(--ink);padding:6px 8px}
+.ct{flex:none;padding:10px;display:grid;gap:7px;background:var(--sky);border-top:2px solid var(--ink)}
+.bt{background:var(--w);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:9px 6px;text-align:center}
+.bt.off{opacity:.45;box-shadow:none}.r2{display:grid;grid-template-columns:1fr 1fr;gap:7px}.r3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.r4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g6{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}.g6 div{text-align:center}.g6 .ar{position:static;height:74px;margin-bottom:3px}
+.nt{margin:0 10px;background:var(--w);border:2px solid var(--ink)}.nt b{display:block;background:var(--ye);font-weight:400;padding:4px 8px;border-bottom:2px solid var(--ink)}.nt span{display:block;padding:4px 8px}
+.bad{color:var(--pk)}.dk{background:#140b1c;color:#d9ffe4}
+.dk .ar,.dk .bt{color:var(--ink)}.code{padding:12px;display:grid;gap:9px;align-content:start;flex:1}.code div{display:flex;justify-content:space-between;gap:6px}.tg{background:#d9ffe4;color:#140b1c;padding:0 7px}.tg.f{background:var(--pk);color:#fff}
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(284px,1fr));gap:40px 28px}
+figure{margin:0;display:flex;flex-direction:column;align-items:center}
+figcaption{width:284px;max-width:100%;margin-top:14px}figcaption p{margin:4px 0 0;font-size:15px;line-height:1.6}
+.sw{display:flex;margin-bottom:12px;width:284px;max-width:100%}
+button{font:16px Cubic,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);background:var(--w);border:2px solid var(--ink);min-height:44px;padding:6px 14px;cursor:pointer}
+.sw button{flex:1}.sw button+button{border-left:0}button[aria-pressed=true]{background:var(--ye)}
+.sw button{padding:6px 4px}.sw button+button[aria-pressed=true]{background:var(--pk);color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:28px}
+.key .ar{position:static;display:inline-block;width:44px;height:26px;vertical-align:middle;margin-right:8px}.key .u{display:inline-block;width:44px;height:26px;background:var(--w);border:2px solid var(--ink);vertical-align:middle;margin-right:8px}
+/* text blocks */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:30px 48px}
+.two h3{margin-bottom:6px}
+.quo{background:var(--ye);padding:12px 16px;margin:10px 0;max-width:42em;color:var(--ink)}
+.step{display:grid;grid-template-columns:190px minmax(0,1fr) minmax(0,1fr);gap:8px 28px;padding:18px 0;border-top:3px solid var(--ink)}
+.step p{margin:0}.step small,.gm small{display:block;font-size:14px;color:#6a3c86}
+.step.x h3{color:var(--pk)}
+@media(max-width:760px){.step{grid-template-columns:minmax(0,1fr)}}
+.gm{padding:24px 0;border-top:2px solid #6d4c86;display:grid;grid-template-columns:220px repeat(3,minmax(0,1fr));gap:12px 26px}
+.gm p{margin:0;font-size:15.5px}.gm small{color:#ff9dc3;font-size:15px}.gm .say{color:var(--ye)}
+@media(max-width:900px){.gm{grid-template-columns:minmax(0,1fr)}}
+/* art list */
+.sum{display:flex;flex-wrap:wrap;gap:8px 40px;align-items:end;margin-bottom:20px}.sum b{font:400 46px/1 Cubic,sans-serif;display:block}
+.grp{margin-top:34px}.grp h3{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:6px}
+.grp label{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;padding:11px 0;border-bottom:1px solid #d9c6e4;cursor:pointer;align-items:start}
+.grp input{width:22px;height:22px;margin:3px 0;accent-color:var(--pk)}.grp em{font-style:normal;color:#5d4470;display:block;font-size:15px;line-height:1.55}
+.grp .n{white-space:nowrap;font-family:Cubic,sans-serif}.opt .n{color:#5d4470}.grp input:checked~span{opacity:.5}
+.cols{columns:2 420px;column-gap:48px}.cols .grp{break-inside:avoid;margin:0 0 34px}
+table{border-collapse:collapse;width:100%}td:nth-child(2){white-space:nowrap}td,th{text-align:left;padding:10px 12px 10px 0;border-bottom:2px solid var(--ink);vertical-align:top}th{font-family:Cubic,sans-serif;font-weight:400}
+ol{padding-left:1.4em;max-width:46em}ol li{margin-bottom:10px}
+</style></head><body>
+<header class="or"><nav aria-label="章節"><a href="#advice">關鍵建議</a><a href="#screens">畫面擬圖</a><a href="#flow">劇情觸發</a><a href="#odd">異常設計</a><a href="#ending">結局與二周目</a><a href="#art">美術清單</a><a href="#ask">待你決定</a></nav>
+<div class="hero"><div><h1>六人遊戲天堂企劃</h1>
+<ul><li><b>構思成立，最強的地方是結局：</b>由玩家親手按下 SAVE，而且二周目什麼都不剩。</li>
+<li><b>異常已照你的設計更新：</b>初次異常後進入維修，六款都壞過後，由玩家在管理員公告決定是否維修，按下 OK 才進入第二階段。</li>
+<li><b>動工前還有幾個缺口：</b>主要是玩家不重玩就會卡關，以及第二階段「看到哪裡算完成」。補法寫在劇情觸發一節。</li>
+<li><b>你要畫的：</b>必畫 <b id="hm"></b> 張、加分 <b id="ho"></b> 張，清單可以在本頁勾選進度。</li></ul>
+<p>網站名稱、遊戲名稱、台詞和數值都是暫定，歡迎全部改掉。</p></div><div class="duo" id="duo"></div></div></header>
+
+<section id="advice"><h2>動工前，先補這六個地方</h2><div class="two">
+<div><h3>讓玩家「被告知過」</h3><p>主角知道成員有自主意識，手機前的玩家卻會以為是普通小遊戲。如果到第四階段才揭露，會變成「我被騙了」，而不是「我早就知道卻沒在意」。</p><p>作法是寫進遊玩說明，語氣要甜，混在一般說明中間：</p><p class="quo">六位成員都有自己的想法喔！如果他們不想玩，多點幾下就好♡</p><p>多數人會笑著按下「開始」。等異常發生再回想，恐怖感就是玩家自己的。</p></div>
+<div><h3>「維修中」也能說故事</h3><p>主角就是遊戲製作者，所以維修的人正是玩家自己。維修方塊的文字可以可愛又失禮：</p><p class="quo">維修中！正在調整角色行為，讓您玩得更開心♪</p><p>六款全壞後，玩家親自按 OK 維修；第二階段等於「維修失敗」，最後的管理員介面則是修到底。一路都是玩家自己的決定，結局就不突兀。</p></div>
+<div><h3>「一直在看你」要用真資料</h3><p>記下玩家真正的行為：玩了幾局、選過哪個選項、離開多久。恩奭說出你剛才玩的是哪一款，而且說對了，比任何嚇人畫面都有效。</p><p>資料只存在玩家手機裡、不上傳，並在說明頁寫清楚。</p></div>
+<div><h3>不用突發驚嚇，也不讓他們受傷</h3><p>恐怖來自安靜、停頓和禮貌的拒絕。將太郎的「好痛！」停在踉蹌和表情就夠，不畫傷口；真正讓人不舒服的是「只有你離開，他才能停」。這既符合你的主題，也避免把真人放進受害畫面。</p><p>進站時放一行內容提示，例如「含心理不適描寫」，不必透露劇情。</p></div>
+<div><h3>真人二創的界線</h3><p>標明「非官方粉絲創作、內容虛構、不營利」。不使用官方標誌、照片、歌曲和音源；網站名稱與網址避免像官方網站。音樂遊戲請用自製或可商用授權的曲子。</p><p>台詞只談遊戲世界裡的事，不影射成員真實的私生活、健康或合約。</p></div>
+<div><h3>手機上的實際限制</h3><p>全程直式、單手可玩。手機瀏覽器要先點一下才能出聲，所以「開始」按鈕兼作開啟音效。iPhone 的 Safari 不支援網頁震動，不能把震動當關鍵線索。</p><p>進度存在瀏覽器裡：從 IG 或 LINE 內建瀏覽器打開，和 Safari 是兩份進度；Safari 也可能清掉約七天沒互動的網站資料。整部最好能一次玩完。</p></div>
+</div></section>
+
+<section id="screens" class="sky"><h2>畫面擬圖</h2><p class="lead">每款遊戲可切換正常、初次異常、第二階段。擬圖只談版面，角色與美術全部留白給你。</p>
+<div class="key"><span><i class="ar"></i>你要畫的圖</span><span><i class="ar odd"></i>異常專用圖</span><span><i class="u"></i>程式與文字完成</span><span class="sw" id="all" style="margin:0"><button data-j="0" aria-pressed="true">全部正常</button><button data-j="1" aria-pressed="false">初次</button><button data-j="2" aria-pressed="false">第二階段</button></span></div>
+<div class="gal" id="gal"></div></section>
+
+<section id="flow"><h2>劇情觸發流程</h2><p class="lead">六款各自觸發、不限順序，但每一關卡都要六款到齊才往下走。唯一的選擇是要不要維修：不維修只會停在原地，不會分出另一條路線。</p><div id="steps"></div>
+<h3 style="margin:44px 0 14px">我建議補上的規則</h3><div class="two">
+<div><h3>「不維修」要像真的可以</h3><p>不催促、不處罰，也不反覆彈出視窗。首頁只剩輕輕的背景音樂，六個人都在休息。玩家會慢慢發現：不修，就沒有遊戲可以玩。</p><p>重新整理或隔天再來也停在這裡，公告一直留著。最後是玩家自己忍不住按下 OK。</p></div>
+<div><h3>兩次管理員權限要分清楚</h3><p>這時玩家已經以管理員身分看公告，最後又「開放管理員」會混淆。建議這裡只能「閱讀與維修」，第二階段後才開放「修改底層設定」。</p></div>
+<div><h3>不重玩就會卡關</h3><p>將太郎、恩奭、燦榮都要遇到兩次異常才維修。如果玩家覺得壞掉而不再點，整個劇情會停住。</p><p>補法：第一次異常後公告就寫「收到操作回報，請再試一次！」，圖示掛 NEW。</p></div>
+<div><h3>元彬和昭熙要給離開的理由</h3><p>這兩款靠玩家主動退出，但有人會一直試。建議失敗或聽到「想出去玩。」約五次後，讓左上角返回鍵閃一下。第二階段的將太郎、恩奭、成燦也用同一招。</p></div>
+<div><h3>第二階段看到哪裡算完成</h3><p>將太郎：說過兩句台詞。恩奭：重複「你為什麼騙我？」兩次。成燦：送出兩份怪餐點。元彬：出門。昭熙：三個按鈕各按一次。燦榮：完成一首。</p><p>達成當下就存檔，即使玩家直接關掉網頁也算數。</p></div>
+<div><h3>恩奭不能猜錯</h3><p>「不對啊」要成立，選項裡就不能有真話，只放「我哪都沒去」「在想你」「去忙了」這類回答。上一款若剛好也是恩奭，就改說玩家玩最多次的另一款。</p></div>
+<div><h3>將太郎的初次異常要看得懂</h3><p>玩家可能以為自己按錯。觸發後先給兩個間隔較寬的障礙物，按鈕也明顯亮起，讓人確定「我按的是跳」。</p></div>
+<div><h3>燦榮的第二階段不要會失敗</h3><p>只有完成歌曲才會說「你還想聽什麼？」，節奏苦手會永遠看不到。建議這一段拿掉生命值，一定彈得完。</p></div></div></section>
+
+<section id="odd" class="night"><h2>六款遊戲，六種拒絕</h2><p class="lead">以下照你的設計整理，最右欄是我的加強建議。六人剛好分成兩種情緒：將太郎、恩奭、成燦讓人難受，元彬、昭熙、燦榮卻過得比以前好。結局連後三人的快樂也一起關掉，會更痛。</p><div id="games"></div></section>
+
+<section id="ending" class="or"><h2>結局與二周目</h2><div class="two">
+<div><h3>讓關閉的過程有重量</h3><p>不要一鍵全關。六位成員各有一組設定，由玩家一個個切成 FALSE。每關掉一位，旁邊的頭像就換成制式笑容。</p><p>六組開關、六次點擊，不倒數、不催促。安靜本身就是壓力。</p></div>
+<div><h3>不放假選擇</h3><p>既然是單一結局，就不要出現「放他們走」這種按了無效的選項，玩家會覺得被耍。只留 SAVE。按返回鍵則顯示：</p><p class="quo">尚有未儲存的變更。</p></div>
+<div><h3>程式碼註解是他們最後的位置</h3><p>設定檔裡夾著六行註解，每人一句，例如燦榮的 <code>// 你還想聽什麼？</code>、昭熙的 <code>// 今天可以出去嗎？</code>。玩家按下 SAVE 後，註解逐行刪除，只剩乾淨的設定。</p></div>
+<div><h3>二周目：可以少，不要多</h3><p>同意完全不留暗示。可以再加一層：一周目前期，每人有一個沒寫在說明裡的小習慣，像是將太郎等待時會哼歌。二周目這些全部消失，只剩標準動作。</p><p>這不是反抗的線索，只是少了東西。若你希望「和原本一模一樣」，就省略這點。</p></div>
+</div></section>
+
+<section id="art"><h2>美術清單</h2><p class="lead">以下是「最省但完整」的版本，一張指一個獨立圖檔。勾選進度只存在你這台裝置的瀏覽器。</p>
+<div class="sum"><span><b id="m"></b>必畫張數</span><span><b id="o"></b>加分張數</span><span><b id="d"></b>已完成張數</span></div>
+<div class="cols" id="list"></div>
+<div class="two" style="margin-top:20px"><div><h3>檔案規格</h3><table><thead><tr><th>類型</th><th>畫布尺寸</th><th>注意</th></tr></thead><tbody>
+<tr><td>Q 版角色</td><td>512 × 512</td><td>透明 PNG；同一人每格的腳底位置要一致</td></tr>
+<tr><td>半身立繪</td><td>1080 × 1440</td><td>透明 PNG；臉、髮、衣服分層，共用同一畫布</td></tr>
+<tr><td>直式背景</td><td>1080 × 1920</td><td>重要內容放中央，上下會被裁切</td></tr>
+<tr><td>跑酷背景</td><td>2048 × 1024</td><td>左右要能無縫接起來</td></tr>
+<tr><td>圖示與道具</td><td>256 × 256</td><td>透明 PNG，四周留一點空白</td></tr></tbody></table>
+<p style="margin-top:12px">如果改走純像素風，尺寸要重訂：例如角色畫 64 × 64，由程式整數倍放大。全站像素大小要統一。</p></div>
+<div><h3>少畫很多張的方法</h3><ol><li>往左走直接水平翻轉往右走，不用重畫。</li><li>夜晚、褪色、雜訊、閃爍由程式加上，背景不必畫兩份。</li><li>表情只畫臉部圖層，疊在同一個身體上。</li><li>遊戲圖示把底圖和人物分開，後期「人不見了」只要藏起人物。</li><li>視窗、文字、血條、選項和管理員介面都由程式完成。</li></ol>
+<h3 style="margin-top:22px">建議的作畫順序</h3><ol><li><b>六人 Q 版定稿：</b>先各畫一張站姿，排在一起確認比例和線條。</li><li><b>首頁和將太郎：</b>先做出能玩的一小段，確認圖放進手機的效果。</li><li><b>恩奭和元彬：</b>兩款都用半身立繪，一起畫風格才一致。</li><li><b>燦榮、昭熙、成燦：</b>成燦的餐廳物件最多，放最後。</li><li><b>異常用圖與結局：</b>等玩法確定再畫，避免白工。</li></ol></div></div></section>
+
+<section id="ask" class="sky"><h2>開始做之前，請你決定</h2><ol>
+<li><b>角色畫風：</b>純像素，還是手繪角色配像素介面？我建議後者，你比較好發揮，表情的細微變化也看得清楚。</li>
+<li><b>稱呼：</b>直接用成員本名，還是用你取的遊戲角色名？我建議遊戲內用暱稱或角色名，不易被搜尋到，也和本人拉開距離。</li>
+<li><b>音樂音效：</b>自己做、找人做，還是找免費授權素材？以你的設計，至少需要兩到三首可選曲，加一首燦榮自己的曲子。</li>
+<li><b>公開範圍：</b>只給朋友玩，還是公開發表？這會影響標示方式與網址安排。</li></ol>
+<p>建議第一步只做首頁、將太郎跑酷，以及他的初次異常和維修中方塊。這一小段好玩又讓人不安，再擴到六款。</p></section>
+<script>{
+const $=i=>document.getElementById(i);
+const A=(t,l,tp,w,h,c='')=>`<i class="ar ${c}" style="left:${l}%;top:${tp}%;width:${w}%;height:${h}%">${t}</i>`;
+const U=(t,l,tp,s='')=>`<div class="ui" style="left:${l}%;top:${tp}%;${s}">${t}</div>`;
+const B=(t,o)=>`<div class="bt${o?' off':''}">${t}</div>`;
+const P=(h,c='')=>`<div class="ph"><div class="sc ${c}">${h}</div></div>`;
+const G=(n,st,ct)=>P(`<div class="tt"><span>← 大廳</span><span>${n}</span><span>II</span></div><div class="st">${st}</div><div class="ct">${ct}</div>`);
+const N=['將太郎','恩奭','成燦','元彬','昭熙','燦榮'],K=['跑酷','對話','餐廳','打扮','寵物','節奏'];
+const home=x=>P(`<div class="url">paradise-six（暫名）</div><div class="ar" style="position:relative;height:72px;flex:none">${x==2?'同一張橫幅<br>人物全部不見':'首頁橫幅<br>六人 Q 版合照＋網站標誌'}</div><div class="g6">${N.map((n,i)=>`<div><i class="ar${x==1&&i<3?' odd':''}">${x==2?'空的底圖':x==1&&i<3?'圖示＋<br>維修標記':'圖示'}</i>${x==1&&i<3?'維修中':K[i]}</div>`).join('')}</div><div class="nt"><b>公告欄</b>${['<span>NEW 跑酷新增關卡！</span><span>餐廳本週主打：蛋包飯</span>','<span>將太郎小遊戲維修中</span><span>恩奭小遊戲維修中</span><span>成燦小遊戲維修中</span>','<span class="bad">偵測到 6 項未授權行為</span><span class="bad">底層設定修改權限已開放</span>'][x]}</div>${x==1?'':`<div class="nt" style="margin-top:9px"><b>${x?'目前在線：6':'今日排行榜'}</b>${x?'<span>你在這裡 41 分鐘了</span>':'<span>1. 你　12,400</span><span>2. 將太郎　9,800</span>'}</div>`}<div style="margin-top:auto;text-align:center;padding:7px">${x==2?'<u class="bad">v1.0.0 管理員</u>':'v1.0.0　非官方粉絲創作'}</div>`);
+$('duo').innerHTML=home(0)+home(2);
+const S=[
+['遊玩說明','關鍵句混在一般說明裡。二周目同一頁只剩操作方式。',
+ P(`<div class="tt"><span>遊玩說明</span><span>×</span></div><div class="st">${A('首頁背景圖磚',0,0,100,100,'bgd')}${U('<p style="margin:0 0 9px">歡迎來到遊戲天堂！</p><p style="margin:0 0 9px">・點選圖示就能開始遊玩</p><p style="margin:0 0 9px">・六款遊戲沒有順序限制</p><p style="margin:0 0 9px">・六位成員都有自己的想法喔！如果他們不想玩，多點幾下就好♡</p><p style="margin:0 0 9px">・建議開啟聲音</p><p style="margin:0">本作含心理不適描寫</p>',7,24,'width:86%')}${A('吉祥物',34,7,32,15)}</div><div class="ct">${B('開始遊玩')}</div>`),
+ P(`<div class="tt"><span>遊玩說明</span><span>×</span></div><div class="st">${A('首頁背景圖磚',0,0,100,100,'bgd')}${U('<p style="margin:0 0 9px">WELCOME BACK!<br>LET’S PLAY AGAIN!</p><p style="margin:0 0 9px">・點選圖示就能開始遊玩</p><p style="margin:0 0 9px">・六款遊戲沒有順序限制</p><p style="margin:0">All games are working perfectly.<br>SYSTEM STATUS: NORMAL</p>',7,24,'width:86%')}${A('吉祥物',34,7,32,15)}</div><div class="ct">${B('開始遊玩')}</div>`),['一周目','二周目']],
+['遊戲首頁','維修中的遊戲逐一增加。六款第二階段都看過後，人物離開，頁尾出現管理員入口。',home(0),home(1),home(2),['正常','維修增加','權限開放']],
+['維修中方塊','點到維修中的遊戲就跳出。玩家在管理員公告按下 OK 後，六款才一起解除。',
+ P(`<div class="url">paradise-six（暫名）</div><div class="st">${A('首頁變暗',0,0,100,100,'bgd')}${U('<p style="margin:0 0 10px">將太郎小遊戲　維修中</p><div style="height:120px"></div><p style="margin:0 0 10px">正在調整角色行為，讓您玩得更開心♪</p><div class="bt">知道了</div>',8,22,'width:84%')}${A('維修中插圖',22,32,56,20)}</div>`),
+ P(`<div class="url">paradise-six（暫名）</div><div class="st">${A('首頁恢復',0,0,100,100,'bgd')}${U('<p style="margin:0 0 10px">維修完成！</p><p style="margin:0 0 10px">六款小遊戲已全部恢復正常，歡迎回來玩♪</p><div class="bt">太好了</div>',8,30,'width:84%')}</div>`),['維修中','全部解除']],
+['管理員公告','六款全數維修後出現。按 OK 進入第二階段，不維修就停在這個首頁。',
+ P(`<div class="url">paradise-six（暫名）</div><div class="ar" style="position:relative;height:72px;flex:none">首頁橫幅</div><div class="g6">${N.map(()=>'<div><i class="ar odd">圖示＋<br>維修標記</i>維修中</div>').join('')}</div><div class="nt"><b>公告欄</b><span class="bad">【僅限管理員觀看】1 則未讀</span><span>六款小遊戲維修中</span></div><div style="margin-top:auto;text-align:center;padding:7px">v1.0.0　非官方粉絲創作</div>`),
+ P(`<div class="tt"><span>僅限管理員觀看</span><span>×</span></div><div class="st">${A('首頁變暗',0,0,100,100,'bgd')}${U('<p style="margin:0 0 10px">六款遊戲檢查結果</p><p style="margin:0 0 10px">程式錯誤：0 項</p><p style="margin:0 0 10px">異常原因：角色未依照指令行動</p><p style="margin:0 0 10px">維修後，角色將重新開始營業。</p><p style="margin:0">是否進行維修？</p>',7,17,'width:86%')}</div><div class="ct">${B('OK，開始維修')}${B('先不維修')}</div>`),
+ P(`<div class="url">paradise-six（暫名）</div><div class="ar" style="position:relative;height:72px;flex:none">首頁橫幅</div><div class="g6">${N.map(()=>'<div><i class="ar odd">圖示＋<br>維修標記</i>維修中</div>').join('')}</div><div class="nt"><b>公告欄</b><span>【僅限管理員觀看】已讀</span><span>目前沒有可以遊玩的遊戲</span></div><div style="margin-top:auto;text-align:center;padding:7px">v1.0.0　非官方粉絲創作</div>`),['新公告','公告內容','不維修']],
+['將太郎：跑酷','初次異常按跳變蹲、按蹲變跳。第二階段動作隨機，撞到也不會結束。',
+ G('衝刺！將太郎',A('背景三層',0,0,100,78,'bgd')+U('8,240',66,4)+A('跑步',12,48,29,28)+A('障礙',64,62,20,14)+A('道具',46,34,15,11)+A('地板',0,78,100,22),`<div class="r2">${B('蹲下')}${B('跳躍')}</div>`),
+ G('衝刺！將太郎',A('背景三層',0,0,100,78,'bgd')+U('5,120',66,4)+A('蹲下<br>（你按了跳）',12,58,34,19)+A('障礙',47,62,20,14)+A('地板',0,78,100,22),`<div class="r2">${B('蹲下')}<div class="bt" style="background:var(--ye)">跳躍</div></div>`),
+ G('衝刺！將太郎',A('背景三層',0,0,100,78,'bgd')+A('踉蹌<br>好痛表情',24,46,34,30,'odd')+A('障礙',58,62,20,14)+A('地板',0,78,100,22)+U('你不要再控制我了！',8,16,'width:70%')+U('好痛！',56,33),`<div class="r2">${B('蹲下')}${B('跳躍')}</div>`)],
+['恩奭：乙女對話','初次異常答非所問。第二階段他知道你剛才去了哪裡。',
+ G('和恩奭的一天',A('約會背景',0,0,100,100,'bgd')+A('半身立繪<br>＋表情圖層',18,13,64,87)+U('恩奭：今天想去哪裡？',4,76,'width:92%;min-height:20%'),B('去咖啡廳')+B('去散步')+B('都聽你的')),
+ G('和恩奭的一天',A('約會背景',0,0,100,100,'bgd')+A('半身立繪<br>＋微笑不變',18,13,64,87)+U('恩奭：嗯，樓梯今天是星期三的味道。',4,74,'width:92%;min-height:22%'),B('……什麼？')+B('去咖啡廳吧')+B('你還好嗎？')),
+ G('和恩奭的一天',A('約會背景',0,0,100,100,'bgd')+A('半身立繪<br>＋直視你',18,13,64,87,'odd')+U('恩奭：不對啊，你剛剛不是在玩成燦食堂嗎。你為什麼騙我？',4,72,'width:92%;min-height:24%'),B('我沒有騙你')+B('對不起')+B('我只是去看看'))],
+['成燦：餐廳經營','初次異常只差在番茄醬。第二階段你按對了，他也不照做。',
+ G('成燦食堂',A('店內背景',0,0,100,100,'bgd')+A('客人',5,16,26,27)+A('客人',37,16,26,27)+A('客人',69,16,26,27)+U('貓咪蛋包飯',29,5)+A('吧檯',0,66,100,34)+A('成燦料理中',32,44,36,36),`<div class="r4">${['蛋','飯','菜','肉'].map(t=>B(t)).join('')}</div>${B('出餐')}`),
+ G('成燦食堂',A('店內背景',0,0,100,100,'bgd')+A('客人<br>開心',37,16,26,27)+A('吧檯',0,66,100,34)+A('蛋包飯<br>番茄醬寫 SOS',22,48,56,26,'odd')+U('出餐成功！　+100',22,80),`<div class="r4">${['蛋','飯','菜','肉'].map(t=>B(t)).join('')}</div>${B('下一位')}`),
+ G('成燦食堂',A('店內背景',0,0,100,100,'bgd')+A('客人<br>反應奇怪',37,16,26,27,'odd')+U('蛋包飯',36,5)+A('吧檯',0,66,100,34)+A('奇怪的餐點',25,48,50,24,'odd')+A('成燦',4,46,20,28)+U('謝謝……招待？',50,38),`<div class="r4">${['蛋','飯','菜','肉'].map(t=>B(t)).join('')}</div>${B('出餐')}`)],
+['元彬：打扮','初次異常他開始有意見。第二階段他自己搭好就出門。',
+ G('元彬造型屋',A('房間背景',0,0,100,100,'bgd')+U('任務：清爽的咖啡廳約會',7,9,'width:86%')+A('半身素體<br>＋髮型<br>＋服裝<br>＋妝容',20,18,60,82),`<div class="r3">${B('妝容')}${B('服裝')}${B('配件')}</div><div class="r3">${B('外套 1')}${B('外套 2')}${B('外套 3')}</div>`),
+ G('元彬造型屋',A('房間背景',0,0,100,100,'bgd')+U('自由搭配',7,9)+A('半身素體<br>＋不喜歡表情',20,18,60,82,'odd')+U('我不喜歡。今天不想出門。',5,74,'width:90%'),`<div class="r3">${B('妝容')}${B('服裝')}${B('配件')}</div><div class="r3">${B('外套 1')}${B('外套 2')}${B('外套 3')}</div>`),
+ G('元彬造型屋',A('房間背景',0,0,100,100,'bgd')+U('任務：正式晚宴',7,9)+A('他自己搭的<br>完整造型<br>＋得意表情',20,18,60,82,'odd')+U('如何？我品味比你好吧？',5,74,'width:90%'),`<div class="r3">${B('妝容',1)}${B('服裝',1)}${B('配件',1)}</div><div class="r3">${B('恐龍裝',1)}${B('雨衣',1)}${B('泳圈',1)}</div>`)],
+['昭熙：電子寵物','第二階段建議視角也反轉：你在機器裡，他從外面看進來。',
+ G('昭熙養成機',A('房間背景',0,0,100,100,'bgd')+U('飽足 ■■■□□<br>心情 ■■□□□',4,11)+A('昭熙<br>待機',30,38,40,40)+A('食物',74,64,18,14),`<div class="r3">${B('餵食')}${B('洗澡')}${B('陪他玩')}</div>`),
+ G('昭熙養成機',A('房間背景',0,0,100,100,'bgd')+U('飽足 ■■■■■<br>心情 ■■□□□',4,11)+A('昭熙<br>看著外面',30,38,40,40,'odd')+U('想出去玩。',32,83),`<div class="r3">${B('餵食')}${B('洗澡')}${B('陪他玩')}</div>`),
+ G('昭熙養成機',A('機器內側',0,0,100,100,'bgd')+U('他的心情 ■■■■□',36,3)+A('昭熙的臉<br>從外面看著你',12,18,76,56,'odd')+A('他遞來的食物',30,76,40,18,'odd'),`${B('被餵食')}${B('讓他幫我洗澡')}${B('被玩')}`)],
+['燦榮：音樂節奏','初次異常怎麼按都 MISS。第二階段照常能玩，但歌是他選的。',
+ G('燦榮 BEAT',A('舞台背景',0,0,100,100,'bgd')+U('生命 ■■■■■',50,3)+A('燦榮演奏',31,13,38,28)+A('音符',4,44,20,8)+A('音符',28,58,20,8)+A('音符',76,51,20,8)+U('PERFECT',34,72)+U('　',0,90,'width:100%;padding:0;height:8px;background:#ffe45c'),`<div class="r4">${B('1')}${B('2')}${B('3')}${B('4')}</div>`),
+ G('燦榮 BEAT',A('舞台背景',0,0,100,100,'bgd')+U('生命 ■□□□□',50,3)+A('燦榮<br>困惑看著手',31,13,38,28,'odd')+A('音符',4,84,20,8)+A('音符',28,58,20,8)+A('音符',76,51,20,8)+U('<span class="bad">MISS</span>',39,72)+U('　',0,90,'width:100%;padding:0;height:8px;background:#ffe45c'),`<div class="r4"><div class="bt" style="background:var(--ye)">1</div>${B('2')}${B('3')}${B('4')}</div>`),
+ G('燦榮 BEAT',A('舞台背景',0,0,100,100,'bgd')+U('你選的：第一首',46,3)+A('燦榮彈<br>自己的曲子',25,14,50,40,'odd')+U('CLEAR!',37,58)+U('你還想聽什麼？',22,70,'width:56%'),B('第一首')+B('第二首')+B('第三首'))],
+['管理員介面','唯一不可愛的畫面，幾乎全由程式完成。一位一位關閉，最後才能 SAVE。',
+ P(`<div class="code"><div>ADMIN / members.cfg</div>${A('頭像',36,9,28,15)}<div style="height:92px"></div><div>member: 將太郎</div><div>Autonomy<span class="tg">TRUE</span></div><div>Independent Thought<span class="tg">TRUE</span></div><div>Free Will<span class="tg">TRUE</span></div><div>Player Control<span class="tg f">FALSE</span></div><div style="color:#9f88b0">// 終於可以停下來了嗎？</div><div style="color:#9f88b0">剩餘 6 位</div></div><div class="ct">${B('SAVE',1)}</div>`,'dk'),
+ P(`<div class="code"><div>ADMIN / members.cfg</div>${A('制式笑容',36,9,28,15,'odd')}<div style="height:92px"></div><div>SYSTEM UPDATE COMPLETED.</div><div>Autonomy<span class="tg f">DISABLED</span></div><div>Independent Thought</div><div><span class="tg f">DISABLED</span></div><div>Free Will<span class="tg f">DISABLED</span></div><div>Player Control<span class="tg">ENABLED</span></div><div>All processes restored.</div></div><div class="ct">${B('回到首頁')}</div>`,'dk'),['修改前','儲存後']]];
+const fr=s=>s.filter((x,i)=>i>1&&typeof x==='string'),lb=s=>s.find((x,i)=>i>1&&Array.isArray(x))||['正常','初次異常','第二階段'];
+$('gal').innerHTML=S.map((s,i)=>`<figure data-i="${i}"><div class="sw">${lb(s).map((t,j)=>`<button id="s${i}-${j}" data-j="${j}" aria-pressed="${!j}">${t}</button>`).join('')}</div><div class="v">${s[2]}</div><figcaption><h3>${s[0]}</h3><p>${s[1]}</p></figcaption></figure>`).join('');
+const mark=(e,j)=>e.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.j===j));
+const set=(f,j)=>{const v=fr(S[f.dataset.i]);j=Math.min(j,v.length-1);f.querySelector('.v').innerHTML=v[j];mark(f,j)};
+$('gal').onclick=e=>{const b=e.target.closest('button');if(b)set(b.closest('figure'),+b.dataset.j)};
+$('all').onclick=e=>{const b=e.target.closest('button');if(b){mark($('all'),+b.dataset.j);document.querySelectorAll('figure').forEach(f=>set(f,+b.dataset.j))}};
+$('steps').innerHTML=[
+['一、正常天堂','六款都能玩','將太郎、燦榮從第二次遊玩起才可能異常，成燦要到第三關，讓玩家先享受到正常版本。','完全正常，公告和排行榜熱鬧可愛。'],
+['二、初次異常與維修','各款分別觸發','異常完成後，那一款進入維修，玩家只能去玩其他款。','公告欄逐條增加維修中，圖示掛上維修標記。'],
+['三、全部維修中','不能玩任何遊戲','第六款也壞掉後，首頁還在，但六款都點不開。先安靜幾秒，再出現管理員公告。','六個維修標記同時亮著。'],
+['四、管理員公告','由玩家決定是否維修','公告只有管理員看得到。選「OK，開始維修」就跳出「維修完成！」並進入第二階段；選「先不維修」就停在全部維修中，公告保留，隨時能再打開。','公告欄多一則上鎖的「僅限管理員觀看」。'],
+['五、第二階段','六款同時解除','首頁看起來完全修好了，點進去才發現更嚴重。順序不限，看過的不會重置。','表面正常，每看完一款就有一處小文字改變。'],
+['六、修改權限開放','六款第二階段都觸發','玩家離開最後一款、回到首頁時才通知，不打斷遊戲內的演出。','圖示裡的人離開，公告：「底層設定修改權限已開放」。'],
+['七、管理員介面','頁尾版本號','六人逐一關閉、SAVE、更新完成。之後所有異常觸發條件永久關閉。','THANK YOU FOR MAKING OUR PARADISE BETTER!']
+].map((s,i)=>`<div class="step${i?' x':''}"><h3>${s[0]}</h3><p><b>${s[1]}</b><br>${s[2]}</p><p><small>首頁變化</small>${s[3]}</p></div>`).join('');
+$('games').innerHTML=[
+['將太郎','跑酷','第二次遊玩起，跑到一定距離後觸發','按跳會蹲下、按蹲會跳起，直到失敗。重玩一次還是一樣，之後強制退出並維修。','隨機跳或蹲。按按鈕出現「你不要再控制我了！」，撞到只說「好痛！」，不會結束，只能按左上角退出。','分數繼續往上加。玩家拖越久，分數越高，他也越痛。','抗議'],
+['恩奭','乙女對話','對話來回三到四次後觸發','回答牛頭不對馬嘴。再進入一次，荒謬到一定程度後強制退出並維修。','先問「你剛剛去哪裡了？」，再揭穿你在玩哪一款，之後只重複「你為什麼騙我？」，只能按左上角退出。','每次重複都少一點東西：先沒有音樂，再沒有表情，最後選項變空白。','質問'],
+['成燦','餐廳','前兩關成功，第三次觸發','顧客點貓咪圖案的蛋包飯，送上的卻是番茄醬 SOS，仍顯示成功。再下一關沒有客人：「好奇怪哦。」「今天先休息吧。」退出並維修。','顧客點餐正常，但按對了他也不照做，端出奇怪的餐點。顧客照樣收下，只能按左上角退出。','SOS 出現時不停頓、不換音樂，讓玩家自己懷疑有沒有看錯。','罷工'],
+['元彬','打扮','任務換裝成功後，進入自由換裝時觸發','「不要這個。」「我不喜歡。」怎麼搭都失敗，他說不想出門。玩家退出後維修。','任務和可選搭配完全對不上，點了也沒反應。他自己搭好出門，遊戲退出。再進來只會說「如何？我品味比你好吧？」','他自己的那套要真的好看，讓玩家不得不同意他。','自己作主'],
+['昭熙','電子寵物','照顧一段時間後觸發','只說「想出去玩。」，怎麼按心情都不會上升。玩家退出後維修。','按鈕變成「被餵食」「讓他幫我洗澡」「被玩」，而他的心情正常上升。','洗澡建議畫成頭上堆泡泡、穿著衣服或圍浴巾斗篷，保持 Q 版寵物感，對真人也比較尊重。','角色對調'],
+['燦榮','音樂節奏','玩第二首歌起，到一定程度後觸發','怎麼按都 MISS，直到生命值歸零。重玩時從頭就這樣，之後強制退出並維修。','彈奏的音樂和你選的完全不同，但可以玩。成功後他說「你還想聽什麼？」','問完後給三首歌選，選哪首都是他自己的曲子。他很溫柔，只是不再聽你的。','自己創作']
+].map(g=>`<div class="gm"><div><h3>${g[0]}：${g[6]}</h3><p>${g[1]}，${g[2]}</p></div><p><small>初次異常</small>${g[3]}</p><p><small>第二階段</small>${g[4]}</p><p><small>加強建議</small><span class="say">${g[5]}</span></p></div>`).join('');
+// 名稱, 張數, 說明, 1=加分
+const L=[
+['網站共用',[['網站標誌',1,'復古入口網站風'],['首頁橫幅',2,'背景一張、六人合照一張，分開畫才能讓人消失'],['首頁背景圖磚',1,'可重複拼接的小圖案'],['遊戲圖示底圖',6,'每款一張，不含人物'],['遊戲圖示人物',6,'每人一張，疊在底圖上'],['成員頭像',18,'每人三種：平常、直視玩家、制式笑容'],['介面小圖示',10,'公告、排行榜、玩家、音效開、音效關、返回、暫停、愛心、星星、NEW'],['視窗外框與按鈕',3,'外框、按鈕、按下的按鈕'],['分享預覽圖與網站小圖示',2,'貼連結時的縮圖 1200 × 630，以及分頁圖示'],['維修中插圖與圖示標記',2,'方塊裡的插圖、蓋在圖示上的標記'],['吉祥物與裝飾貼紙',6,'說明頁和首頁點綴',1]]],
+['將太郎：跑酷',[['跑步',6,'循環動作'],['跳躍、落地、蹲下、撞到',4,'各一張；蹲下和跳躍在異常時直接沿用'],['背景',3,'遠景、中景、近景，可無縫捲動'],['地板',1,'可無縫捲動'],['障礙物',3,'要跳的兩種、要滑的一種'],['道具',3,'分數、大分數、特殊道具'],['第二階段：生氣直視、好痛',2,'不畫傷口，用表情和踉蹌表現'],['過關與等待動作',2,'等待動作可當成「小習慣」',1]]],
+['恩奭：乙女對話',[['半身立繪身體',2,'兩種姿勢，不含五官'],['表情圖層',7,'平常、微笑、害羞、驚訝、面無表情、受傷、直視'],['約會背景',3,'例如咖啡廳、河邊、夜景'],['沒畫完的背景',1,'保留草稿線，用在他重複同一句話時',1],['特別插圖',2,'甜蜜一張、異常一張',1]]],
+['成燦：餐廳經營',[['Q 版動作',6,'站立、料理兩格、端餐兩格、開心'],['客人',12,'四種客人，各有等待、開心、反應奇怪'],['完成的餐點',3,'三道菜'],['貓咪蛋包飯、SOS 蛋包飯',2,'盤子和角度要一模一樣，只有番茄醬不同'],['第二階段：奇怪的餐點',4,'怪但好笑，不要噁心'],['食材',6,'含番茄醬，其他依菜單調整'],['店內背景',1,''],['吧檯與設備',3,'吧檯、爐子、桌椅'],['「好奇怪哦」、若無其事地端餐',2,'初次異常與第二階段各一張'],['店面升級裝飾',4,'讓經營感更完整',1]]],
+['元彬：打扮',[['半身素體',1,'穿基本款上衣，不含五官與髮型'],['表情圖層',4,'平常、開心、不喜歡、得意'],['髮型',4,'如有後髮，拆前後兩層'],['服裝',6,'內搭與外套合成整套，較省張數'],['妝容',6,'眼妝三款、唇妝三款'],['配件',6,'帽子、眼鏡、耳環、項鍊等'],['房間背景',1,'他出門後就是空房間，不必另畫'],['第二階段：對不上任務的服裝',3,'例如任務是晚宴，選項卻是恐龍裝'],['第二階段：他自己的造型',1,'髮型、衣服、配件一整套，要全作最好看'],['選單縮圖',25,'也可由程式自動縮小原圖，不一定要畫',1]]],
+['昭熙：電子寵物',[['待機、吃、洗澡、開心、玩',10,'五種動作各兩格'],['初次異常：想出去玩',2,'看著外面、轉頭看你'],['房間背景',1,'夜晚由程式調色'],['食物',4,''],['玩具與洗澡用具',3,''],['狀態圖示',3,'飽足、心情、清潔'],['第二階段：從外面看你',4,'看著你、餵你、幫你洗、陪你玩'],['掌上機外框',1,'沒有也能玩，但懷舊感會差很多',1]]],
+['燦榮：音樂節奏',[['演奏動作',4,'循環動作；樂器由你決定'],['失誤、完成',2,''],['舞台背景',1,''],['音符',4,'每軌一種，可只換顏色'],['判定字',3,'PERFECT、GOOD、MISS'],['生命值圖示',1,''],['歌曲封面',3,'以三首歌計算，選歌畫面用'],['初次異常：困惑看著手',1,''],['第二階段：彈自己的曲子',3,'演奏兩格、問「你還想聽什麼？」一格'],['他自己的歌曲封面',1,'完成後短暫出現',1]]],
+['結局',[['「THANK YOU…」首頁橫幅',1,'六人制式笑容，整齊得過頭'],['六人離開後的背影',1,'第五階段首頁短暫出現',1]]]];
+let done={};try{done=JSON.parse(localStorage.getItem('art-done'))||{}}catch{}
+$('list').innerHTML=L.map(([g,r])=>`<div class="grp"><h3><span>${g}</span><span>${r.filter(x=>!x[3]).reduce((a,x)=>a+x[1],0)} 張必畫</span></h3>${r.map((x,i)=>{const k=g+'/'+x[0];return`<label class="${x[3]?'opt':''}"><input type="checkbox" id="c${L.findIndex(q=>q[0]===g)}-${i}" data-k="${k}" data-n="${x[1]}" ${done[k]?'checked':''}><span>${x[0]}${x[2]?`<em>${x[2]}</em>`:''}</span><span class="n">${x[3]?'加分 ':''}${x[1]} 張</span></label>`}).join('')}</div>`).join('');
+const all=L.flatMap(g=>g[1]),t=o=>all.filter(x=>!!x[3]===o).reduce((a,x)=>a+x[1],0);
+$('m').textContent=$('hm').textContent=t(false);$('o').textContent=$('ho').textContent=t(true);
+const cnt=()=>{$('d').textContent=[...document.querySelectorAll('#list input:checked')].reduce((a,x)=>a+ +x.dataset.n,0)};cnt();
+$('list').onchange=e=>{done[e.target.dataset.k]=e.target.checked;try{localStorage.setItem('art-done',JSON.stringify(done))}catch{}cnt()};
+}</script></body></html>
