@@ -101,7 +101,6 @@ window.ASSET_FILES = {
   dress_wear_5: null,
   dress_wear_6: null,
   fix: null,
-  fix_mark: null,
   guest_1_happy: null,
   guest_1_odd: null,
   guest_1_wait: null,

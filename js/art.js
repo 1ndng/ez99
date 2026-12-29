@@ -97,7 +97,6 @@
     banner_people: () => svg(480, 180, `<g transform="translate(0 18)">${row()}</g>`),
     banner_thanks: () => svg(480, 180, `<g transform="translate(0 18)">${row('made')}</g>`),
     fix: () => svg(200, 140, P('M70 128L96 26H104L130 128Z', '#ff8b1f') + P('M83 78H117L122 98H78Z', '#fff') + R(56, 124, 88, 12, 4, '#ff8b1f') + `<g transform="rotate(35 160 60)">${R(153, 40, 14, 74, 6, '#b8c4dd')}${P('M142 22L152 32H168L178 22V44L166 54H154L142 44Z', '#b8c4dd')}</g>` + star(34, 48, 12, '#ffe45c')),
-    fix_mark: () => svg(180, 180, `<rect width="180" height="180" rx="22" fill="#2b1238" opacity=".55"/><g transform="rotate(-12 90 90)">${R(-10, 66, 200, 46, 0, '#ffe45c')}${many(9, i => `<path d="M${i * 26 - 20} 112L${i * 26} 66H${i * 26 + 12}L${i * 26 - 8} 112Z" fill="${K}"/>`)}</g>`),
     mascot: () => svg(160, 130, P('M34 60Q20 12 58 32Q80 22 102 32Q140 12 126 60Q140 116 80 118Q20 116 34 60Z', '#fff') + C(62, 66, 5, K, 0) + C(98, 66, 5, K, 0) + L('M72 80Q80 88 88 80') + E(50, 80, 7, 4, '#ffa9b8', 0) + E(110, 80, 7, 4, '#ffa9b8', 0) + star(80, 24, 10, '#ffe45c')),
     // 跑酷
     runner_jump: () => chibi('runner', 'jump', 'happy'), runner_land: () => chibi('runner', 'stand', 'smile', { t: 'translate(0 8)' }), runner_duck: () => duck('runner'), runner_hit: () => chibi('runner', 'hurt', 'wow', { t: 'rotate(-14 100 200)' }), runner_angry: () => chibi('runner', 'stand', 'angry'), runner_hurt: () => chibi('runner', 'hurt', 'hurt', { t: 'rotate(-10 100 200)' }), runner_cheer: () => chibi('runner', 'cheer', 'happy'),

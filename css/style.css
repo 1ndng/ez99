@@ -96,7 +96,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 @media(prefers-reduced-motion:reduce){.say{animation:none}}
 @media(max-height:620px){.big{min-height:62px}.ctl{padding:8px 10px 10px;gap:8px}}
 /* 首頁縮圖：照片原比例；沒有人的時候只剩底色 */
-.pic img.th{transform:none}.pic img.bgc{transform:scale(1.6)}
+.pic img.th{transform:none}.pic.dim img{filter:brightness(.4)}.pic img.bgc{transform:scale(1.6)}
 
 /* ===== 遊戲內：糖果色掌機風。只在 #app 有 data-g 時生效，首頁不受影響 ===== */
 #app[data-g]{--ink:#6a3434;--ac:#f0588f;--deep:#c42a68;--tint:#ffe3ee;--soft:#ffb9d6;--base:#ffd3e4;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath transform='translate(9 9) scale(0.45)' d='M0 9Q-13 0-9-6Q-4-11 0-4Q4-11 9-6Q13 0 0 9Z' fill='%23ffe9f2'/%3E%3Cpath transform='translate(27 27) scale(0.45)' d='M0 9Q-13 0-9-6Q-4-11 0-4Q4-11 9-6Q13 0 0 9Z' fill='%23ffe9f2'/%3E%3C/svg%3E");color:#5a2c2c;background:var(--pat) var(--base)}

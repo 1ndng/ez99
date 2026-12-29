@@ -61,7 +61,7 @@ const Main = (() => {
       <div class="banner">${empty ? '' : img(S.thanks ? 'banner_thanks' : 'banner_people')}<div class="logo">${window.ASSET_FILES?.logo ? `<img src="${ASSET_FILES.logo}" alt="${T.site.logo}">` : T.site.logo}</div></div>
       ${S.thanks ? `<div class="wel">${H.thanks}</div>` : S.loop ? `<div class="wel">${H.welcome}</div>` : ''}
       <div class="grid">${IDS.map(i => { const g = S.g[i], fix = !S.loop && (S.phase === 'first' || S.phase === 'fix') && g.broken;
-        return `<button class="game${S.vis[i] ? ' vis' : ''}" data-g="${i}"><span class="pic">${img((empty ? 'icon_bg_' : 'thumb_') + i, empty ? 'bgc' : 'th')}${fix ? img('fix_mark') : ''}</span><b>${fix ? H.fixing : T.games[i]}</b></button>`; }).join('')}</div>
+        return `<button class="game${S.vis[i] ? ' vis' : ''}" data-g="${i}"><span class="pic${fix ? ' dim' : ''}">${img((empty ? 'icon_bg_' : 'thumb_') + i, empty ? 'bgc' : 'th')}</span><b>${fix ? H.fixing : T.games[i]}</b></button>`; }).join('')}</div>
       <div class="box"><h2>${H.board}</h2>${list.map((n, i) => `<button class="lk${S.vis[key(n)] ? ' vis' : ''}" data-n="${i}"${n.id ? ` id="${n.id}"` : ''}><span>${n.x}</span></button>`).join('')}</div>
       <div class="foot"><div>${T.site.footer}</div>${empty ? `<button id="adm">${H.adminLink}</button>` : ''}</div>
     </div>`;
