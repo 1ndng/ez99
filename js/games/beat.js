@@ -47,7 +47,7 @@ Games.beat = x => {
     hud(); let an = 0;
     stop = x.frame(dt => {
       if (over) return false; const n = now(); an += dt; if ((jt -= dt) < 0) jd.textContent = '';
-      show(second ? 'own_' + (1 + Math.floor(an * 2.6) % 2) : broken() ? 'confused' : jt > 0 && jd.textContent === B.miss ? 'miss' : 'play_' + (1 + Math.floor(an * 5) % 4));
+      show(second ? 'own_' + (1 + Math.floor(Math.max(0, an) * 2.6) % 2) : broken() ? 'confused' : jt > 0 && jd.textContent === B.miss ? 'miss' : 'play_' + (1 + Math.floor(Math.max(0, an) * 5) % 4));
       for (const o of notes) {
         if (o.done) continue; const d = o.t - n; if (d > fall) break;
         if (!o.e) o.e = x.add(`<div class="nte" style="left:${o.l * 25}%">${img('beat_note_' + (o.l + 1))}</div>`);

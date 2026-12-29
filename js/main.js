@@ -38,10 +38,10 @@ const Main = (() => {
     const H = T.home;
     if (S.thanks) return H.thanksNews.map(x => [x]);
     if (S.loop) return H.normal.map(x => [x]);
-    if (S.phase === 'fix') return S.read ? [[H.adminRead, 'notice'], [H.noGames]] : [[H.adminUnread, 'notice'], ...IDS.map(i => [t(H.broken, { name: T.names[i] })])];
+    if (S.phase === 'fix') return S.read ? [[H.adminRead, 'notice'], [H.noGames]] : [[H.adminUnread, 'notice'], ...IDS.map(i => [t(H.broken, { name: T.games[i] })])];
     if (S.phase === 'second') return H.fixed.map(x => [x]);
     if (S.phase === 'admin') return H.alert.map(x => [x, 'bad']);
-    const a = IDS.flatMap(i => S.g[i].broken ? [[t(H.broken, { name: T.names[i] })]] : S.g[i].glitch ? [[t(H.retry, { name: T.names[i] }), 'bad']] : []);
+    const a = IDS.flatMap(i => S.g[i].broken ? [[t(H.broken, { name: T.games[i] })]] : []);
     return a.length ? a : H.news.map(x => [x]);
   };
 
@@ -53,17 +53,16 @@ const Main = (() => {
       if (S.phase === 'second' && IDS.every(i => S.g[i].seen)) S.phase = 'admin';
     }
     save();
-    const H = T.home, empty = S.phase === 'admin', best = S.g.runner.best + S.g.beat.best;
-    const rank = [[H.you, best], [T.names.runner, 9800], [T.names.beat, 7600]].sort((a, b) => b[1] - a[1]);
+    const H = T.home, empty = S.phase === 'admin';
     app.innerHTML = `<div class="url"><span>${T.site.url}</span><button id="snd">${Snd.on ? T.site.soundOn : T.site.soundOff}</button></div>
     <div class="home" style='${bg('tile')}'>
       <div class="banner">${img('banner_bg')}${empty ? '' : img(S.thanks ? 'banner_thanks' : 'banner_people')}<div class="logo">${window.ASSET_FILES?.logo ? `<img src="${ASSET_FILES.logo}" alt="${T.site.logo}">` : T.site.logo}</div></div>
       ${S.thanks ? `<div class="wel">${H.thanks}</div>` : S.loop ? `<div class="wel">${H.welcome}</div>` : ''}
-      <div class="grid">${IDS.map(i => { const g = S.g[i], fix = !S.loop && (S.phase === 'first' || S.phase === 'fix') && g.broken, nw = !S.loop && ((S.phase === 'first' && g.glitch && !g.broken) || (S.phase === 'second' && !g.seen));
-        return `<button class="game" data-g="${i}">${nw ? `<span class="new">${H.isNew}</span>` : ''}<span class="pic">${img('icon_bg_' + i)}${empty ? '' : img('icon_char_' + i)}${fix ? img('fix_mark') : ''}</span><b>${fix ? H.fixing : g.seen && !S.loop ? T.iconsAfter[i] : T.icons[i]}</b></button>`; }).join('')}</div>
+      <div class="grid">${IDS.map(i => { const g = S.g[i], fix = !S.loop && (S.phase === 'first' || S.phase === 'fix') && g.broken;
+        return `<button class="game" data-g="${i}"><span class="pic">${img('icon_bg_' + i)}${empty ? '' : img('icon_char_' + i)}${fix ? img('fix_mark') : ''}</span><b>${fix ? H.fixing : T.games[i]}</b></button>`; }).join('')}</div>
       <div class="box"><h2>${img('ui_board')}${H.board}</h2>${news().map(([x, k]) => k === 'notice' ? `<button class="lk" id="notice" ${arrived ? 'hidden' : ''}>${x}</button>` : `<p class="${k || ''}">${x}</p>`).join('')}</div>
-      ${S.phase === 'fix' ? '' : `<div class="box"><h2>${img('ui_rank')}${empty ? H.online : H.rank}</h2>${empty ? `<p>${t(H.stay, { n: Math.max(1, Math.round(S.secs / 60)) })}</p>` : rank.map((r, i) => `<p><span>${i + 1}. ${r[0]}</span><span>${r[1].toLocaleString()}</span></p>`).join('')}</div>`}
-      <div class="foot"><div>${T.site.footer}</div>${empty ? `<button id="adm">${H.adminLink}</button>` : T.site.version}</div>
+      ${empty ? `<div class="box"><h2>${H.online}</h2><p>${t(H.stay, { n: Math.max(1, Math.round(S.secs / 60)) })}</p></div>` : ''}
+      <div class="foot"><div>${T.site.footer}</div>${empty ? `<button id="adm">${H.adminLink}</button>` : ''}</div>
     </div>`;
     const q = s => app.querySelector(s);
     q('#snd').onclick = e => { e.target.textContent = Snd.toggle() ? T.site.soundOn : T.site.soundOff; };
@@ -74,8 +73,8 @@ const Main = (() => {
     if (location.hash === '#test') testMenu();
   }
 
-  const repairBox = i => popup({ title: t(T.repair.title, { name: T.names[i] }), pic: 'fix', lines: [T.repair.body], buttons: [[T.site.ok]] });
-  const notice = () => { S.read = true; save(); popup({ title: T.notice.title, lines: T.notice.lines, buttons: [[T.notice.yes, () => { S.phase = 'second'; home(); popup({ title: T.repair.doneTitle, pic: 'mascot', lines: [T.repair.doneBody], buttons: [[T.repair.doneOk, null, 'main']] }); Snd.fx('ok'); }, 'main'], [T.notice.no, home]] }); };
+  const repairBox = i => popup({ pic: 'fix', lines: [t(T.repair.body, { name: T.games[i] })], buttons: [[T.site.ok]] });
+  const notice = () => { S.read = true; save(); popup({ title: T.notice.title, lines: T.notice.lines, buttons: [[T.notice.yes, () => { S.phase = 'second'; home(); popup({ pic: 'mascot', lines: [T.repair.doneBody], buttons: [[T.repair.doneOk, null, 'main']] }); Snd.fx('ok'); }, 'main'], [T.notice.no, home]] }); };
   const enter = i => {
     Snd.init(); Snd.fx('tap');
     if (!S.loop && (S.phase === 'first' || S.phase === 'fix') && S.g[i].broken) return repairBox(i);

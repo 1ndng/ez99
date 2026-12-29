@@ -1,4 +1,4 @@
-// 昭熙：電子寵物
+// 炤熙：電子寵物
 Games.pet = x => {
   const { T, t, g, mode, pick } = x, P = T.pet, second = mode === 'second';
   const s = { food: 40, mood: 30, clean: 50 }; let busy = false, acts = 0, want = 0, day = 1; const did = {};
