@@ -23,11 +23,9 @@ window.T = {
       '・網站現已架設六款小遊戲，點選即可開始遊玩。',
       '・管理員為初次架設網站，若有任何BUG請即時反映。',
       '・若遊戲中出現奇怪的現象，請不要在意，這不是BUG，多點幾次就好。',
-      '・建議開啟聲音。',
     ],
-    notice: '本作含心理不適描寫。遊玩紀錄只存在你的裝置裡，不會上傳。',
-    start: '開始遊玩',
-    again: ['WELCOME BACK!', 'LET’S PLAY AGAIN!', '・網站現已架設六款小遊戲，點選即可開始遊玩。', '・若有任何BUG請即時反映。', '・建議開啟聲音。'],
+    start: 'OK',
+    again: ['WELCOME BACK!', 'LET’S PLAY AGAIN!', '・網站現已架設六款小遊戲，點選即可開始遊玩。', '・若有任何BUG請即時反映。'],
     againNotice: 'All games are working perfectly. SYSTEM STATUS: NORMAL',
   },
   home: {
