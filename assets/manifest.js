@@ -20,7 +20,6 @@ window.ASSET_FILES = {
   avatar_runner_normal: null,
   avatar_runner_smile: null,
   avatar_runner_stare: null,
-  banner_bg: null,
   banner_people: null,
   banner_thanks: null,
   beat_ask: null,
@@ -182,9 +181,6 @@ window.ASSET_FILES = {
   runner_run_4: null,
   runner_run_5: null,
   runner_run_6: null,
-  tile: null,
-  ui_board: null,
   ui_heart: null,
-  ui_rank: null,
   ui_star: null,
 };

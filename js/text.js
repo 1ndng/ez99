@@ -10,7 +10,7 @@ window.T = {
     soundOff: '聲音：關',
     back: '← BACK',
     ok: 'OK',
-    again: 'AGAIN',
+    again: '再玩一次',
     leave: 'BACK',
   },
   names: { runner: '將太郎', date: '恩奭', cook: '成燦', dress: '元彬', pet: '炤熙', beat: '燦榮' },
