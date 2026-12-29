@@ -4,7 +4,7 @@ window.T = {
   site: {
     title: '6e99game',
     logo: '6e99小遊戲',
-    url: 'www.6e99.game.com',
+    url: 'www.6e99.com',
     footer: 'dng',
     soundOn: '聲音：開',
     soundOff: '聲音：關',
@@ -15,7 +15,7 @@ window.T = {
   },
   names: { runner: '將太郎', date: '恩奭', cook: '成燦', dress: '元彬', pet: '炤熙', beat: '燦榮' },
   // 遊戲名稱：首頁圖示下方、遊戲上方、維修公告都用這個
-  games: { runner: 'TarooRun!', date: '戀與宋恩石', cook: '小鹿上餐', dress: '奇蹟比比', pet: '塔麻可熙', beat: 'SUPER STAR ANTO' },
+  games: { runner: 'TarooRun!', date: '戀與宋恩石', cook: '小鹿上餐', dress: '奇跡比比', pet: '塔麻可熙', beat: 'SUPER STAR ANTO' },
   intro: {
     title: '遊玩說明',
     lines: [
