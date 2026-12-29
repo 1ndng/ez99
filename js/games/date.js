@@ -5,14 +5,14 @@ Games.date = x => {
   const q = s => x.stage.querySelector(s), face = f => { q('.f').style.visibility = f ? '' : 'hidden'; if (f) q('.f').src = art('date_face_' + f); }, place = k => { q('.cover').src = art('date_bg_' + k); };
   const line = (s, f, b = 1) => { q('.talk p').textContent = s; face(f); q('.b').src = art('date_body_' + b); };
   const opts = (a, f) => { x.ctl.innerHTML = a.map((o, i) => `<button data-i="${i}">${o || '　'}</button>`).join(''); x.ctl.onclick = e => { const b = e.target.closest('button'); if (!b) return; x.ctl.onclick = null; Snd.fx('tap'); f(+b.dataset.i); }; };
-  const done = () => { line(D.end, 'smile', 2); opts([D.next], () => x.popup({ title: T.games.date, lines: [t(D.result, { n: 100 })], buttons: [[T.site.again, () => { g.plays++; x.save(); start(); }, 'main'], [T.site.leave, x.home]] })); };
+  const done = () => { line(D.end, 'smile', 2); opts([D.next], () => x.popup({ title: T.games.date, lines: [D.result], buttons: [[T.site.again, () => { g.plays++; x.save(); start(); }, 'main'], [T.site.leave, x.home]] })); };
   if (mode === 'second') {
     const game = x.prev && x.prev !== 'date' ? x.prev : x.most();
     let n = 0;
     line(D.where, 'flat');
     const lie = () => {
       n++; if (n >= 2) x.seen(); if (n === 3) Snd.stop(); if (n === 4) x.hint(); if (n === 5) place('sketch');
-      line(D.lie, n < 3 ? 'sad' : n < 6 ? 'stare' : '', 1); opts(n > 6 ? ['', '', ''] : D.lieOpt[(n - 1) % 3], lie);
+      line(D.lie, n < 3 ? 'sad' : n < 6 ? 'stare' : '', 1); opts(D.lieOpt[(n - 1) % 3], lie);
     };
     return opts(D.whereOpt, () => { line(t(D.caught, { game: T.games[game] }), 'stare'); opts([D.next], lie); });
   }

@@ -30,7 +30,7 @@ const Main = (() => {
   const intro = () => {
     app.innerHTML = `<div class="intro" style='${bg('tile')}'></div>`;
     const lines = S.loop ? T.intro.again : T.intro.lines;
-    const v = popup({ title: T.intro.title, pic: 'mascot', lines, small: S.loop ? T.intro.againNotice : T.intro.notice, buttons: [[T.intro.start, home, 'main']] });
+    const v = popup({ title: T.intro.title, pic: 'mascot', lines, buttons: [[T.intro.start, home, 'main']] });
     v.style.background = 'none';
   };
 
@@ -61,7 +61,6 @@ const Main = (() => {
       <div class="grid">${IDS.map(i => { const g = S.g[i], fix = !S.loop && (S.phase === 'first' || S.phase === 'fix') && g.broken;
         return `<button class="game" data-g="${i}"><span class="pic">${img('icon_bg_' + i)}${empty ? '' : img('icon_char_' + i)}${fix ? img('fix_mark') : ''}</span><b>${fix ? H.fixing : T.games[i]}</b></button>`; }).join('')}</div>
       <div class="box"><h2>${img('ui_board')}${H.board}</h2>${news().map(([x, k]) => k === 'notice' ? `<button class="lk" id="notice" ${arrived ? 'hidden' : ''}>${x}</button>` : `<p class="${k || ''}">${x}</p>`).join('')}</div>
-      ${empty ? `<div class="box"><h2>${H.online}</h2><p>${t(H.stay, { n: Math.max(1, Math.round(S.secs / 60)) })}</p></div>` : ''}
       <div class="foot"><div>${T.site.footer}</div>${empty ? `<button id="adm">${H.adminLink}</button>` : ''}</div>
     </div>`;
     const q = s => app.querySelector(s);
@@ -79,7 +78,7 @@ const Main = (() => {
     Snd.init(); Snd.fx('tap');
     if (!S.loop && (S.phase === 'first' || S.phase === 'fix') && S.g[i].broken) return repairBox(i);
     // 元彬出門後，即使權限已開放仍找得到他
-    if (S.phase === 'admin' && i !== 'dress') return popup({ lines: [T.home.empty], buttons: [[T.site.ok]] });
+    if (S.phase === 'admin' && i !== 'dress') return;
     open(i);
   };
 
@@ -122,7 +121,7 @@ const Main = (() => {
     const draw = (changed = 0) => {
       const id = IDS[n], fin = n >= IDS.length;
       app.innerHTML = `<div class="adm"><header><span>${T.admin.title}</span><button id="x">×</button></header>
-      ${fin ? IDS.map(i => `<div class="cm" data-c>${T.admin.comments[i]}</div>`).join('') : `<div class="av">${img(`avatar_${id}_${changed >= 4 ? 'smile' : 'stare'}`)}</div><div>${t(T.admin.member, { name: T.names[id] })}</div>${F.map((f, i) => { const on = i < 3 ? changed <= i : changed > 3; return `<div class="f"><span>${f}</span><i class="${on ? '' : 'x'}">${on ? T.admin.on : T.admin.off}</i></div>`; }).join('')}<div class="cm">${T.admin.comments[id]}</div>`}
+      ${fin ? '' : `<div class="av">${img(`avatar_${id}_${changed >= 4 ? 'smile' : 'stare'}`)}</div><div>${t(T.admin.member, { name: T.names[id] })}</div>${F.map((f, i) => { const on = i < 3 ? changed <= i : changed > 3; return `<div class="f"><span>${f}</span><i class="${on ? '' : 'x'}">${on ? T.admin.on : T.admin.off}</i></div>`; }).join('')}`}
       <div>${t(T.admin.left, { n: IDS.length - n - (changed >= 4 ? 1 : 0) })}</div>
       <button class="go">${fin ? T.admin.save : changed >= 4 ? T.admin.nextOne : t(T.admin.apply, { name: T.names[id] })}</button></div>`;
       app.querySelector('#x').onclick = () => popup({ lines: [T.admin.unsaved], buttons: [[T.admin.stay]] });
@@ -132,9 +131,8 @@ const Main = (() => {
     };
     const commit = () => {
       const secs = S.secs; S = fresh(true); S.secs = secs; S.thanks = true; save();
-      const go = app.querySelector('.go'), cs = [...app.querySelectorAll('[data-c]')]; go.disabled = true; app.querySelector('#x').disabled = true; go.textContent = T.admin.saving;
-      cs.forEach((c, i) => setTimeout(() => { c.style.visibility = 'hidden'; Snd.fx('off'); }, 700 + i * 800));
-      setTimeout(() => { const a = app.querySelector('.adm'); a.innerHTML = T.admin.done.map(x => `<div>${x}</div>`).join('') + `<button class="go">${T.admin.home}</button>`; Snd.fx('ok'); a.querySelector('.go').onclick = home; }, 700 + cs.length * 800 + 500);
+      const go = app.querySelector('.go'); go.disabled = true; app.querySelector('#x').disabled = true; go.textContent = T.admin.saving;
+      setTimeout(() => { const a = app.querySelector('.adm'); a.innerHTML = T.admin.done.map(x => `<div>${x}</div>`).join('') + `<button class="go">${T.admin.home}</button>`; Snd.fx('ok'); a.querySelector('.go').onclick = home; }, 2500);
     };
     draw();
   }

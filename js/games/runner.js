@@ -1,6 +1,6 @@
 // 將太郎：跑酷
 Games.runner = x => {
-  const { T, t, g, mode } = x, R = T.runner, TOTAL = 60;
+  const { T, g, mode } = x, R = T.runner, TOTAL = 60;
   x.ctl.innerHTML = `<div class="c2"><button class="big" id="dk">${R.duck}</button><button class="big" id="jp">${R.jump}</button></div>`;
   const second = mode === 'second';
   let stop, live = false, swapped = false, pressed = false, act = () => {};
@@ -17,7 +17,6 @@ Games.runner = x => {
     stop?.(); x.stage.innerHTML = '';
     const W = x.W, H = x.H, P = Math.min(H * .28, W * .31, 150), ground = H * .8, px = W * .1;
     const lay = [['runner_bg_1', 0, H, .06], ['runner_bg_2', H * .5, H * .32, .2], ['runner_bg_3', H * .6, H * .22, .5], ['runner_floor', ground, H - ground, 1]].map(([k, y, h, s]) => ({ e: x.add(`<div class="ab" style='left:0;right:0;top:${y}px;height:${h}px;background:url("${art(k)}") 0 0/auto 100% repeat-x'></div>`), s }));
-    const score = x.add(`<div class="tag" style="top:10px;right:10px"></div>`), clock = x.add(`<div class="tag" style="top:10px;left:10px"></div>`);
     const me = x.add(`<img class="ab" alt="" style="left:${px}px;top:0;width:${P * .83}px;height:${P}px;z-index:3">`);
     const frames = {}; for (const k of ['run_1', 'run_2', 'run_3', 'run_4', 'run_5', 'run_6', 'jump', 'land', 'duck', 'hit', 'angry', 'hurt', 'cheer']) frames[k] = art('runner_' + k);
     let shown = ''; const show = k => { if (shown !== k) me.src = frames[shown = k]; };
@@ -27,7 +26,7 @@ Games.runner = x => {
     const jump = () => { if (y <= 0) { vy = grav * air / 2; y = .1; duck = 0; Snd.fx('jump'); } }, crouch = () => { if (y > 0) vy = -grav * .25; duck = .95; Snd.fx('duck'); };
     act = k => {
       if (over) return;
-      if (second) { mad = 1; said.c = 1; x.say(R.control, 'top:14%', 1500); if (said.h) x.seen(); return; }
+      if (second) { mad = 1.4; said.c = 1; if (said.h) x.seen(); return; }
       if (swapped) { pressed = true; if (swapT > 18) k = Math.random() < .5 ? 'jump' : 'duck'; else k = k === 'jump' ? 'duck' : 'jump'; }
       k === 'jump' ? jump() : crouch();
     };
@@ -35,7 +34,7 @@ Games.runner = x => {
       over = true; act = () => {}; g.best = Math.max(g.best, Math.round(pts)); x.save(); Snd.fx(win ? 'ok' : 'hit'); show(win ? 'cheer' : 'hit');
       const bad = swapped; met(); swapped = false;
       if (bad && g.glitch >= 2) return x.after(1500, () => x.broke());
-      x.after(900, () => x.popup({ title: win ? R.clear : R.fail, lines: [t(R.result, { n: Math.round(pts).toLocaleString() })], buttons: [[T.site.again, () => run(true), 'main'], [T.site.leave, x.home]] }));
+      x.after(900, () => x.popup({ title: win ? R.clear : R.fail, buttons: [[T.site.again, () => run(true), 'main'], [T.site.leave, x.home]] }));
     };
     if (second) x.after(12000, x.hint);
     stop = x.frame(dt => {
@@ -66,7 +65,6 @@ Games.runner = x => {
       if (over) return false;
       show(hurt > 0 ? 'hurt' : y > 0 ? 'jump' : duck > 0 ? 'duck' : mad > 0 ? 'angry' : land > 0 ? 'land' : 'run_' + (1 + Math.floor(time * 13) % 6));
       me.style.transform = `translateY(${ground - P - y + 4}px)`;
-      score.textContent = t(R.score, { n: Math.round(pts).toLocaleString() }); clock.textContent = second ? '∞' : t(R.time, { n: Math.max(swapped ? 1 : 0, Math.ceil(TOTAL - time)) });
       if (!second && !swapped && time >= TOTAL) end(true);
     });
   };
