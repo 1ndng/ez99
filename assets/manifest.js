@@ -1,7 +1,7 @@
 // 換成自己的圖：把檔案放進 assets/，再把 null 改成路徑，例如 'assets/runner_run_1.png'。
 // 留著 null 就繼續用暫用美術。
 window.ASSET_FILES = {
-  logo: null,
+  logo: 'assets/logo.webp',
   avatar_beat_normal: null,
   avatar_beat_smile: null,
   avatar_beat_stare: null,
@@ -20,8 +20,8 @@ window.ASSET_FILES = {
   avatar_runner_normal: null,
   avatar_runner_smile: null,
   avatar_runner_stare: null,
-  banner_people: null,
-  banner_thanks: null,
+  banner_people: 'assets/banner.webp',
+  banner_thanks: 'assets/banner.webp',
   beat_ask: null,
   beat_bg: null,
   beat_confused: null,
