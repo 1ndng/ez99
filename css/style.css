@@ -28,7 +28,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .wel{color:var(--pk);background:#ffffe1;border:1px solid #e6db9a;text-align:center;padding:6px;margin:10px 14px 0;font-size:15px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;padding:14px 14px 12px}
 .game{padding:0;text-align:center;min-height:0}
-.pic{position:relative;display:block;width:124px;height:96px;margin:auto;border:1px solid var(--line);overflow:hidden;background:#fff}
+.pic{position:relative;display:block;width:100%;aspect-ratio:683/384;border:1px solid var(--line);overflow:hidden;background:#fff}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;transform:scale(1.14)}
 .game b{font-weight:400;display:block;margin-top:5px;font-size:15px;line-height:1.35}
 .box{margin:0 14px 12px;border-top:1px solid var(--line);padding-top:8px;flex:none}
@@ -93,9 +93,8 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .test{position:absolute;right:6px;bottom:6px;z-index:99;font:13px/1.4 system-ui}.test summary{background:#000;color:#fff;padding:6px 10px;list-style:none}.test div{background:#fff;border:2px solid #000;display:grid;gap:5px;padding:6px;position:absolute;right:0;bottom:36px;width:190px}.test button{min-height:36px;padding:4px}
 @media(prefers-reduced-motion:reduce){.say{animation:none}}
 @media(max-height:620px){.big{min-height:62px}.ctl{padding:8px 10px 10px;gap:8px}}
-/* 首頁縮圖：背景放大裁掉圓角外框，人物完整顯示 */
-.pic img[src]:first-child{transform:scale(1.6)}
-.pic img.ch{object-fit:contain;object-position:bottom;transform:scale(1.06);transform-origin:50% 100%}
+/* 首頁縮圖：照片原比例；沒有人的時候只剩底色 */
+.pic img.th{transform:none}.pic img.bgc{transform:scale(1.6)}
 
 /* ===== 遊戲內：糖果色掌機風。只在 #app 有 data-g 時生效，首頁不受影響 ===== */
 #app[data-g]{--ink:#6a3434;--ac:#f0588f;--deep:#c42a68;--tint:#ffe3ee;--soft:#ffb9d6;--base:#ffd3e4;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath transform='translate(9 9) scale(0.45)' d='M0 9Q-13 0-9-6Q-4-11 0-4Q4-11 9-6Q13 0 0 9Z' fill='%23ffe9f2'/%3E%3Cpath transform='translate(27 27) scale(0.45)' d='M0 9Q-13 0-9-6Q-4-11 0-4Q4-11 9-6Q13 0 0 9Z' fill='%23ffe9f2'/%3E%3C/svg%3E");color:#5a2c2c;background:var(--pat) var(--base)}

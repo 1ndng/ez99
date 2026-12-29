@@ -140,7 +140,7 @@
     beat_miss: () => chibi('beat', 'stand', 'wow'), beat_done: () => chibi('beat', 'cheer', 'happy'), beat_confused: () => chibi('beat', 'hold', 'sad'), beat_ask: () => chibi('beat', 'stand', 'shy'),
   };
   for (const m in M) for (const f of ['normal', 'stare', 'smile']) G[`avatar_${m}_${f}`] = () => avatar(m, f === 'smile' ? 'made' : f);
-  for (const m in M) { G['icon_bg_' + m] = () => svg(180, 180, R(3, 3, 174, 174, 26, M[m].bg) + star(28, 30, 10, '#fff') + star(152, 146, 9, '#fff') + `<path d="M8 150Q90 118 172 150V158Q170 176 152 177H28Q10 176 8 158Z" fill="#fff" opacity=".5"/>`); G['icon_char_' + m] = () => avatar(m, { runner: 'happy', date: 'shy', cook: 'smile', dress: 'proud', pet: 'happy', beat: 'smile' }[m], 0); }
+  for (const m in M) { G['icon_bg_' + m] = () => svg(180, 180, R(3, 3, 174, 174, 26, M[m].bg) + star(28, 30, 10, '#fff') + star(152, 146, 9, '#fff') + `<path d="M8 150Q90 118 172 150V158Q170 176 152 177H28Q10 176 8 158Z" fill="#fff" opacity=".5"/>`); }
   for (let i = 1; i < 7; i++) G['runner_run_' + i] = () => chibi('runner', 'run' + i, 'smile');
   for (const f of ['normal', 'smile', 'shy', 'wow', 'flat', 'sad', 'stare', 'odd']) G['date_face_' + f] = () => faceL(f === 'odd' ? 'smile' : f);
   delete G.date_face_odd;
