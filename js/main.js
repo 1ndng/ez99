@@ -20,7 +20,8 @@ const Games = {};
   }, { passive: false });
 }
 const Main = (() => {
-  const T = window.T, IDS = ['runner', 'date', 'cook', 'dress', 'pet', 'beat'], KEY = 'p6-save';
+  const T = window.T, IDS = ['runner', 'date', 'cook', 'dress', 'pet', 'beat'], KEY = 'p6-save-2'; // 改這個名稱，所有人的進度就會從頭開始
+  try { localStorage.removeItem('p6-save'); } catch {} // 刪掉舊進度
   const app = document.getElementById('app');
   const fresh = loop => ({
     v: 1, loop: !!loop, thanks: false,
