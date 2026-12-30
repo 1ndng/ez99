@@ -16,9 +16,9 @@
 
 目前的美術（`js/art.js`）和音樂都是程式產生的暫用版本。
 
-## 換裝遊戲的圖層
+## 換裝遊戲的照片
 
-`assets/doll/` 是手繪圖層，每張畫布大小相同（546×1032）、白色去背，顏色由遊戲上色。疊放順序、原色在 `js/games/dress.js` 最上面的 `PARTS`。
+`assets/dress/item1`～`item8` 是右邊格子的 1:1 照片，`look1`～`look8` 是按下後左邊顯示的 3:4 照片，號碼相同的是一組。要加一組，把檔案登記在 `assets/manifest.js`，再改 `js/games/dress.js` 最上面的 `N`。
 
 ## 測試
 

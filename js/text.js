@@ -104,7 +104,7 @@ window.T = {
     odd: '好奇怪哦。', rest: '今天先休息吧。',
   },
   dress: {
-    go: '出門', reset: '原色', next: 'NEXT',
+    go: '出門', next: 'NEXT',
     freeWin: '很好看！開心出門了。',
     stay: ['我不想出門。', '今天不想出門。', '我說了，我不想出門。'],
     self: '如何？我品味比你好吧？',
