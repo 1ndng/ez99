@@ -128,7 +128,6 @@ const Main = (() => {
       press(e, f) { e.addEventListener('pointerdown', v => { v.preventDefault(); Snd.init(); f(v); }); e.addEventListener('click', v => { if (v.detail === 0) f(v); }); },
       say(txt, css = 'top:12%', ms = 1600) { this.stage.querySelectorAll('.say').forEach(s => s.dataset.c === css && s.remove()); const e = this.add(`<div class="say mid" style="${css}">${txt}</div>`); e.dataset.c = css; if (ms) this.after(ms, () => e.remove()); return e; },
       popup(o) { if (alive) return popup(o); },
-      hint() { q('.bk')?.classList.add('flash'); },
       seen() { if (!g.seen && S.phase === 'second') { g.seen = true; save(); } },
       // 初次異常第一次遇到：記錄。第二次：強制退出並維修
       glitch() { g.glitch++; save(); },

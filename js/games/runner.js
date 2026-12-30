@@ -69,7 +69,6 @@ Games.runner = x => {
       if (bad && g.glitch >= 2) return x.after(1500, () => x.broke());
       x.after(900, () => x.popup({ title: win ? R.clear : R.fail, lines: open ? [x.t(R.result, { n: m, b: g.top })] : [], buttons: [win ? [R.next, () => { g.plays++; x.save(); ready(); }, 'main'] : [T.site.again, () => run(true), 'main'], [T.site.leave, x.home]] }));
     };
-    if (second) x.after(12000, x.hint);
     stop = x.frame(dt => {
       time += dt; const v = pace(time), sp = P * 3.4 * v * (hurt > .55 ? .35 : 1); gait += dt * Math.min(v / .75, second ? 1.5 : 2.4); pos += sp * dt; pts += dt * 60; // 撞到的瞬間會頓一下
       if (mode === 'first' && open && !swapped && time > startAt) { swapped = true; Snd.stop(); } // 新手關不會異常；異常時音樂突然停掉

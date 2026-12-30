@@ -11,7 +11,7 @@ Games.date = x => {
     let n = g.keep || 0;
     pic('odd'); line(D.where);
     // 一直重複，照片越來越近
-    const lie = () => { n++; g.keep = n; x.save(); if (n >= 2) x.seen(); if (n === 4) x.hint(); q('.on').style.transform = `scale(${1 + Math.min(n, 10) * .06})`; line(D.lie, 1); opts(D.lieOpt, lie); };
+    const lie = () => { n++; g.keep = n; x.save(); if (n >= 2) x.seen(); q('.on').style.transform = `scale(${1 + Math.min(n, 10) * .06})`; line(D.lie, 1); opts(D.lieOpt, lie); };
     if (n) { Snd.stop(); return lie(); } // 離開再進來，他還在問
     return opts(D.whereOpt, () => { Snd.stop(); /* 他發現的這一句，音樂突然停掉 */ line(t(D.caught, { game: T.games[game] }), 1); opts([D.next], lie); });
   }

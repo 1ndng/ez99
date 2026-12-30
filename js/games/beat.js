@@ -96,7 +96,7 @@ Games.beat = x => {
     };
     const end = () => {
       over = true; playing = false; hit = rel = () => {}; Snd.fx('ok'); jd.textContent = B.clear;
-      if (second) { keep(); Snd.fade(); x.seen(); x.hint(); return x.after(2200, () => ready(B.more)); } // 另一首歌還在播
+      if (second) { keep(); Snd.fade(); x.seen(); return x.after(2200, () => ready(B.more)); } // 另一首歌還在播
       Snd.fade(); g.songs = 1; x.save();
       x.after(1300, () => x.popup({ title: B.clear, lines: [res()], buttons: [[B.next, () => { lv = 2; ready(); }, 'main'], leave] }));
     };
@@ -106,7 +106,7 @@ Games.beat = x => {
       if (second && !joined && (old || n > JOIN)) { joined = true; if (!old) { const at = Snd.bend(SLOW, BEND); clk = { at, n: clk.n + (at - clk.at) / 1000, bend: 1, r: 1 }; } keep(); Snd.layer(Snd.compose(OTHER), !!old); tag.insertAdjacentHTML('beforeend', `<span class="two redt">♪ ${B.other}</span>`); }
       // 初次異常：音樂突然停掉，星星全部停在半空一秒，再無聲地掉下來
       if (broken() && !hush) { hush = true; Snd.stop(); clk = { n, hold: 1 }; x.after(1000, () => { clk = { at: performance.now(), n, r: 1 }; }); }
-      if (joined && !told && (old || n > JOIN + 4)) { told = true; x.seen(); if (old) x.after(8000, x.hint); }
+      if (joined && !told && (old || n > JOIN + 4)) { told = true; x.seen(); }
       if ((endless || old) && n > lap * LEN - 4) { Snd.more(Snd.compose(SONG), lap * LEN - n); put(); if (notes.length > 600) notes.splice(0, 200); }
       for (const o of notes) {
         if (o.done) continue; const fall = o.fall, d = o.t - n; if (d > fall) break;

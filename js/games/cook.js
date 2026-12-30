@@ -65,7 +65,7 @@ Games.cook = x => {
       time += dt; fade = Math.max(0, 1 - time / .8); grow = (n0 + (n - n0) * Math.max(0, Math.min(1, (time - .7) / 1.5))) / n; draw();
       if (time < 2.2) return;
       lines = []; fade = 1;
-      if (second) { x.seen(); if (odd === 3) x.hint(); busy = false; } else then?.();
+      if (second) { x.seen(); busy = false; } else then?.();
       return false;
     });
   };

@@ -22,7 +22,7 @@ Games.pet = x => {
     }
     if (second) { Snd.stop(); g.keep = Math.min(MAX, mood + 1); x.save(); } // 換他照顧你，音樂突然停掉
     acts++; show(second ? 'care' : k); Snd.fx(second ? 'ok' : 'coin'); say(second ? act(k) : pick(P.lines[k]), second); mood = Math.min(MAX, mood + 1); hud();
-    if (second) { did[k] = 1; if (Object.keys(did).length === KEYS.length) { x.seen(); x.hint(); } }
+    if (second) { did[k] = 1; if (Object.keys(did).length === KEYS.length) x.seen(); }
     // 還沒變回日常照也能按下一個；要換狀態的那次除外
     if (second || !(mood >= MAX || (mode === 'first' && acts >= 5))) x.after(450, () => { busy = false; });
     back?.(); back = x.after(1700, () => {

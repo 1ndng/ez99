@@ -13,11 +13,11 @@ Games.dress = x => {
   const move = c => { const e = q('.doll'); e.classList.remove('no', 'yes'); void e.offsetWidth; if (c) e.classList.add(c); };
   const show = (k, mark = k) => { now = k; q('.doll img').src = pre[k - 1].src; x.ctl.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', +b.dataset.p === mark)); };
   x.ctl.onclick = e => {
-    const k = +e.target.closest('[data-p]')?.dataset.p; if (!k || wait || second) return;
+    const k = +e.target.closest('[data-p]')?.dataset.p; if (!k || wait) return;
     Snd.music('bgm'); g.look = k; show(k); Snd.fx('duck'); x.save();
   };
   q('.go').onclick = () => {
-    if (wait || second) return;
+    if (wait) return;
     // 前兩個任務有正確答案，穿錯只會搖頭，穿對就換下一個任務
     const want = D.tasks[task].look;
     if (want) { const ok = now === want; move(ok ? 'yes' : 'no'); Snd.fx(ok ? 'ok' : 'bad'); if (ok) { wait = true; x.after(1100, () => { wait = false; move(); ask(task + 1); }); } return; }
@@ -44,17 +44,17 @@ Games.dress = x => {
   };
   x.onLeave = () => { if (second && g.keep) { g.keep = now; x.save(); } if (mode === 'first' && no) { g.broken = true; g.glitch = 1; x.save(); } };
   show(now); ask(0);
-  // 第二階段：按什麼都沒有反應，他只會自己一直換衣服；離開再進來也一樣
+  // 第二階段：他自己一直換衣服。點衣服會換上，但馬上被他換掉；完成按了沒反應。離開再進來也一樣
   if (second) {
-    const app = x.stage.parentNode; app.querySelectorAll('.closet,.go').forEach(e => { e.style.pointerEvents = 'none'; });
-    x.stage.onpointerdown = x.ctl.onpointerdown = () => x.seen(); // 按過就算玩過；沒按的話看他換五次也算
     let n = 0;
-    const wild = () => {
+    const swap = () => {
       if (!n++) Snd.stop(); // 開始自己換，音樂突然停掉
       const a = LOOKS.filter(k => k !== now); show(a[Math.floor(Math.random() * a.length)]); g.keep = now; x.save(); Snd.fx('duck');
-      if (n === 5) { x.seen(); x.hint(); }
-      x.after(450 + Math.random() * 900, wild);
+      if (n === 5) x.seen(); // 沒按的話，看他換五次也算玩過
     };
+    const wild = () => { swap(); x.after(450 + Math.random() * 900, wild); };
+    x.ctl.onclick = e => { const k = +e.target.closest('[data-p]')?.dataset.p; if (!k) return; show(k); Snd.fx('duck'); x.after(350, () => { if (now === k) swap(); }); };
+    q('.go').style.pointerEvents = 'none';
     if (g.keep) Snd.stop();
     x.after(g.keep ? 900 : 1500, wild);
   }
