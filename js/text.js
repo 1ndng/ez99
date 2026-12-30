@@ -95,16 +95,13 @@ window.T = {
     next: 'NEXT',
   },
   cook: {
-    level: '第 {n} 關',
-    ing: { egg: '蛋', rice: '飯', veg: '菜', meat: '肉', bread: '麵包', sauce: '番茄醬' },
-    dish: { omelet: '蛋包飯', plate: '漢堡排飯', toast: '蔬菜蛋吐司', cat: '貓咪圖案的蛋包飯' },
-    order: '我要{dish}！', orderCat: '我要番茄醬畫貓咪的蛋包飯！',
-    how: '操控成餐，完成顧客的點餐。', go: 'OK',
-    good: '出餐成功！', thanks: ['謝謝招待！', '看起來好好吃！', '我會再來的！'],
-    clear: '第 {n} 關完成！', next: 'NEXT',
-    nobody: '好奇怪哦。', rest: '今天先休息吧。',
-    weird: ['拖鞋燉飯', '沒有剝殼的蛋', '一碗冰塊', '一整朵花椰菜站在盤子上'],
-    weirdRe: ['謝謝……招待？', '這個……會動嗎？', '我、我會吃完的。', '好特別的蛋包飯哦……'],
+    how: '用手指畫出巧克力醬，完成蛋糕上的圖案。', go: 'OK',
+    // 成燦要求的圖案；{pat} 會換成下面其中一個
+    order: '我要{pat}圖案！',
+    pat: { heart: '愛心', star: '星星', flower: '花', cat: '貓咪', smile: '笑臉', rabbit: '兔子', bow: '蝴蝶結', deer: '小鹿' },
+    done: '完成', reset: '重畫', more: '再多畫一點！',
+    good: '看起來好好吃！', clear: '第 {n} 關完成！', next: 'NEXT',
+    odd: '好奇怪哦。', rest: '今天先休息吧。',
   },
   dress: {
     go: '出門', reset: '原色', next: 'NEXT',

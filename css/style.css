@@ -76,11 +76,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .talk{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border:1px solid var(--ink);padding:18px 14px 12px;min-height:104px;z-index:5}
 .talk b{position:absolute;top:-17px;left:10px;font-weight:400;background:#336699;color:#fff;border:1px solid var(--ink);padding:0 10px}
 /* 餐廳 */
-.ticket{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;background:#fff;border:1px solid var(--ink);padding:6px 12px;text-align:center;z-index:5}
-.ticket span{display:flex;gap:4px;justify-content:center;margin-top:2px}.ticket img{width:32px;height:32px}
 .meter{height:12px;border:1px solid var(--ink);background:#fff}.meter i{display:block;height:100%;background:#3a6ea5}
-.tray{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);display:flex;gap:2px;min-width:170px;min-height:58px;justify-content:center;align-items:center;background:#fff;border:1px solid var(--ink);padding:4px 14px;z-index:4}
-.tray img{width:42px;height:42px}
 .ingb{padding:4px;font-size:14px;display:grid;justify-items:center}.ingb img{width:36px;height:36px}
 /* 打扮 */
 .tabs button{min-height:44px;padding:4px}.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.opts button{min-height:48px;font-size:15px;padding:4px}
@@ -151,8 +147,6 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 [data-g] .talk{border:4px solid #fff;border-radius:12px;background:#fff0f6;box-shadow:0 0 0 2px #8f8fe0,inset 0 0 0 5px #b9c0f7;padding:22px 18px 14px}
 [data-g] .talk b{background:#fff;color:#5a2c2c;border:3px solid #7fd0e8;border-radius:6px;padding:0 18px;top:-20px}
 /* 成燦：木頭層架 */
-[data-g] .ticket{background:#fff0f5;border:2px solid var(--ac);border-radius:16px;box-shadow:0 0 0 3px #fff}
-[data-g] .tray{border:3px solid #9bd3ff;border-radius:50%;padding:6px 24px;min-width:200px;box-shadow:inset 0 0 0 5px #eef8ff}
 /* 元彬 */
 [data-g] .ctl .tabs button{min-height:40px;border-radius:18px;background:#fff8e0}
 [data-g] .ctl .tabs button.on{background:var(--deep);color:#fff3cc;box-shadow:none;transform:none}
@@ -242,35 +236,24 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .dist em{position:absolute;top:50%;width:26px;height:26px;margin:-13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M13 2.5l3.2 6.6 7.3 1-5.300 5.100 1.300 7.200L13 19l-6.500 3.400 1.300-7.200L2.500 10.100l7.300-1z' fill='%23ffe45c' stroke='%236a3434' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .dist span{-webkit-text-stroke:4px #fff;paint-order:stroke fill}
 [data-g=runner] .c2[hidden]{display:none}[data-g=runner] .ctl::before{content:none}
-/* 餐廳：草莓格紋牆、水藍格紋桌布、點餐單、食材架 */
+/* 蛋糕：左邊是成燦和他的要求，右邊是可以畫巧克力醬的蛋糕 */
 [data-g=cook] .stage{background:url(../assets/cook/tile.svg) 0 0/92px;border-color:#fff}
 [data-g=cook] .bk{border-color:#6db7ea;color:#2b5f94;background:repeating-linear-gradient(90deg,#bfe4ff80 0 6px,transparent 6px 12px),repeating-linear-gradient(0deg,#bfe4ff80 0 6px,transparent 6px 12px),#fff;box-shadow:inset 0 0 0 2px #fff,0 2px 0 #6db7ea}
-[data-g=cook] .stage>.tag{top:50px;border-color:#f0b429;border-radius:7px;color:#fff;background:linear-gradient(#ff9cc8 48%,#f0609c 49%);-webkit-text-stroke:3px #a82a62;paint-order:stroke fill;box-shadow:inset 0 0 0 1px #fff6}
-.chef{left:1%;bottom:31%;height:48%;aspect-ratio:771/510;transform-origin:45% 100%}.chef img{height:100%;display:block;max-width:none}
-.gs{left:56%;right:1%;bottom:31%;height:34%;isolation:isolate}
-.cloth{left:0;right:0;bottom:0;height:33%;background:repeating-linear-gradient(90deg,#8fd0ff66 0 14px,transparent 14px 28px),repeating-linear-gradient(0deg,#8fd0ff66 0 14px,transparent 14px 28px),#fff;border-top:3px solid #6a3434;z-index:3}
-.cloth::before{content:"";position:absolute;left:0;right:0;top:0;height:15px;background:radial-gradient(circle at 12px 2px,#fff 9px,#ff9cc2 9.5px 11px,transparent 11.5px) 0 0/24px 15px repeat-x}
-[data-g=cook] .dish{left:50%;bottom:14%;width:42%;transform:translateX(-50%);z-index:6}
-[data-g=cook] .dish img{max-height:30cqh;width:100%;object-fit:contain}
-[data-g=cook] .tray{bottom:2.5%;border:3px solid #6db7ea;border-radius:50%;padding:4px 24px;min-width:min(56%,210px);min-height:min(17cqh,66px);background:#fff;box-shadow:inset 0 0 0 5px #e8f5ff,0 3px 0 #0002}
-[data-g=cook] .ticket{top:10px;left:auto;right:10px;transform:none;max-width:min(66%,300px);padding:7px 14px;border:3px solid #6db7ea;border-radius:10px;background:#fff;box-shadow:0 0 0 2px #fff,0 3px 0 2px #0001;color:#6a3434}
-.ticket p{margin:0}[data-g=cook] .ticket .meter{height:11px;margin-top:4px;border:2px solid #6db7ea;border-radius:7px;overflow:hidden}[data-g=cook] .ticket .meter i{background:linear-gradient(#ffb3d2,#f0609c)}
-#app[data-g=cook]{--cw:clamp(222px,38cqw,310px)}
-[data-g=cook] .ctl{padding:8px 8px 8px 2px;border:0;background:none;overflow:hidden;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);align-content:stretch}
-[data-g=cook] .ctl::before{content:none}
-[data-g=cook] .c3{grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:5px;padding:5px;background:#e9c27a;border:3px solid #a8743a;border-radius:10px;box-shadow:inset 0 0 0 2px #fff0c4}
-[data-g=cook] .ctl .ingb{min-height:0;min-width:0;padding:4px 2px 6px;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;border:2px solid #b98545;border-radius:4px;background:linear-gradient(#e6cf98,#fff3cf 34%);box-shadow:inset 0 3px 0 #c79a5a66}
-[data-g=cook] .ctl .ingb:active{transform:none;border-color:#e86a9a;background:linear-gradient(#ffd9e6,#fff3f7 34%)}
-.ingb span{container-type:size;position:relative;width:100%;height:100%}.ingb b{font-weight:400;font-size:14px;line-height:1.3;padding:0 7px;white-space:nowrap;border-radius:9px;background:#fff;color:#8a4b2a;box-shadow:0 0 0 1px #d9b06c}
-[data-g=cook] .ingb img{position:absolute;width:auto;height:min(58cqh,58cqw);aspect-ratio:1;transform:translate(-50%,-50%)}
-.ingb img:nth-child(1){left:32%;top:35%}.ingb img:nth-child(2){left:68%;top:35%}.ingb img:nth-child(3){left:27%;top:62%}.ingb img:nth-child(4){left:73%;top:62%}.ingb img:nth-child(5){left:50%;top:70%}
-[data-g=cook] .ingb:active img:nth-child(5){transform:translate(-50%,-80%)}
-[data-g=cook] .win button{border:3px solid #f0b429;border-radius:7px;color:#fff;background:linear-gradient(#9be3ff 48%,#4fb9ee 49%);-webkit-text-stroke:3px #2b5f94;paint-order:stroke fill;box-shadow:0 0 0 1px #a8743a,inset 0 0 0 1px #fff8}
-[data-g=cook] .win button.main{border-color:#f0b429;border-radius:7px;background:linear-gradient(#ff9cc8 48%,#f0609c 49%);-webkit-text-stroke-color:#a82a62}
-.chef.work{animation:cw .26s}.chef.serve,.chef.happy{animation:ch .5s}.chef.puzzled{animation:cp .5s}
-@keyframes cw{40%{transform:rotate(-3deg) translateY(-3%)}75%{transform:rotate(1.5deg)}}
 @keyframes ch{35%{transform:translateY(-7%)}60%{transform:none}80%{transform:translateY(-3%)}}
 @keyframes cp{20%,60%{transform:translateX(-2.5%)}40%,80%{transform:translateX(2.5%)}}
-.say.gt{left:auto;right:8px;top:33%;transform:none;animation:none;z-index:7}
 .veil.yum{align-content:center;gap:0}.yum>img{height:min(58cqh,260px);max-width:94%;margin-bottom:-6px;animation:up .35s ease-out}.yum .win{position:relative;z-index:1}
 @keyframes up{from{transform:translateY(30%);opacity:0}}
+#app[data-g=cook]{--cw:min(100cqh + 40px,60cqw)}
+@media(orientation:portrait) and (max-width:600px){#app[data-g=cook]{--cw:min(100vw + 40px,60vh)}} /* 直拿時整個畫面轉 90 度 */
+.chef{left:0;right:0;bottom:-7px;transform-origin:45% 100%}.chef img{width:100%;max-height:66cqh;object-fit:contain;object-position:50% 100%;display:block}
+.ask{position:absolute;left:8px;right:8px;top:min(17cqh,66px);z-index:4;width:max-content;max-width:calc(100% - 16px);margin:auto;padding:8px 18px;border:3px solid #6db7ea;border-radius:16px;background:#fff;box-shadow:0 0 0 2px #fff,0 3px 0 2px #0001;color:#6a3434;font-size:min(5.6cqh,21px);line-height:1.35;text-align:center;animation:pop .2s}
+.ask[hidden]{display:none}.ask::after{content:"";position:absolute;left:50%;top:100%;width:20px;height:13px;margin-left:-10px;background:linear-gradient(#fff,#fff) 50% 0/12px 3px no-repeat,#6db7ea;clip-path:polygon(0 0,100% 0,50% 100%)}
+[data-g=cook] .ctl{position:relative;margin:8px 8px 8px 0;padding:0;border:4px solid #fff;border-radius:16px;box-shadow:0 0 0 2px #6db7ea;overflow:hidden;display:grid;place-items:center;background:repeating-linear-gradient(90deg,#8fd0ff66 0 14px,transparent 14px 28px),repeating-linear-gradient(0deg,#8fd0ff66 0 14px,transparent 14px 28px),#fff}
+[data-g=cook] .ctl::before{content:none}
+.cake{position:relative;width:min(100%,100cqh - 34px);aspect-ratio:1}.cake img{width:100%;height:100%;display:block;pointer-events:none}
+.cake canvas{position:absolute;left:13%;top:13%;width:74%;height:74%;border-radius:50%;touch-action:none;cursor:crosshair}
+[data-g=cook] .ctl button{position:absolute;bottom:8px;min-height:0;width:min(19cqh,72px);height:min(12cqh,42px);padding:0;font-size:min(4.6cqh,17px)}
+[data-g=cook] .ctl [data-r]{left:8px}[data-g=cook] .ctl [data-ok]{right:8px}
+[data-g=cook] .ctl button,[data-g=cook] .win button{border:3px solid #f0b429;border-radius:7px;color:#fff;background:linear-gradient(#9be3ff 48%,#4fb9ee 49%);-webkit-text-stroke:3px #2b5f94;paint-order:stroke fill;box-shadow:0 0 0 1px #a8743a,inset 0 0 0 1px #fff8}
+[data-g=cook] .ctl button.main,[data-g=cook] .win button.main{border-color:#f0b429;border-radius:7px;background:linear-gradient(#ff9cc8 48%,#f0609c 49%);-webkit-text-stroke-color:#a82a62}
+.chef.happy{animation:ch .5s}.chef.puzzled{animation:cp .5s}

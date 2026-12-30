@@ -1,58 +1,101 @@
-// 成燦：餐廳
+// 成燦：在蛋糕上畫巧克力醬
 Games.cook = x => {
-  const { T, t, g, mode, pick } = x, C = T.cook, ING = Object.keys(C.ing);
-  const NEED = { omelet: ['egg', 'rice', 'sauce'], plate: ['rice', 'meat', 'veg'], toast: ['bread', 'egg', 'veg'], cat: ['egg', 'rice', 'sauce'] };
+  const { T, t, g, mode, pick } = x, C = T.cook, second = mode === 'second';
   g.level ||= 1;
-  x.stage.innerHTML = `<div class="ab gs"></div><div class="ab chef">${img('cook_chef')}</div><div class="ab cloth"></div><div class="tag" style="left:10px" id="lv"></div><div class="tray"></div><div class="ab dish"></div>`;
-  x.ctl.innerHTML = `<div class="c3">${ING.map(i => `<button class="ingb" data-n="${i}"><span>${img('ing_' + i).repeat(5)}</span><b>${C.ing[i]}</b></button>`).join('')}</div>`;
-  // 成燦是一張照片，表情不變，用動作表示狀態：work 炒菜、serve／happy 跳一下、puzzled 搖晃、calm／stand 不動
-  const q = s => x.stage.querySelector(s), chef = k => { const e = q('.chef'); e.className = 'ab chef'; void e.offsetWidth; e.classList.add(k.replace(/_\d/, '')); };
-  let tray = [], cust = null, left = 0, busy = true, stopT, odd = 0;
-  chef('stand');
-  const drawTray = () => { q('.tray').innerHTML = tray.map(i => img('ing_' + i)).join(''); };
-  const hud = () => { q('#lv').textContent = t(C.level, { n: g.level }); };
-  const guest = m => { q('.gs').innerHTML = `<img class="ab" alt="" src="${art(`guest_${cust.k}_${m}`)}" style="left:50%;height:100%;transform:translateX(-50%)">` + (left > 1 ? img(`guest_${cust.k % 4 + 1}_wait`, 'ab', 'right:-6%;bottom:0;height:66%;z-index:-1') : ''); };
-  // 過關：吃漢堡的動態圖站在方塊上緣
+  // 成燦是一張照片，用動作表示狀態：happy 跳一下、puzzled 搖晃、其他不動
+  x.stage.innerHTML = `<div class="ab chef">${img('cook_chef')}</div><div class="ask" hidden></div>`;
+  x.ctl.innerHTML = `<div class="cake">${img('cook_cake')}<canvas></canvas></div><button data-r>${C.reset}</button><button data-ok class="main">${C.done}</button>`;
+  const q = s => x.stage.querySelector(s), c = s => x.ctl.querySelector(s), cv = c('canvas'), p = cv.getContext('2d');
+  const chef = k => { const e = q('.chef'); e.className = 'ab chef'; void e.offsetWidth; if (k) e.classList.add(k); };
+  const ask = txt => { const e = q('.ask'); e.hidden = !txt; e.textContent = txt; };
+
+  // 醬料：每一筆是一串 0～1 的座標，畫三層（深色邊、本體、亮光）
+  const CHOCO = ['#43200f', '#6e3718', '#b87a4c'], RED = ['#7d0a0a', '#d3161a', '#ff8d80'], LINE = .052;
+  let lines = [], sos = [], fade = 1, grow = 0, drawing = null, busy = true, odd = 0;
+  const layer = (all, col) => [[1, 0], [.74, 0], [.17, -.2]].forEach(([w, off], i) => {
+    const S = cv.width, u = LINE * S; p.strokeStyle = p.fillStyle = col[i]; p.lineCap = p.lineJoin = 'round';
+    for (const l of all) {
+      const P = l.map(([a, b]) => [a * S + off * u, b * S + off * u]); if (!P.length) continue; p.lineWidth = u * w * (l.w || 1);
+      p.beginPath();
+      if (P.length < 2) { p.arc(P[0][0], P[0][1], u * w / 2, 0, 7); p.fill(); continue; }
+      p.moveTo(...P[0]); for (let k = 1; k < P.length - 1; k++) p.quadraticCurveTo(P[k][0], P[k][1], (P[k][0] + P[k + 1][0]) / 2, (P[k][1] + P[k + 1][1]) / 2);
+      p.lineTo(...P.at(-1)); p.stroke();
+    }
+  });
+  const draw = () => {
+    p.clearRect(0, 0, cv.width, cv.height);
+    if (fade > 0) { p.globalAlpha = fade; layer(lines, CHOCO); p.globalAlpha = 1; }
+    if (grow > 0) { let n = Math.floor(grow * sos.reduce((a, l) => a + l.length, 0)); const part = []; for (const l of sos) { if (n <= 0) break; part.push(Object.assign(l.slice(0, n), { w: l.w })); n -= l.length; } layer(part, RED); }
+  };
+  const size = () => { const s = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)); if (s && s !== cv.width) cv.width = cv.height = s; draw(); };
+  x.resize = size; size();
+
+  // 手機直拿時整個畫面轉了 90 度，座標要跟著換
+  const turned = matchMedia('(orientation:portrait) and (max-width:600px)');
+  const at = e => { const r = cv.getBoundingClientRect(); return turned.matches ? [(e.clientY - r.top) / r.height, (r.right - e.clientX) / r.width] : [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  const add = e => {
+    let [a, b] = at(e); const d = Math.hypot(a - .5, b - .5), max = .5 - LINE / 2; if (d > max) { a = .5 + (a - .5) * max / d; b = .5 + (b - .5) * max / d; }
+    const l = drawing.at(-1); if (!l || Math.hypot(a - l[0], b - l[1]) > .008) { drawing.push([a, b]); draw(); }
+  };
+  cv.onpointerdown = e => {
+    if (busy || drawing) return; const [a, b] = at(e); if (Math.hypot(a - .5, b - .5) > .5) return;
+    e.preventDefault(); Snd.init(); Snd.fx('tap'); try { cv.setPointerCapture(e.pointerId); } catch {}
+    lines.push(drawing = []); add(e);
+  };
+  cv.onpointermove = e => { if (drawing) for (const v of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) add(v); };
+  cv.onpointerup = cv.onpointercancel = () => { if (!drawing) return; drawing = null; if (second) haunt(); };
+  const ink = () => lines.reduce((s, l) => s + l.reduce((a, [u, v], i) => a + (i ? Math.hypot(u - l[i - 1][0], v - l[i - 1][1]) : 0), 0), 0);
+  const wipe = () => { lines = []; sos = []; drawing = null; fade = 1; grow = 0; draw(); };
+
+  // 異常：巧克力醬慢慢消失，紅色的 SOS 自己寫出來
+  const letters = (cx, cy, k, tilt = 0) => {
+    const curve = P => { const o = []; for (let i = 0; i < P.length - 1; i++) { const [a, b, d, e] = [P[i - 1] || P[i], P[i], P[i + 1], P[i + 2] || P[i + 1]]; for (let s = 0; s < 8; s++) { const u = s / 8, f = n => .5 * (2 * b[n] + (d[n] - a[n]) * u + (2 * a[n] - 5 * b[n] + 4 * d[n] - e[n]) * u * u + (3 * b[n] - a[n] - 3 * d[n] + e[n]) * u ** 3); o.push([f(0), f(1)]); } } o.push(P.at(-1)); return o; };
+    const S = curve([[.42, -.36], [.05, -.5], [-.36, -.3], [-.2, -.05], [.2, .08], [.38, .3], [0, .5], [-.42, .36]]), O = Array.from({ length: 41 }, (_, i) => [Math.sin(i * Math.PI / 20) * -.42, Math.cos(i * Math.PI / 20) * -.5]);
+    const drip = (a, b, h) => Array.from({ length: 8 }, (_, i) => [a, b + h * i / 7]);
+    const put = (l, dx, w = 1) => Object.assign(l.map(([a, b]) => { const X = (a * .8 + dx) * k, Y = b * k * 1.15; return [cx + X * Math.cos(tilt) - Y * Math.sin(tilt), cy + X * Math.sin(tilt) + Y * Math.cos(tilt)]; }), { w });
+    return [put(S, -1), put(O, 0), put(S, 1), put(drip(-.2, .48, .3), -1, .5), put(drip(.24, .4, .52), 0, .5), put(drip(.2, .46, .22), 1, .5)];
+  };
+  const haunt = then => {
+    busy = true; chef('puzzled'); Snd.fx('off'); let time = 0;
+    if (!second || !odd) sos = letters(.5, .48, .27); else sos = letters(.3 + Math.random() * .4, .28 + Math.random() * .44, .13 + Math.random() * .12, Math.random() * .8 - .4);
+    const before = second && odd ? red.slice() : []; if (second) { odd++; red.push(...sos); }
+    const all = [...before, ...sos], n0 = before.reduce((a, l) => a + l.length, 0), n = all.reduce((a, l) => a + l.length, 0); sos = all;
+    x.frame(dt => {
+      time += dt; fade = Math.max(0, 1 - time / .8); grow = (n0 + (n - n0) * Math.max(0, Math.min(1, (time - .7) / 1.5))) / n; draw();
+      if (time < 2.2) return;
+      lines = []; fade = 1;
+      if (second) { x.seen(); if (odd === 3) x.hint(); busy = false; } else then?.();
+      return false;
+    });
+  };
+  const red = [];
+
+  const clear = () => {
+    const l = g.level; g.level++; x.save(); Snd.fx('ok'); ask('');
+    const v = x.popup({ title: t(C.clear, { n: l }), buttons: [[C.next, start, 'main'], [T.site.leave, x.home]] });
+    // 吃漢堡的動態圖站在方塊上緣
+    if (v) { v.classList.add('yum'); v.insertAdjacentHTML('afterbegin', img('cook_clear')); }
+  };
   new Image().src = art('cook_clear');
-  const clear = n => { const v = x.popup({ title: t(C.clear, { n }), buttons: [[C.next, start, 'main'], [T.site.leave, x.home]] }); if (v) { v.classList.add('yum'); v.insertAdjacentHTML('afterbegin', img('cook_clear')); } };
-  const nextGuest = () => {
-    if (!left) { const l = g.level; g.level = Math.max(l + 1, g.level); x.save(); Snd.fx('ok'); chef('happy'); return clear(l); }
-    const cat = mode !== 'second' && g.level === 3 && left === 1;
-    cust = { k: 1 + Math.floor(Math.random() * 4), d: cat ? 'cat' : pick(['omelet', 'plate', 'toast']) };
-    tray = []; drawTray(); guest('wait'); busy = false; chef('stand');
-    x.stage.querySelector('.ticket')?.remove();
-    const tk = x.add(`<div class="ticket"><p>${cat ? C.orderCat : t(C.order, { dish: C.dish[cust.d] })}</p><span>${NEED[cust.d].map(i => img('ing_' + i)).join('')}</span><div class="meter"><i style="width:100%"></i></div></div>`);
-    let p = 1; stopT?.();
-    if (mode === 'second' || cat) tk.querySelector('.meter').remove();
-    else stopT = x.frame(d => { if (busy) return; p -= d / 26; tk.querySelector('i').style.width = Math.max(0, p * 100) + '%'; if (p <= 0) { busy = true; Snd.fx('bad'); chef('puzzled'); q('.gs').innerHTML = ''; left--; x.after(1500, nextGuest); return false; } });
-  };
+  let last = '';
   const start = () => {
-    hud(); x.stage.querySelector('.ticket')?.remove(); q('.gs').innerHTML = '';
-    // 送出 SOS 之後，再也沒有客人上門
-    if (mode === 'first' && g.level >= 4) {
-      busy = true; chef('stand');
-      x.after(5000, () => { chef('puzzled'); x.say(C.nobody, 'top:30%', 2600); }); x.after(8200, () => { chef('puzzled'); x.say(C.rest, 'top:30%', 2600); }); return x.after(11200, () => x.broke());
-    }
-    left = mode === 'second' ? 99 : g.level === 1 ? 2 : g.level === 2 ? 3 : g.level === 3 ? 2 : 4; nextGuest();
+    // 初次異常：第 3 關是貓咪；再進來的那一關畫完就維修
+    const all = Object.keys(C.pat), k = mode === 'first' && g.level <= 3 ? ['heart', 'star', 'cat'][g.level - 1] : pick(all.filter(i => i !== last));
+    last = k; wipe(); chef(''); ask(t(C.order, { pat: C.pat[k] })); busy = false;
   };
-  x.ctl.querySelectorAll('.ingb').forEach(b => x.press(b, () => { if (busy) return; tray.push(b.dataset.n); drawTray(); Snd.fx('tap'); chef(tray.length % 2 ? 'work_1' : 'work_2'); if (tray.length === 3) { busy = true; x.after(450, serve); } }));
-  // 三樣食材放齊就自動出餐，放錯則清空重來
-  const serve = () => {
-    const ok = [...tray].sort().join() === [...NEED[cust.d]].sort().join();
-    if (!ok) { Snd.fx('bad'); chef('puzzled'); tray = []; busy = false; return drawTray(); }
-    busy = true; tray = []; drawTray(); const sos = mode === 'first' && cust.d === 'cat', dish = q('.dish');
-    chef('serve_1'); x.after(300, () => chef(mode === 'second' ? 'calm' : 'serve_2'));
-    if (mode === 'second') {
-      const w = odd++ % 4; dish.innerHTML = img('odd_' + (w + 1)); Snd.fx('duck'); x.say(C.weird[w], 'top:86%', 2300);
-      x.after(1100, () => { guest('odd'); x.say(C.weirdRe[w], ' ', 2000).classList.add('gt'); if (odd >= 2) x.seen(); if (odd === 3) x.hint(); });
-    } else {
-      dish.innerHTML = img('dish_' + (sos ? 'sos' : cust.d)); Snd.fx('ok'); x.say(C.good, 'top:86%', 1700);
-      if (sos) { g.level = 4; if (!g.glitch) x.glitch(); }
-      x.after(700, () => { guest('happy'); x.say(pick(C.thanks), ' ', 1500).classList.add('gt'); });
+  x.press(c('[data-r]'), () => { if (busy) return; Snd.fx('tap'); if (!second) wipe(); });
+  x.press(c('[data-ok]'), () => {
+    if (busy || second) return;
+    if (ink() < .5) { Snd.fx('bad'); chef('puzzled'); x.say(C.more, 'top:auto;bottom:8%', 1500); return; }
+    busy = true; drawing = null;
+    if (mode === 'first' && g.level >= 3) {
+      const end = g.level > 3;
+      return haunt(() => {
+        if (!end) { if (!g.glitch) x.glitch(); return x.after(1500, clear); }
+        x.after(900, () => ask(C.odd)); x.after(3300, () => { chef('puzzled'); ask(C.rest); }); x.after(5900, () => x.broke());
+      });
     }
-    x.after(sos ? 3400 : 2700, () => { dish.innerHTML = ''; left--; if (sos) { left = 0; const l = 3; Snd.fx('ok'); chef('happy'); return clear(l); } nextGuest(); });
-  };
-  x.onLeave = () => {};
-  hud();
-  mode === 'second' || (mode === 'first' && g.level > 3) ? start() : x.popup({ title: T.games.cook, lines: [C.how], buttons: [[C.go, start, 'main']] });
+    Snd.fx('ok'); chef('happy'); ask(C.good); x.after(1500, clear);
+  });
+  second ? start() : x.popup({ title: T.games.cook, lines: [C.how], buttons: [[C.go, start, 'main']] });
 };
