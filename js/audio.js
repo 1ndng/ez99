@@ -29,6 +29,8 @@
       let at = ac.currentTime + .1; const go = () => { if (songG !== g) return; if (ac.currentTime > at - 1) { at = Math.max(at, ac.currentTime + .05); playAt(s, at, g, name === 'quiet' || name === 'date'); at += s.len; } }; go(); timer = setInterval(go, 400);
     },
     song(s, delay, soft) { this.stop(); if (!ac) return; const g = songG = ac.createGain(); g.gain.value = .8; g.connect(out); playAt(s, ac.currentTime + delay, g, soft); },
+    // 接在目前的歌後面（無限關）
+    more(s, delay) { if (ac && songG) playAt(s, ac.currentTime + Math.max(.02, delay), songG); },
     // 疊在目前的歌上面再放一首
     layer(s) { if (!ac) return; kill(moreG); const g = moreG = ac.createGain(); g.gain.setValueAtTime(.15, ac.currentTime); g.gain.linearRampToValueAtTime(.95, ac.currentTime + 5); g.connect(out); playAt(s, ac.currentTime + .1, g); },
     // 按中星星的聲音；d 是長按的秒數，回傳的函式可以提早停掉

@@ -128,7 +128,7 @@ window.T = {
     act: { feed: '他餵你吃了一口。', bath: '他幫你搓了好多泡泡。', play: '他把你轉了一圈。' },
   },
   beat: {
-    level: '第 {n} 關', song: '汽水星期天', go: 'START!', next: 'NEXT',
+    level: ['新手關', '無限關'], song: '汽水星期天', go: 'START!', next: 'NEXT',
     how: '星星落到下面的星星上時按下去，<br>有尾巴的要按住，尾巴結束再放開。',
     other: '月台燈', // 第二階段疊上來的另一首歌
     life: '生命',
