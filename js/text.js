@@ -60,8 +60,9 @@ window.T = {
   },
   runner: {
     jump: 'JUMP', duck: 'SLIDE',
-    // 開始畫面：關卡數、目標距離
-    stage: 'STAGE {n}', goal: '目標 {n}m',
+    // 開始畫面：關卡名稱、目標
+    first: '新手關', goal: '目標 {n}m',
+    endless: '無限關', far: '目標 無限',
     how: '操作taroo，讓他「跳」或「蹲」躲避障礙物，直至抵達終點。',
     go: 'START!',
     fail: 'GAME OVER', clear: 'CLEAR!', next: 'NEXT',

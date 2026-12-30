@@ -1,8 +1,10 @@
 // 將太郎：跑酷
 Games.runner = x => {
   const { T, g, mode } = x, R = T.runner;
-  // 關卡：第 1 關 500m（約 20 秒），之後每關多 200m
-  const stage = () => g.stage || 1, goal = () => 300 + stage() * 200, UNIT = 9.675;
+  // 新手關 500m（約 20 秒）；過關後是無限關，沒有終點，越跑越快
+  const GOAL = 500, UNIT = 9.675, endless = () => g.stage > 1;
+  // 速度：新手關幾乎固定；無限關約 80 秒到最快；第二階段約 7 秒就衝到最快
+  const pace = t => mode === 'second' ? Math.min(.7 + t * .3, 2.8) : endless() ? Math.min(.75 + t * .018, 2.2) : .7 + Math.min(t, 60) * .006;
   x.ctl.innerHTML = `<div class="c2" hidden><button class="big" id="jp">${R.jump}</button><button class="big" id="dk">${R.duck}</button></div>`;
   const second = mode === 'second';
   let stop, live = false, swapped = false, pressed = false, act = () => {};
@@ -34,7 +36,7 @@ Games.runner = x => {
   const ready = () => {
     waiting = true; pad(false);
     const s = scene(.5); let time = 0;
-    x.add(`<div class="bub"><b>${x.t(R.stage, { n: stage() })}</b><span>${x.t(R.goal, { n: goal() })}</span></div>`);
+    x.add(`<div class="bub"><b>${endless() ? R.endless : R.first}</b><span>${endless() ? R.far : x.t(R.goal, { n: GOAL })}</span></div>`);
     x.add(`<p class="how">${R.how}</p>`);
     x.add(`<button class="start">${R.go}</button>`).onclick = () => { Snd.init(); Snd.fx('tap'); waiting = false; run(); };
     stop = x.frame(dt => { time += dt; s.scroll(time * s.P * 1.6); s.show('run', time); });
@@ -43,10 +45,10 @@ Games.runner = x => {
     playing = true;
     if (again) { g.plays++; x.save(); }
     pad(true);
-    const s = scene(.27), { W, P, ground, me } = s, px = W * .27 - P * .42, target = goal();
+    const s = scene(.27), { W, P, ground, me } = s, px = W * .27 - P * .42, open = endless();
     const bar = x.add(`<div class="dist"><div><i></i><em></em></div><span></span></div>`), fill = bar.querySelector('i'), dot = bar.querySelector('em'), num = bar.querySelector('span');
-    const show = k => s.show(k, time, vy > 0);
-    let time = 0, pts = 0, pos = 0, y = 0, vy = 0, duck = 0, hurt = 0, mad = 0, next = 1.6, obs = [], swapT = 0, rand = 1, said = {}, over = false;
+    const show = k => s.show(k, gait, vy > 0);
+    let time = 0, gait = 0, pts = 0, pos = 0, y = 0, vy = 0, duck = 0, hurt = 0, mad = 0, next = 1.6, obs = [], swapT = 0, rand = 1, said = {}, over = false;
     const peak = P * 1.25, air = .7, grav = 8 * peak / air ** 2;
     const startAt = g.glitch ? 5 : 14; live = true; swapped = pressed = false;
     const jump = () => { if (y <= 0) { vy = grav * air / 2; y = .1; duck = 0; Snd.fx('jump'); } }, crouch = () => { if (y > 0) vy = -grav * .25; duck = .95; Snd.fx('duck'); };
@@ -57,18 +59,18 @@ Games.runner = x => {
       k === 'jump' ? jump() : crouch();
     };
     const end = win => {
-      over = true; playing = false; act = () => {}; g.best = Math.max(g.best, Math.round(pts)); if (win) g.stage = stage() + 1; x.save(); Snd.fx(win ? 'ok' : 'hit'); show(win ? 'cheer' : 'hit');
+      over = true; playing = false; act = () => {}; g.best = Math.max(g.best, Math.round(pts)); if (win) g.stage = 2; x.save(); Snd.fx(win ? 'ok' : 'hit'); show(win ? 'cheer' : 'hit');
       const bad = swapped; met(); swapped = false;
       if (bad && g.glitch >= 2) return x.after(1500, () => x.broke());
       x.after(900, () => x.popup({ title: win ? R.clear : R.fail, buttons: [win ? [R.next, () => { g.plays++; x.save(); ready(); }, 'main'] : [T.site.again, () => run(true), 'main'], [T.site.leave, x.home]] }));
     };
     if (second) x.after(12000, x.hint);
     stop = x.frame(dt => {
-      time += dt; const sp = P * 3.4 * (.7 + Math.min(time, 60) * .006); pos += sp * dt; pts += dt * 60;
+      time += dt; const v = pace(time), sp = P * 3.4 * v; gait += dt * Math.min(v / .75, 2.4); pos += sp * dt; pts += dt * 60;
       if (mode === 'first' && g.plays > 1 && time > startAt) swapped = true;
       if (swapped) swapT += dt;
-      const m = pos / P * UNIT, pc = Math.min(m / target, 1) * 100 + '%'; s.scroll(pos);
-      fill.style.width = dot.style.left = pc; num.textContent = `${Math.floor(!second && !swapped ? Math.min(m, target) : m)} / ${target}m`;
+      const m = pos / P * UNIT, pc = (open ? m % GOAL / GOAL : Math.min(m / GOAL, 1)) * 100 + '%'; s.scroll(pos);
+      fill.style.width = dot.style.left = pc; num.textContent = open ? `${Math.floor(m)}m` : `${Math.floor(!second && !swapped ? Math.min(m, GOAL) : m)} / ${GOAL}m`;
       if (second && (rand -= dt) < 0) { rand = .6 + Math.random() * 1.1; Math.random() < .5 ? jump() : crouch(); }
       if (y > 0 || vy > 0) { vy -= grav * dt; y += vy * dt; if (y <= 0) { y = 0; vy = 0; } }
       duck -= dt; hurt -= dt; mad -= dt;
@@ -92,7 +94,7 @@ Games.runner = x => {
       if (over) return false;
       show(hurt > 0 ? 'hurt' : y > 0 ? 'jump' : duck > 0 ? 'duck' : mad > 0 ? 'angry' : 'run');
       me.style.transform = `translateY(${-y}px)`;
-      if (!second && !swapped && m >= target) end(true);
+      if (!open && !second && !swapped && m >= GOAL) end(true);
     });
   };
   ready();
