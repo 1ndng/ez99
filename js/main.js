@@ -26,7 +26,7 @@ const Main = (() => {
   const fresh = loop => ({
     v: 1, loop: !!loop, thanks: false,
     // first：初次異常階段　fix：六款全部維修中　second：第二階段　admin：開放修改權限
-    phase: 'first', read: false, vis: {}, // vis：點過的連結（紫色），維修完成後清空
+    phase: 'first', read: false, no: 0, vis: {}, // vis：點過的連結（紫色），維修完成後清空
     last: null, secs: 0,
     // plays 遊玩次數　glitch 遇過幾次初次異常　broken 維修中　seen 看過第二階段
     g: Object.fromEntries(IDS.map(i => [i, { plays: 0, glitch: 0, broken: false, seen: false, top: 0 }])),
@@ -59,7 +59,8 @@ const Main = (() => {
     const H = T.home, plain = a => a.map(x => ({ x }));
     // 「網站火熱開放中！」一直都在，點開是遊玩說明的內文；只有全部維修中的時候沒有
     const hot = H.news.map(x => ({ x, lines: introLines() }));
-    const recs = IDS.map(i => ({ x: t(H.recs[i][0], { name: T.games[i] }), lines: [H.recs[i][1]] })); // 每款遊戲的推薦，排在最後面
+    const odd = !S.loop && (S.phase === 'second' || S.phase === 'admin');
+    const recs = IDS.map(i => { const r = (odd && S.g[i].seen ? H.recsOdd : H.recs)[i]; return { x: t(r[0], { name: T.games[i] }), lines: [r[1]] }; }); // 每款遊戲的推薦，排在最後面
     if (S.thanks) return [...hot, ...plain(H.thanksNews), ...recs];
     if (S.loop) return [...hot, ...plain(H.normal), ...recs];
     if (S.phase === 'fix') return [{ x: S.read ? H.adminRead : H.adminUnread, key: 'notice', id: 'notice', go: notice }, ...plain([H.noGames])];
@@ -90,15 +91,17 @@ const Main = (() => {
     if (q('#notice')) { if (arrived) { const b = q('#notice'); setTimeout(() => { if (b.isConnected) { b.style.display = ''; Snd.fx('coin'); } }, 3500); b.style.display = 'none'; } }
     if (q('#adm')) q('#adm').onclick = Admin;
     q('.grid').onclick = e => { const b = e.target.closest('.game'); if (b) enter(b.dataset.g); };
-    Snd.music('bgm');
+    Snd.pace(slow()); Snd.music('bgm');
     if (location.hash === '#test') testMenu();
   }
 
+  // 維修後到按下 SAVE 之前，背景音樂慢 3%
+  const slow = () => !S.loop && (S.phase === 'second' || S.phase === 'admin') ? .97 : 1;
   const repairBox = i => popup({ title: T.repair.title, lines: [t(T.repair.body, { name: T.games[i] })], buttons: [[T.site.ok]] });
-  const notice = () => { S.read = true; save(); popup({ title: T.notice.title, lines: T.notice.lines, buttons: [[T.notice.yes, repairAll, 'main'], [T.notice.no, home]] }); };
+  const notice = () => { const no = S.no || 0; S.read = true; save(); popup({ title: T.notice.title, lines: [...T.notice.lines.slice(0, -1), ...Array.from({ length: no }, (_, i) => t(T.notice.refused, { n: i + 1 })), T.notice.lines.at(-1)], buttons: [[T.notice.yes, repairAll, 'main'], ...(no < 2 ? [[T.notice.no, () => { S.no = no + 1; home(); }]] : [])] }); };
   // 進行維修：音樂停住一秒，這一秒內六款一個接一個從維修中變回正常
   const repairAll = () => {
-    S.phase = 'second'; S.vis = {}; save(); Snd.stall(1);
+    S.phase = 'second'; S.vis = {}; save(); Snd.pace(slow()); Snd.stall(1);
     const wall = document.createElement('div'); wall.style.cssText = 'position:absolute;inset:0;z-index:40'; app.append(wall); // 這一秒內不能點
     IDS.forEach((i, n) => setTimeout(() => { const e = app.querySelector(`.game[data-g=${i}]`); if (!e) return; e.classList.remove('vis'); e.querySelector('.pic').classList.remove('dim'); e.querySelector('b').textContent = T.games[i]; }, 150 + n * 150));
     setTimeout(() => { home(); popup({ title: T.repair.doneTitle, lines: [T.repair.doneBody], buttons: [[T.repair.doneOk, null, 'main']] }); Snd.fx('ok'); }, 1000);

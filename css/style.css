@@ -151,7 +151,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .game .cap{white-space:nowrap}
 @container (max-width:640px){.game .cap{gap:4px}.game .cap::before,.game .cap::after{width:10px;height:10px;background-size:100%}}
 @container (max-height:375px){.ap.two{padding:6px 10px;row-gap:3px}.two .lw{line-height:1.35;min-height:1.35em}}
-@container (max-height:340px){.adm{padding:4px}.ap{padding:10px}.aw header button{min-height:34px}}
+@container (max-height:340px){#app:not([data-g]) .win .in{gap:4px;padding:8px 16px}.adm{padding:4px}.ap{padding:10px}.aw header button{min-height:34px}}
 /* 換裝：左邊是 3:4 照片，右邊 12 格沒有頭的 1:1 照片 */
 /* 粉色直條加白星星，蕾絲下面是薄荷綠小花 */
 #app[data-g=dress]{--cw:min(53cqw,500px);background:url(../assets/ui/lace.svg) 0 58%/30px 22px repeat-x,url(../assets/ui/wstars.svg) 0 4px/auto 54% repeat-x,linear-gradient(#0000 58%,#e2fffa 0),repeating-linear-gradient(90deg,#ffdff3 0 26px,#ffeefa 26px 52px)}

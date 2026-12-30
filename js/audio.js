@@ -1,7 +1,7 @@
 // 音樂檔在 assets/music；音效由程式即時合成。
 (() => {
   const BGM = 76 * 240 / 158; // 背景音樂剛好循環在整數小節
-  let ac, out, songN, songG, moreG, bgm = false, turn = null, noise, on = true;
+  let ac, out, songN, songG, moreG, bgm = false, pace = 1, turn = null, noise, on = true;
   try { on = localStorage.getItem('p6-sound') !== '0'; } catch {}
   const init = () => { if (ac) { if (ac.state !== 'running') ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = new A(); out = ac.createGain(); out.gain.value = on ? .5 : 0; out.connect(ac.destination); if (bgm) { bgm = false; Snd.music('bgm'); } } catch { ac = null; } };
   const tone = (f, at, d, type = 'triangle', v = .2, to = out) => { if (!ac || !to) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .012); g.gain.exponentialRampToValueAtTime(.001, at + d); o.connect(g); g.connect(to); o.start(at); o.stop(at + d + .03); };
@@ -34,10 +34,12 @@
     // 背景音樂：首頁和遊戲之間換來換去都不中斷。還沒碰過畫面時瀏覽器不給放，先記著
     music(name) {
       if (!name) return this.stop(); if (bgm) return; this.stop(); bgm = true; if (!ac) { fetchCode('bgm'); return; }
-      load('bgm').then(s => { if (!s || !bgm || songG) return; const g = songG = ac.createGain(); g.gain.value = .55; g.connect(out); songN = file(s, g, ac.currentTime + .05, [0, BGM]); });
+      load('bgm').then(s => { if (!s || !bgm || songG) return; const g = songG = ac.createGain(); g.gain.value = .55; g.connect(out); songN = file(s, g, ac.currentTime + .05, [0, BGM], 0, pace); });
     },
+    // 背景音樂的速度
+    pace(r) { if (r === pace) return; pace = r; if (ac && bgm && songN) songN.playbackRate.setValueAtTime(r, ac.currentTime); },
     // 背景音樂停住 d 秒，再從停住的地方接著放
-    stall(d) { if (!ac || !bgm || !songG || !songN) return; const a = ac.currentTime, p = songN.playbackRate, v = songG.gain; v.setValueAtTime(0, a); p.setValueAtTime(0, a); p.setValueAtTime(1, a + d); v.setValueAtTime(.55, a + d); },
+    stall(d) { if (!ac || !bgm || !songG || !songN) return; const a = ac.currentTime, p = songN.playbackRate, v = songG.gain; v.setValueAtTime(0, a); p.setValueAtTime(0, a); p.setValueAtTime(pace, a + d); v.setValueAtTime(.55, a + d); },
     // 音樂節奏的歌：前奏 lead 秒後是第 0 秒；回傳第 0 秒聽到的時刻（performance.now）。沒有音樂檔時用 alt 合成
     // from：直接從歌的第幾秒接著放，回傳那一秒聽到的時刻；rate：播放速度，越慢聲音越低
     async beat({ lead, loop, alt, from, rate = 1 }) {
