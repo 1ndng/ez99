@@ -6,7 +6,7 @@ Games.pet = x => {
   x.ctl.innerHTML = `<div class="psay"></div><div class="mood"><b>${second ? P.moodHis : P.mood}</b><span></span></div><div class="c3">${KEYS.map(k => `<button data-k="${k}">${second ? P[k + '2'] : P[k]}</button>`).join('')}</div>`;
   const q = c => x.ctl.querySelector(c), show = k => x.stage.querySelectorAll('.pic').forEach(e => e.classList.toggle('on', e.dataset.k === k));
   const say = s => { const e = q('.psay'); e.textContent = s; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); };
-  const hud = () => { q('.mood span').innerHTML = Array.from({ length: MAX }, (_, i) => `<i class="${i < mood ? '' : 'no'}">${img('ui_heart')}${i === lost - 1 ? img('ui_heart', 'gone') : ''}</i>`).join(''); lost = 0; };
+  const hud = () => { q('.mood span').innerHTML = Array.from({ length: MAX }, (_, i) => `<i>${img(i < mood ? 'pet_heart' : 'pet_heart_off')}${i === lost - 1 ? img('pet_heart', 'gone') : ''}</i>`).join(''); lost = 0; };
   // 扣心情：掉一顆愛心，整排晃一下
   const down = () => { lost = mood--; hud(); const m = q('.mood'); m.classList.remove('ouch'); void m.offsetWidth; m.classList.add('ouch'); };
   x.onLeave = () => { if (mode === 'first' && want) { g.broken = true; g.glitch ||= 1; x.save(); } };

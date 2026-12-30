@@ -81,6 +81,10 @@
     // 打扮
   };
   for (const m in M) for (const f of ['normal', 'stare', 'smile']) G[`avatar_${m}_${f}`] = () => avatar(m, f === 'smile' ? 'made' : f);
+  // 寵物的心情愛心：無黑框，亮面粉色；空的是淡粉色
+  const love = b => small(`<defs><linearGradient id="h" x2="0" y2="1"><stop stop-color="#ffb3cf"/><stop offset=".5" stop-color="#f26a9c"/><stop offset="1" stop-color="#e84f88"/></linearGradient></defs><path d="M50 90C18 66 6 50 6 32C6 17 17 8 29 8C39 8 46 13 50 21C54 13 61 8 71 8C83 8 94 17 94 32C94 50 82 66 50 90Z" ${b}`);
+  G.pet_heart = () => love(`fill="url(#h)"/><path d="M16 34C15 24 21 17 30 17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M76 16l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff"/>`);
+  G.pet_heart_off = () => love(`fill="#fbdbe6"/>`);
   for (const k in icons) G['ui_' + k] = () => small(icons[k]);
   // 節奏的星星：點陣、素色、帶一點光暈
   G.beat_star = () => {
