@@ -2,7 +2,7 @@
 Games.runner = x => {
   const { T, g, mode } = x, R = T.runner;
   // 新手關 500m（約 20 秒）；過關後是無限關，沒有終點，越跑越快
-  const GOAL = 500, UNIT = 9.675, endless = () => g.stage > 1;
+  const GOAL = 500, UNIT = 9.675, endless = () => mode === 'normal' || g.stage > 1; // 二周目沒有新手關
   // 速度：新手關幾乎固定；無限關約 80 秒到最快；第二階段約 7 秒就衝到最快
   const pace = t => mode === 'second' ? Math.min(.7 + t * .3, 2.8) : endless() ? Math.min(.75 + t * .018, 2.2) : .7 + Math.min(t, 60) * .006;
   x.ctl.innerHTML = `<div class="c2" hidden><button class="big" id="jp">${R.jump}</button><button class="big" id="dk">${R.duck}</button></div>`;

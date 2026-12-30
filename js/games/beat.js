@@ -11,7 +11,7 @@ Games.beat = x => {
   const WIN = .3; // 判定範圍：前後各幾秒內按都算
   const ODD = 20; // 無限關開始幾秒後全部變成 MISS（初次異常；再玩一次時從開頭就 MISS）
   // 關卡：新手關 20 秒；無限關會越來越快，一周目從第 20 秒起異常，二周目正常；第二階段用第三張照片
-  let lv = mode === 'first' && (g.songs || g.glitch) ? 2 : 1;
+  let lv = mode === 'normal' || (mode === 'first' && (g.songs || g.glitch)) ? 2 : 1; // 二周目沒有新手關
   x.stage.innerHTML = `<img class="cover bgp" alt="">`;
   const bg = () => { const k = second ? 'odd' : 'level' + lv, e = x.stage.querySelector('.bgp'); e.src = art('beat_' + k); e.dataset.k = k; };
   const N = 5;
