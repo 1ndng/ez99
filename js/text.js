@@ -95,7 +95,7 @@ window.T = {
     next: 'NEXT',
   },
   cook: {
-    how: '用手指畫出巧克力醬，完成蛋糕上的圖案。', go: 'OK',
+    how: '操控成餐，完成顧客的點餐。', go: 'OK',
     // 成燦要求的圖案；{pat} 會換成下面其中一個
     order: '我要{pat}圖案！',
     pat: { heart: '愛心', star: '星星', flower: '花', cat: '貓咪', smile: '笑臉', rabbit: '兔子', bow: '蝴蝶結', deer: '小鹿' },
