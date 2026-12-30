@@ -20,8 +20,8 @@ const Games = {};
   }, { passive: false });
 }
 const Main = (() => {
-  const T = window.T, IDS = ['runner', 'date', 'cook', 'dress', 'pet', 'beat'], KEY = 'p6-save-2'; // 改這個名稱，所有人的進度就會從頭開始
-  try { localStorage.removeItem('p6-save'); } catch {} // 刪掉舊進度
+  const T = window.T, IDS = ['runner', 'date', 'cook', 'dress', 'pet', 'beat'], OPEN = location.hostname.endsWith('github.io'), KEY = OPEN ? 'p6-save-2' : 'p6-save-3'; // 進度的名稱：前面是公開網址，後面是試玩頁；改了就會從頭開始
+  try { localStorage.removeItem('p6-save'); if (!OPEN) localStorage.removeItem('p6-save-2'); } catch {} // 刪掉舊進度
   const app = document.getElementById('app');
   const fresh = loop => ({
     v: 1, loop: !!loop, thanks: false,
