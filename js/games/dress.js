@@ -25,18 +25,20 @@ Games.dress = x => {
     if (mode === 'first') { const s = D.stay[no++]; Snd.stop(); /* 音樂突然停掉，再換衣服才回來 */ move('no'); Snd.fx('bad'); x.say(s, 'top:58%', no < D.stay.length ? 1900 : 0).classList.toggle('redt', no >= D.stay.length); /* 只有「我討厭你」是紅字 */ if (no >= D.stay.length) { wait = true; x.after(1300, hate); } return; }
     move('yes'); Snd.fx('ok'); x.popup({ title: T.games.dress, lines: [D.freeWin], buttons: [[T.site.again, () => ask(0), 'main'], [T.site.leave, x.home]] });
   };
-  // 「我討厭你」留在同一個對話框裡，字一直增加：框先撐大到和照片差不多，之後字溢出來蓋滿畫面，然後強制退出
+  // 「我討厭你」留在同一個對話框裡，字一直增加：框先撐大到和照片差不多寬，之後字上下溢出來，蓋住左邊的照片（不會到右邊），然後強制退出
   const hate = () => {
-    const app = x.stage.parentNode, s = q('.say'), H = s.offsetHeight, W0 = s.offsetWidth, W1 = Math.max(W0, q('.doll').offsetWidth), H1 = H * 2.4;
-    const cx = x.stage.offsetLeft + s.offsetLeft, cy = x.stage.offsetTop + s.offsetTop + H / 2, full = 2 * Math.max(cx, app.clientWidth - cx);
+    const app = x.stage.parentNode, s = q('.say'), doll = q('.doll'), H = s.offsetHeight, W0 = s.offsetWidth, W1 = Math.max(W0, doll.offsetWidth), H1 = H * 2.4;
+    const cx = x.stage.offsetLeft + s.offsetLeft, cy = x.stage.offsetTop + s.offsetTop + H / 2;
+    let top = 0; for (let e = doll; e && e !== app; e = e.offsetParent) top += e.offsetTop;
+    const low = top + doll.offsetHeight - cy, high = doll.offsetHeight + 12; // low：對話框中心到照片底部；high：要蓋滿的高度
     x.add('<div class="shield"></div>', app); // 這段時間不能按其他東西
     const e = x.add(`<div class="say hate redt" style="left:${cx}px;top:${cy}px;transform:translate(-50%,-50%)"><p></p></div>`, app), p = e.firstChild; s.remove();
     let n = 1, w = W0;
     const more = i => {
-      n += 1 + Math.floor(i / 14); p.textContent = D.hate.repeat(n);
-      w = Math.min(W1, w + 14); e.style.width = w + 'px'; e.style.height = Math.min(H1, H + i * 5) + 'px';
-      p.style.width = Math.min(full, w - 28 + Math.max(0, i - 18) * full / 36) + 'px';
-      if (i < 64) x.after(50, () => more(i + 1)); else x.after(500, () => x.broke());
+      w = Math.min(W1, w + 14); e.style.width = w + 'px'; e.style.height = Math.min(H1, H + i * 5) + 'px'; p.style.width = w - 12 + 'px';
+      if (p.offsetHeight < high) { n += 1 + (i > 30); p.textContent = D.hate.repeat(n); }
+      p.style.marginTop = -Math.max(0, p.offsetHeight / 2 - low - 6) + 'px'; // 碰到照片底部後改往上長
+      if (i < 24 || p.offsetHeight < high) x.after(50, () => more(i + 1)); else x.after(900, () => x.broke());
     };
     more(0);
   };
