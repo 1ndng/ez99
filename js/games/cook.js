@@ -79,8 +79,8 @@ Games.cook = x => {
   new Image().src = art('cook_clear');
   let last = '', stopAns;
   const start = () => {
-    // 初次異常：第 3 關是貓咪；再進來的那一關畫完就維修
-    const all = Object.keys(C.pat), k = mode === 'first' && g.level <= 3 ? ['heart', 'star', 'cat'][g.level - 1] : pick(all.filter(i => i !== last));
+    // 初次異常：第 4 關是貓咪；再進來的那一關畫完就維修
+    const all = Object.keys(C.pat), k = mode === 'first' && g.level <= 4 ? ['heart', 'star', 'flower', 'cat'][g.level - 1] : pick(all.filter(i => i !== last));
     last = k; wipe(); chef(''); ans(''); ask(t(C.order, { pat: C.pat[k] })); busy = false;
     stopAns?.(); stopAns = x.after(700, () => { ans(C.reply); Snd.fx('coin'); });
   };
@@ -88,9 +88,11 @@ Games.cook = x => {
   x.press(c('[data-ok]'), () => {
     if (busy || second) return;
     if (ink() < .5) { Snd.fx('bad'); chef('puzzled'); stopAns?.(); ans(C.more); stopAns = x.after(1600, () => ans(C.reply)); return; }
+    // 不像指定的圖案就不能過關；畫的東西留著，可以補畫或重畫。門檻很低，大概像就會過
+    if (Draw(lines, last) < .05) { Snd.fx('bad'); chef('puzzled'); stopAns?.(); ans(t(C.wrong, { pat: C.pat[last] })); stopAns = x.after(2200, () => ans(C.reply)); return; }
     busy = true; drawing = null; stopAns?.();
-    if (mode === 'first' && g.level >= 3) {
-      const end = g.level > 3;
+    if (mode === 'first' && g.level >= 4) {
+      const end = g.glitch > 0;
       return haunt(() => {
         if (!end) { if (!g.glitch) x.glitch(); return x.after(1500, clear); }
         x.after(900, () => ans(C.odd)); x.after(3300, () => { chef('puzzled'); ans(C.rest); }); x.after(5900, () => x.broke());

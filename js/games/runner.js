@@ -24,7 +24,7 @@ Games.runner = x => {
   const scene = at => {
     stop?.(); x.stage.innerHTML = '';
     const W = x.W, H = x.H, P = Math.min(H * .33, W * .31, 150), ground = H * .8;
-    const lay = [['runner_bg_1', 0, H, .06], ['runner_bg_2', H * .5, H * .32, .2], ['runner_bg_3', H * .6, H * .22, .5], ['runner_floor', ground, H - ground, 1]].map(([k, y, h, s]) => ({ e: x.add(`<div class="ab" style='left:0;right:0;top:${y}px;height:${h}px;background:url("${art(k)}") 0 0/auto 100% repeat-x'></div>`), s }));
+    const lay = [['runner_bg_1', 0, H, .06], ['runner_bg_2', 0, H, .14], ['runner_bg_3', 0, H, .26], ['runner_floor', ground, H - ground, 1]].map(([k, y, h, s]) => ({ e: x.add(`<div class="ab" style='left:0;right:0;top:${y}px;height:${h}px;background:url("${art(k)}") 0 0/auto 100% repeat-x'></div>`), s }));
     const me = x.add(`<div class="ab" style="left:${W * at}px;top:${ground + 5}px;width:0;height:0;z-index:3">${['run', 'jump', 'duck', 'hit'].map(k => img('runner_' + k, k, `position:absolute;left:0;bottom:0;max-width:none;transform-origin:50% 100%;height:${P * { run: 1.26, jump: 1.18, duck: .66, hit: 1.15 }[k]}px`)).join('')}</div>`);
     const show = (k, time, up) => {
       const pose = k === 'hurt' ? 'hit' : /^(duck|jump|hit)$/.test(k) ? k : 'run', beat = Math.sin(time * 6.5), step = k === 'run' || k === 'angry';

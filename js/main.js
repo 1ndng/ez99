@@ -165,7 +165,7 @@ const Main = (() => {
   function testMenu() {
     const set = f => () => { S = fresh(); f(S); if (S.phase === 'first') IDS.forEach(i => { if (S.g[i].plays) S.vis[i] = 1; }); save(); home(); };
     const all = (s, o) => IDS.forEach(i => Object.assign(s.g[i], { plays: 2, glitch: 2, ...o }));
-    const L = [['重置為第一次玩', () => {}], ['六款都遇過一次異常', s => all(s, { glitch: 1 })], ['只差成燦就全部維修', s => { all(s, { broken: true }); Object.assign(s.g.cook, { broken: false, glitch: 1, level: 4 }); }], ['全部維修中', s => all(s, { broken: true })], ['第二階段', s => { all(s, { broken: true }); s.phase = 'second'; }], ['開放管理員', s => { all(s, { broken: true, seen: true }); s.phase = 'admin'; }], ['二周目', s => { s.loop = true; }]];
+    const L = [['重置為第一次玩', () => {}], ['六款都遇過一次異常', s => all(s, { glitch: 1 })], ['只差成燦就全部維修', s => { all(s, { broken: true }); Object.assign(s.g.cook, { broken: false, glitch: 1, level: 5 }); }], ['全部維修中', s => all(s, { broken: true })], ['第二階段', s => { all(s, { broken: true }); s.phase = 'second'; }], ['開放管理員', s => { all(s, { broken: true, seen: true }); s.phase = 'admin'; }], ['二周目', s => { s.loop = true; }]];
     const d = document.createElement('details'); d.className = 'test'; d.innerHTML = `<summary>測試</summary><div>${L.map((l, i) => `<button data-i="${i}">${l[0]}</button>`).join('')}</div>`;
     d.onclick = e => { const b = e.target.closest('button'); if (b) set(L[b.dataset.i][1])(); }; app.append(d);
   }
