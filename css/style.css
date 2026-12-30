@@ -272,3 +272,5 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 @keyframes ch{35%{transform:translateY(-7%)}60%{transform:none}80%{transform:translateY(-3%)}}
 @keyframes cp{20%,60%{transform:translateX(-2.5%)}40%,80%{transform:translateX(2.5%)}}
 .say.gt{left:auto;right:8px;top:33%;transform:none;animation:none;z-index:7}
+.veil.yum{align-content:center;gap:0}.yum>img{height:min(58cqh,260px);max-width:94%;margin-bottom:-6px;animation:up .35s ease-out}.yum .win{position:relative;z-index:1}
+@keyframes up{from{transform:translateY(30%);opacity:0}}

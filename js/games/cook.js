@@ -12,8 +12,11 @@ Games.cook = x => {
   const drawTray = () => { q('.tray').innerHTML = tray.map(i => img('ing_' + i)).join(''); };
   const hud = () => { q('#lv').textContent = t(C.level, { n: g.level }); };
   const guest = m => { q('.gs').innerHTML = `<img class="ab" alt="" src="${art(`guest_${cust.k}_${m}`)}" style="left:50%;height:100%;transform:translateX(-50%)">` + (left > 1 ? img(`guest_${cust.k % 4 + 1}_wait`, 'ab', 'right:-6%;bottom:0;height:66%;z-index:-1') : ''); };
+  // 過關：吃漢堡的動態圖站在方塊上緣
+  new Image().src = art('cook_clear');
+  const clear = n => { const v = x.popup({ title: t(C.clear, { n }), buttons: [[C.next, start, 'main'], [T.site.leave, x.home]] }); if (v) { v.classList.add('yum'); v.insertAdjacentHTML('afterbegin', img('cook_clear')); } };
   const nextGuest = () => {
-    if (!left) { const l = g.level; g.level = Math.max(l + 1, g.level); x.save(); Snd.fx('ok'); chef('happy'); return x.popup({ title: t(C.clear, { n: l }), buttons: [[C.next, start, 'main'], [T.site.leave, x.home]] }); }
+    if (!left) { const l = g.level; g.level = Math.max(l + 1, g.level); x.save(); Snd.fx('ok'); chef('happy'); return clear(l); }
     const cat = mode !== 'second' && g.level === 3 && left === 1;
     cust = { k: 1 + Math.floor(Math.random() * 4), d: cat ? 'cat' : pick(['omelet', 'plate', 'toast']) };
     tray = []; drawTray(); guest('wait'); busy = false; chef('stand');
@@ -47,7 +50,7 @@ Games.cook = x => {
       if (sos) { g.level = 4; if (!g.glitch) x.glitch(); }
       x.after(700, () => { guest('happy'); x.say(pick(C.thanks), ' ', 1500).classList.add('gt'); });
     }
-    x.after(sos ? 3400 : 2700, () => { dish.innerHTML = ''; left--; if (sos) { left = 0; const l = 3; Snd.fx('ok'); chef('happy'); return x.popup({ title: t(C.clear, { n: l }), buttons: [[C.next, start, 'main'], [T.site.leave, x.home]] }); } nextGuest(); });
+    x.after(sos ? 3400 : 2700, () => { dish.innerHTML = ''; left--; if (sos) { left = 0; const l = 3; Snd.fx('ok'); chef('happy'); return clear(l); } nextGuest(); });
   };
   x.onLeave = () => {};
   hud();

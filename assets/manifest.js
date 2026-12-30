@@ -6,6 +6,7 @@ window.ASSET_FILES = {
   avatar_beat_smile: 'assets/avatars/beat.webp',
   avatar_beat_stare: 'assets/avatars/beat.webp',
   cook_chef: 'assets/cook/chef.webp',
+  cook_clear: 'assets/cook/clear.webp',
   avatar_cook_normal: null,
   avatar_cook_smile: 'assets/avatars/cook.webp',
   avatar_cook_stare: 'assets/avatars/cook.webp',
