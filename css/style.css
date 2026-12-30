@@ -99,7 +99,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .aw header{background:var(--bl);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:3px 3px 3px 10px}
 .aw header button{background:#fff;color:#000;border:2px solid #000;outline:0;min-width:44px;min-height:40px;padding:0;font-size:18px}
 .ap{padding:14px;display:grid;gap:12px}
-.av{width:min(150px,22vh);margin:0 auto;border:2px solid #000;padding:3px}.av img{width:100%;aspect-ratio:479/632;object-fit:cover;filter:grayscale(1)}
+.av{width:min(150px,22vh);margin:0 auto;border:2px solid #000;padding:3px}.av img{width:100%;aspect-ratio:479/632;object-fit:cover}.av.off img{filter:grayscale(1)}
 .mb{background:#000;color:#fff;padding:2px 10px}
 .fs{border:2px solid #000;margin-top:-12px}
 .f{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 4px 8px}.f+.f{border-top:1px solid #000}
