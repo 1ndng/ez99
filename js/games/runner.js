@@ -36,7 +36,7 @@ Games.runner = x => {
   };
   // 開始畫面：人物在中間原地跑，上面是關卡數與目標，右下角 START!
   const ready = () => {
-    waiting = true; pad(false);
+    waiting = true; pad(false); Snd.music('bgm');
     const s = scene(.5); let time = 0;
     x.add(`<div class="bub"><b>${endless() ? R.endless : R.first}</b><span>${endless() ? R.far : x.t(R.goal, { n: GOAL })}</span></div>`);
     x.add(`<p class="how">${R.how}</p>`);
@@ -44,7 +44,7 @@ Games.runner = x => {
     stop = x.frame(dt => { time += dt; s.scroll(time * s.P * 1.6); s.show('run', time); });
   };
   const run = again => {
-    playing = true;
+    playing = true; Snd.music('bgm');
     if (again) { g.plays++; x.save(); }
     pad(true);
     const s = scene(.27), { W, P, ground, me } = s, px = W * .27 - P * .42, open = endless();
@@ -69,7 +69,7 @@ Games.runner = x => {
     if (second) x.after(12000, x.hint);
     stop = x.frame(dt => {
       time += dt; const v = pace(time), sp = P * 3.4 * v; gait += dt * Math.min(v / .75, 2.4); pos += sp * dt; pts += dt * 60;
-      if (mode === 'first' && g.plays > 1 && time > startAt) swapped = true;
+      if (mode === 'first' && open && !swapped && time > startAt) { swapped = true; Snd.stop(); } // 新手關不會異常；異常時音樂突然停掉
       if (swapped) swapT += dt;
       const m = pos / P * UNIT, pc = (open ? m % GOAL / GOAL : Math.min(m / GOAL, 1)) * 100 + '%'; s.scroll(pos);
       fill.style.width = dot.style.left = pc; num.textContent = open ? `${Math.floor(m)}m` : `${Math.floor(!second && !swapped ? Math.min(m, GOAL) : m)} / ${GOAL}m`;

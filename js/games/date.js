@@ -23,7 +23,8 @@ Games.date = x => {
   const start = () => { odd = 0; ended = false; bag = [...D.odd].sort(() => Math.random() - .5); step(0); };
   const strange = () => {
     const again = g.glitch > 0;
-    if (odd >= (again ? 6 : 4)) { ended = true; x.glitch(); return again ? x.after(500, () => x.broke()) : done(); }
+    if (odd >= (again ? 6 : 4)) { ended = true; x.glitch(); if (again) return x.after(500, () => x.broke()); Snd.music('bgm'); return done(); }
+    if (!odd) Snd.stop(); // 音樂突然停掉，恢復正常後才回來
     pic('odd'); line(bag[odd % bag.length]); opts(D.oddOpt[odd % 3], strange); odd++;
   };
   const step = i => {

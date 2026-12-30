@@ -56,7 +56,7 @@ Games.cook = x => {
     return [put(S, -1), put(O, 0), put(S, 1)];
   };
   const haunt = then => {
-    busy = true; chef('puzzled'); Snd.fx('off'); let time = 0;
+    busy = true; chef('puzzled'); if (!second) Snd.stop(); /* 音樂突然停掉，下一關才回來 */ Snd.fx('off'); let time = 0;
     if (!second || !odd) sos = letters(.5, RY / 2, .27); else sos = letters(.3 + Math.random() * .4, .17 + Math.random() * .21, .11 + Math.random() * .08, Math.random() * .8 - .4);
     const before = second && odd ? red.slice() : []; if (second) { odd++; red.push(...sos); }
     const all = [...before, ...sos], n0 = before.reduce((a, l) => a + l.length, 0), n = all.reduce((a, l) => a + l.length, 0); sos = all;
@@ -81,7 +81,7 @@ Games.cook = x => {
   const start = () => {
     // 初次異常：第 4 關是貓咪；再進來的那一關畫完就維修
     const all = Object.keys(C.pat), k = mode === 'first' && g.level <= 4 ? ['heart', 'star', 'flower', 'cat'][g.level - 1] : pick(all.filter(i => i !== last));
-    last = k; wipe(); chef(''); ans(''); ask(t(C.order, { pat: C.pat[k] })); busy = false;
+    Snd.music('bgm'); last = k; wipe(); chef(''); ans(''); ask(t(C.order, { pat: C.pat[k] })); busy = false;
     stopAns?.(); stopAns = x.after(700, () => { ans(C.reply); Snd.fx('coin'); });
   };
   x.press(c('[data-r]'), () => { if (busy) return; Snd.fx('tap'); if (!second) wipe(); });

@@ -17,12 +17,12 @@ Games.dress = x => {
   x.ctl.onclick = e => {
     const k = +e.target.closest('[data-p]')?.dataset.p; if (!k) return;
     if (second) { jump(k); x.after(140, () => jump(k)); x.after(280, () => jump(k)); return; }
-    g.look = k; show(k); Snd.fx('duck'); x.save();
+    Snd.music('bgm'); g.look = k; show(k); Snd.fx('duck'); x.save();
   };
   q('.go').onclick = () => {
     if (second) { move('no'); Snd.fx('bad'); return x.say(D.self, 'top:58%', 2200); }
     // 第一階段出不了門，離開後就維修
-    if (mode === 'first') { no++; move('no'); Snd.fx('bad'); if (no === 3) x.hint(); return x.say(D.stay[(no - 1) % D.stay.length], 'top:58%', 1900); }
+    if (mode === 'first') { no++; Snd.stop(); /* 音樂突然停掉，再換衣服才回來 */ move('no'); Snd.fx('bad'); if (no === 3) x.hint(); return x.say(D.stay[(no - 1) % D.stay.length], 'top:58%', 1900); }
     move('yes'); Snd.fx('ok'); x.popup({ title: T.games.dress, lines: [D.freeWin], buttons: [[T.site.again, null, 'main'], [T.site.leave, x.home]] });
   };
   x.onLeave = () => { if (mode === 'first' && no) { g.broken = true; g.glitch = 1; x.save(); } };

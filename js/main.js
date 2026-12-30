@@ -57,13 +57,14 @@ const Main = (() => {
   const news = () => {
     const H = T.home, plain = a => a.map(x => ({ x }));
     const fixing = a => a.map(i => ({ x: t(H.broken, { name: T.games[i] }), go: () => repairBox(i) }));
-    if (S.thanks) return plain(H.thanksNews);
-    if (S.loop) return plain(H.normal);
+    // 「網站火熱開放中！」一直都在，點開是遊玩說明的內文；只有全部維修中的時候沒有
+    const hot = H.news.map(x => ({ x, lines: introLines() }));
+    if (S.thanks) return [...hot, ...plain(H.thanksNews)];
+    if (S.loop) return [...hot, ...plain(H.normal)];
     if (S.phase === 'fix') return [{ x: S.read ? H.adminRead : H.adminUnread, key: 'notice', id: 'notice', go: notice }, ...(S.read ? plain([H.noGames]) : fixing(IDS))];
-    if (S.phase === 'second') return plain(H.fixed);
-    if (S.phase === 'admin') return plain(H.alert);
-    const a = fixing(IDS.filter(i => S.g[i].broken));
-    return a.length ? a : H.news.map(x => ({ x, lines: T.intro.lines })); // 點開是遊玩說明的內文
+    if (S.phase === 'second') return [...hot, ...plain(H.fixed)];
+    if (S.phase === 'admin') return [...hot, ...plain(H.alert)];
+    return [...hot, ...fixing(IDS.filter(i => S.g[i].broken))];
   };
 
   function home() {
@@ -76,7 +77,7 @@ const Main = (() => {
     save();
     const H = T.home, admin = S.phase === 'admin', list = news(), key = n => n.key || n.x;
     app.innerHTML = `<div class="home">
-      <div class="head">${window.ASSET_FILES?.logo ? `<img src="${ASSET_FILES.logo}" alt="${T.site.logo}">` : T.site.logo}<div class="nav">${[['help', H.help], ['snd', Snd.on ? T.site.soundOn : T.site.soundOff], ...(admin ? [['adm', H.adminLink]] : [])].map(([id, x]) => `<button id="${id}"><span>${x}</span></button>`).join('<i>｜</i>')}</div></div>
+      <div class="head">${window.ASSET_FILES?.logo ? `<img src="${ASSET_FILES.logo}" alt="${T.site.logo}">` : T.site.logo}<div class="nav">${[['snd', Snd.on ? T.site.soundOn : T.site.soundOff], ...(admin ? [['adm', H.adminLink]] : [])].map(([id, x]) => `<button id="${id}"><span>${x}</span></button>`).join('<i>｜</i>')}</div></div>
       <div class="grid">${IDS.map(i => { const g = S.g[i], fix = !S.loop && (S.phase === 'first' || S.phase === 'fix') && g.broken;
         return `<button class="card game${S.vis[i] ? ' vis' : ''}" data-g="${i}"><span class="cap">${T.types[i]}</span><span class="pic${fix ? ' dim' : ''}">${img('thumb_' + i)}</span><b>${fix ? H.fixing : T.games[i]}</b></button>`; }).join('')}</div>
       <div class="side"><div class="card ban">${img(S.thanks ? 'banner_thanks' : 'banner_people')}</div>${S.thanks ? `<div class="wel">${H.thanks}</div>` : S.loop ? `<div class="wel">${H.welcome}</div>` : ''}<div class="card box"><h2 class="cap">${H.board}</h2><div class="ls">${list.map((n, i) => `<button class="lk${S.vis[key(n)] ? ' vis' : ''}" data-n="${i}"${n.id ? ` id="${n.id}"` : ''}><span>${n.x}</span></button>`).join('')}</div></div></div>
@@ -84,7 +85,6 @@ const Main = (() => {
     </div>`;
     const q = s => app.querySelector(s);
     q('#snd').onclick = () => { q('#snd span').textContent = Snd.toggle() ? T.site.soundOn : T.site.soundOff; };
-    q('#help').onclick = () => { Snd.init(); Snd.fx('tap'); popup({ title: T.intro.title, lines: introLines(), buttons: [[T.intro.start, null, 'main']] }); };
     q('.box').onclick = e => { const b = e.target.closest('.lk'); if (!b) return; const n = list[b.dataset.n]; S.vis[key(n)] = 1; save(); b.classList.add('vis'); Snd.init(); Snd.fx('tap'); n.go ? n.go() : popup({ title: n.lines ? n.x : H.board, lines: n.lines || [n.x], buttons: [[T.site.ok]] }); };
     if (q('#notice')) { if (arrived) { const b = q('#notice'); setTimeout(() => { if (b.isConnected) { b.style.display = ''; Snd.fx('coin'); } }, 3500); b.style.display = 'none'; } }
     if (q('#adm')) q('#adm').onclick = Admin;

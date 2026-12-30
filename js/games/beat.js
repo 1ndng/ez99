@@ -51,7 +51,7 @@ Games.beat = x => {
     } lap++; };
     put();
     const bug = mode === 'first' && lv === 2;
-    let life = 5, score = 0, combo = 0, max = 0, bad = 0, over = false, jt = 0, joined = false, told = false;
+    let life = 5, score = 0, combo = 0, max = 0, bad = 0, hush = false, over = false, jt = 0, joined = false, told = false;
     const now = () => (performance.now() - t0) / 1000, broken = () => bug && now() > ODD;
     met = () => { if (bad && !over) x.glitch(); over = true; };
     const judge = (w, c) => { jd.textContent = w; jd.style.color = c; jt = .5; };
@@ -95,6 +95,7 @@ Games.beat = x => {
     stop = x.frame(dt => {
       if (over) return false; const n = now(); if ((jt -= dt) < 0) jd.textContent = '';
       if (second && !joined && n > JOIN) { joined = true; Snd.layer(Snd.compose(OTHER)); tag.insertAdjacentHTML('beforeend', `<span class="two">♪ ${B.other}</span>`); }
+      if (broken() && !hush) { hush = true; Snd.stop(); } // 音樂突然停掉，重玩才回來
       if (joined && !told && n > JOIN + 4) { told = true; x.seen(); }
       if (endless && n > lap * LEN - 4) { Snd.more(Snd.compose(SONG), lap * LEN - n); put(); if (notes.length > 600) notes.splice(0, 200); }
       for (const o of notes) {
