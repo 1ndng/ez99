@@ -29,7 +29,7 @@ const Main = (() => {
     phase: 'first', read: false, vis: {}, // vis：點過的連結（紫色），維修完成後清空
     last: null, secs: 0,
     // plays 遊玩次數　glitch 遇過幾次初次異常　broken 維修中　seen 看過第二階段
-    g: Object.fromEntries(IDS.map(i => [i, { plays: 0, glitch: 0, broken: false, seen: false, best: 0 }])),
+    g: Object.fromEntries(IDS.map(i => [i, { plays: 0, glitch: 0, broken: false, seen: false, top: 0 }])),
   });
   let S = fresh();
   try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.v === 1) S = { vis: {}, ...o }; } catch {}
@@ -59,12 +59,13 @@ const Main = (() => {
     const H = T.home, plain = a => a.map(x => ({ x }));
     // 「網站火熱開放中！」一直都在，點開是遊玩說明的內文；只有全部維修中的時候沒有
     const hot = H.news.map(x => ({ x, lines: introLines() }));
-    if (S.thanks) return [...hot, ...plain(H.thanksNews)];
-    if (S.loop) return [...hot, ...plain(H.normal)];
+    const recs = IDS.map(i => ({ x: t(H.recs[i][0], { name: T.games[i] }), lines: [H.recs[i][1]] })); // 每款遊戲的推薦，排在最後面
+    if (S.thanks) return [...hot, ...plain(H.thanksNews), ...recs];
+    if (S.loop) return [...hot, ...plain(H.normal), ...recs];
     if (S.phase === 'fix') return [{ x: S.read ? H.adminRead : H.adminUnread, key: 'notice', id: 'notice', go: notice }, ...plain([H.noGames])];
-    if (S.phase === 'second') return [...hot, ...plain(H.fixed)];
-    if (S.phase === 'admin') return [...hot, ...plain(H.alert)];
-    return hot; // 個別遊戲維修不另外公告，六款都維修中才有
+    if (S.phase === 'second') return [...hot, ...plain(H.fixed), ...recs];
+    if (S.phase === 'admin') return [...hot, ...plain(H.alert), ...recs];
+    return [...hot, ...recs]; // 個別遊戲維修不另外公告，六款都維修中才有
   };
 
   function home() {
@@ -152,7 +153,7 @@ const Main = (() => {
     const draw = (changed = 0) => {
       const id = IDS[n], fin = n >= IDS.length;
       app.innerHTML = `<div class="adm"><div class="aw">${fin ? '' : `<header><span>${T.admin.title}</span><button id="x">×</button></header>`}<div class="ap${fin ? '' : ' two'}">
-      ${fin ? '' : `<div class="av${changed >= 4 ? ' off' : ''}">${img(`avatar_${id}_${changed >= 4 ? 'smile' : 'stare'}`)}</div><div class="mb">${t(T.admin.member, { name: T.names[id] })}</div><div class="fs">${F.map((f, i) => { const on = i < 3 ? changed <= i : changed > 3; return `<div class="f"><span>${f}</span><i class="${on ? '' : 'x'}">${on ? T.admin.on : T.admin.off}</i></div>`; }).join('')}</div>`}
+      ${fin ? '' : `<div class="av${changed >= 4 ? ' off' : ''}">${img(`avatar_${id}_${changed >= 4 ? 'smile' : 'stare'}`)}</div><div class="mb">${t(T.admin.member, { name: T.names[id] })}</div><p class="lw">${changed ? '' : T.admin.last[id]}</p><div class="fs">${F.map((f, i) => { const on = i < 3 ? changed <= i : changed > 3; return `<div class="f"><span>${f}</span><i class="${on ? '' : 'x'}">${on ? T.admin.on : T.admin.off}</i></div>`; }).join('')}</div>`}
       <div class="lf">${t(T.admin.left, { n: IDS.length - n - (changed >= 4 ? 1 : 0) })}</div>
       <button class="go">${fin ? T.admin.save : changed >= 4 ? T.admin.nextOne : t(T.admin.apply, { name: T.names[id] })}</button></div></div></div>`;
       if (!fin) app.querySelector('#x').onclick = () => popup({ lines: [T.admin.unsaved], buttons: [[T.admin.stay]] });
@@ -163,7 +164,7 @@ const Main = (() => {
     const commit = () => {
       const secs = S.secs; S = fresh(true); S.secs = secs; S.thanks = true; save();
       const go = app.querySelector('.go'); go.disabled = true; go.textContent = T.admin.saving;
-      setTimeout(() => { const a = app.querySelector('.ap'); a.innerHTML = T.admin.done.map(x => `<div>${x}</div>`).join('') + `<button class="go">${T.admin.home}</button>`; Snd.fx('ok'); a.querySelector('.go').onclick = home; }, 2500);
+      setTimeout(() => { const a = app.querySelector('.ap'); a.innerHTML = T.admin.done.map(x => `<div>${x}</div>`).join('') + `<button class="go">${T.admin.home}</button>`; Snd.fx('ok'); Snd.music('bgm'); /* 工作臺一直沒有音樂，儲存完成才回來 */ a.querySelector('.go').onclick = home; }, 2500);
     };
     draw();
   }

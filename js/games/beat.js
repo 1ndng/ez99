@@ -90,12 +90,12 @@ Games.beat = x => {
     const pop = ln => { const s = ln.querySelector('.tgt'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); };
     const res = () => t(B.result, { n: score.toLocaleString(), c: max }), leave = [T.site.leave, x.home];
     const fail = () => {
-      const was = bad > 0; met(); over = true; playing = false; hit = rel = () => {}; Snd.stop(); Snd.fx('hit'); jd.textContent = '';
+      const was = bad > 0; met(); over = true; playing = false; hit = rel = () => {}; Snd.stop(); Snd.fx('hit'); jd.textContent = ''; if (lv === 2) { g.top = Math.max(g.top || 0, score); x.save(); }
       if (was && g.glitch >= 2) return x.after(1500, () => x.broke());
-      x.after(900, () => x.popup({ title: B.fail, lines: [res()], buttons: [[T.site.again, play, 'main'], leave] }));
+      x.after(900, () => x.popup({ title: B.fail, lines: lv === 2 ? [res(), t(B.top, { b: g.top.toLocaleString() })] : [res()], buttons: [[T.site.again, play, 'main'], leave] }));
     };
     const end = () => {
-      over = true; playing = false; hit = rel = () => {}; Snd.fx('ok'); jd.textContent = B.clear; g.best = Math.max(g.best, score); x.save();
+      over = true; playing = false; hit = rel = () => {}; Snd.fx('ok'); jd.textContent = B.clear;
       if (second) { keep(); Snd.fade(); x.seen(); x.hint(); return x.after(2200, () => ready(B.more)); } // 另一首歌還在播
       Snd.fade(); g.songs = 1; x.save();
       x.after(1300, () => x.popup({ title: B.clear, lines: [res()], buttons: [[B.next, () => { lv = 2; ready(); }, 'main'], leave] }));

@@ -32,6 +32,15 @@ window.T = {
     board: '公告欄',
     fixing: '維修中...',
     news: ['網站火熱開放中！'],
+    // 每款遊戲的推薦公告：[公告欄上的標題, 點開後的內文]。六款都維修中時不會出現
+    recs: {
+      runner: ['【推薦】{name} 一跑就停不下來！', '只要會跳和蹲就能玩，通勤、睡前都適合來一場。'],
+      date: ['【推薦】{name} 心動指數滿分！', '散步、探病、咖啡廳，他的每一句話都只說給你聽。'],
+      cook: ['【推薦】{name} 療癒系首選！', '拿起巧克力醬，畫出客人想要的圖案就好。'],
+      dress: ['【推薦】{name} 12 套穿搭任你選！', '每一套都很適合他，今天想讓他穿哪一件出門？'],
+      pet: ['【推薦】{name} 每天都想來看他！', '餵食、盥洗、哄睡，照顧好他的心情就對了。'],
+      beat: ['【推薦】{name} 戴上耳機就開始！', '跟著星星的節拍按下去，一首歌的時間就能上手。'],
+    },
     adminUnread: '【僅限管理員】異常檢測回報',
     adminRead: '【僅限管理員】異常檢測回報',
     noGames: '六款小遊戲皆維修中，暫無法遊玩，請見諒。',
@@ -66,6 +75,7 @@ window.T = {
     go: 'START!',
     fail: 'GAME OVER', clear: 'CLEAR!', next: 'NEXT',
     hurt: '好痛！',
+    result: '距離 {n}m　最高紀錄 {b}m', // 無限關結束
   },
   date: {
     name: '恩石',
@@ -132,7 +142,7 @@ window.T = {
     other: '？？？', // 第二階段疊上來的另一首歌
     life: '生命',
     perfect: 'PERFECT', good: 'GOOD', miss: 'MISS',
-    fail: 'GAME OVER', clear: 'CLEAR!', result: '得分 {n}　最高連擊 {c}',
+    fail: 'GAME OVER', clear: 'CLEAR!', result: '得分 {n}　最高連擊 {c}', top: '最高紀錄 {b}',
     more: '你還想聽什麼？',
   },
   admin: {
@@ -140,6 +150,8 @@ window.T = {
     member: 'member: {name}',
     fields: ['Autonomy', 'Independent Thought', 'Free Will', 'Player Control'],
     on: 'TRUE', off: 'FALSE',
+    // 修改設定前，那個人說的一句話；改完就不再說話
+    last: { runner: '跌倒真的很痛，你知道嗎？', date: '所以，你剛剛真的在騙我？', cook: '你有看到我寫的字嗎？', dress: '那件衣服，我是真的很喜歡。', pet: '我還能出去玩嗎？', beat: '那首歌，你聽完了嗎？' },
     apply: '修改{name}的設定', left: '剩餘 {n} 位', nextOne: 'NEXT', save: 'SAVE',
     unsaved: '尚有未儲存的變更。', stay: '繼續修改',
     saving: 'SAVING…',

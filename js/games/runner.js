@@ -64,10 +64,10 @@ Games.runner = x => {
       k === 'jump' ? jump() : crouch();
     };
     const end = win => {
-      over = true; playing = false; act = () => {}; g.best = Math.max(g.best, Math.round(pts)); if (win) g.stage = 2; x.save(); Snd.fx(win ? 'ok' : 'hit'); show(win ? 'cheer' : 'hit');
+      over = true; playing = false; act = () => {}; const m = Math.floor(pos / P * UNIT); if (open) g.top = Math.max(g.top || 0, m); if (win) g.stage = 2; x.save(); Snd.fx(win ? 'ok' : 'hit'); show(win ? 'cheer' : 'hit');
       const bad = swapped; met(); swapped = false;
       if (bad && g.glitch >= 2) return x.after(1500, () => x.broke());
-      x.after(900, () => x.popup({ title: win ? R.clear : R.fail, buttons: [win ? [R.next, () => { g.plays++; x.save(); ready(); }, 'main'] : [T.site.again, () => run(true), 'main'], [T.site.leave, x.home]] }));
+      x.after(900, () => x.popup({ title: win ? R.clear : R.fail, lines: open ? [x.t(R.result, { n: m, b: g.top })] : [], buttons: [win ? [R.next, () => { g.plays++; x.save(); ready(); }, 'main'] : [T.site.again, () => run(true), 'main'], [T.site.leave, x.home]] }));
     };
     if (second) x.after(12000, x.hint);
     stop = x.frame(dt => {

@@ -89,7 +89,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .aw header{background:var(--bl);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:3px 3px 3px 10px}
 .aw header button{background:#fff;color:#000;border:2px solid #000;outline:0;min-width:44px;min-height:40px;padding:0;font-size:18px}
 .ap{padding:14px;display:grid;gap:12px}
-.ap.two{grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr auto;column-gap:14px;gap:6px 14px;align-items:center}.two .av{grid-row:1/5}.two>:not(.av){grid-column:2}.two .fs{margin-top:-6px}.two .f{padding:2px 4px 2px 8px}
+.ap.two{grid-template-columns:auto 1fr;grid-template-rows:auto auto auto 1fr auto;column-gap:14px;gap:6px 14px;align-items:center}.two .av{grid-row:1/6}.two>:not(.av){grid-column:2}.two .fs{margin-top:0}.lw{margin:0;min-height:1.5em;line-height:1.5}.two .f{padding:2px 4px 2px 8px}
 .av{width:min(190px,calc((100cqh - 100px)*.74));border:2px solid #000;padding:3px}.av img{width:100%;aspect-ratio:479/632;object-fit:cover}.av.off img{filter:grayscale(1)}
 .mb{background:#000;color:#fff;padding:2px 10px}
 .fs{border:2px solid #000;margin-top:-12px}
@@ -150,6 +150,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 @container (max-width:640px){.game b,.box .lk{font-size:12px}.grid{gap:8px}.home{column-gap:10px}}
 .game .cap{white-space:nowrap}
 @container (max-width:640px){.game .cap{gap:4px}.game .cap::before,.game .cap::after{width:10px;height:10px;background-size:100%}}
+@container (max-height:375px){.ap.two{padding:6px 10px;row-gap:3px}.two .lw{line-height:1.35;min-height:1.35em}}
 @container (max-height:340px){.adm{padding:4px}.ap{padding:10px}.aw header button{min-height:34px}}
 /* 換裝：左邊是 3:4 照片，右邊 12 格沒有頭的 1:1 照片 */
 /* 粉色直條加白星星，蕾絲下面是薄荷綠小花 */
