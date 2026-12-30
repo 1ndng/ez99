@@ -3,13 +3,13 @@ Games.dress = x => {
   const { T, g, mode } = x, D = T.dress, FW = 546, FH = 1032;
   // 由下往上疊。原色、縮圖範圍 [x, y, 寬, 高]；fix 是不能換色的層（眼白）
   const PARTS = {
-    body: ['#fae4d8', [32, 61, 424, 440]], shirt: ['#ffffff', [171, 415, 229, 203], 1], pants: ['#ffffff', [166, 620, 197, 319], 1], gloves: ['#ffffff', [25, 574, 433, 182], 1],
+    body: ['#fae4d8', [32, 61, 424, 440]], socks: ['#ffffff', [127, 859, 241, 158], 1], shirt: ['#ffffff', [171, 415, 229, 203], 1], pants: ['#ffffff', [166, 620, 197, 319], 1], gloves: ['#ffffff', [25, 574, 433, 182], 1],
     shoes: ['#ffffff', [122, 935, 250, 78], 1], tank: ['#ffffff', [202, 420, 145, 199], 1], skirt: ['#ffffff', [137, 614, 242, 222], 1], shorts: ['#ffffff', [153, 623, 226, 221], 1],
-    tee: ['#ffffff', [177, 431, 219, 304], 1], jacket: ['#ffffff', [62, 411, 396, 300], 1], boots: ['#ffffff', [127, 859, 241, 158], 1],
+    tee: ['#ffffff', [177, 431, 219, 304], 1], jacket: ['#ffffff', [62, 411, 396, 300], 1],
     hair: ['#575958', [12, 13, 522, 403]], eyewhite: ['#ffffff'], eyes: ['#db798f', [133, 230, 282, 110]], lines: ['#575958', [133, 195, 282, 195]], blush: ['#db798f', [120, 315, 314, 44]],
   };
   const TOP = ['tank', 'tee', 'shirt', 'jacket'], LOW = ['pants', 'shorts', 'skirt'];
-  const LIST = [...TOP, ...LOW, 'gloves', 'shoes', 'boots', 'hair', 'eyes', 'blush', 'lines', 'body'], WEAR = LIST.slice(0, 10);
+  const LIST = [...TOP, ...LOW, 'gloves', 'socks', 'shoes', 'hair', 'eyes', 'blush', 'lines', 'body'], WEAR = LIST.slice(0, 10);
   const cloth = k => !!PARTS[k][2], KEYS = Object.keys(PARTS);
   const hex2hsv = h => { const [r, a, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), M = Math.max(r, a, b), d = M - Math.min(r, a, b); return [d ? 60 * (M === r ? ((a - b) / d + 6) % 6 : M === a ? (b - r) / d + 2 : (r - a) / d + 4) : 0, M ? d / M : 0, M]; };
   const hsv2hex = ([h, s, v]) => '#' + [5, 3, 1].map(n => { const k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0'); }).join('');
@@ -19,7 +19,7 @@ Games.dress = x => {
   let sel = 'tee', no = 0;
   const color = k => look.col[k] || PARTS[k][0], worn = k => !cloth(k) || look.on.includes(k);
 
-  x.stage.innerHTML = img('dress_bg', 'cover') + `<i class="rug"></i><div class="doll"><canvas width="${FW}" height="${FH}"></canvas></div><button class="go">${D.go}</button>`;
+  x.stage.innerHTML = `<div class="doll"><canvas width="${FW}" height="${FH}"></canvas></div><button class="go">${D.go}</button>`;
   const q = s => x.stage.querySelector(s), cv = q('.doll canvas').getContext('2d');
   // 每層先塗好顏色存起來，換色時只重畫那一層
   const src = {}, tint = {};

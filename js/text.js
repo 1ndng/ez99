@@ -13,7 +13,7 @@ window.T = {
     leave: 'BACK',
   },
   names: { runner: '將太郎', date: '恩奭', cook: '成燦', dress: '元彬', pet: '炤熙', beat: '燦榮' },
-  // 遊戲名稱：首頁圖示下方、遊戲上方、維修公告都用這個
+  // 遊戲名稱：首頁圖示下方、維修公告都用這個
   // 遊戲類型：首頁每個方塊上方的黃色標題
   types: { runner: '冒險跑酷', date: '劇情對話', cook: '模擬經營', dress: '換裝娃娃', pet: '萌寵養成', beat: '音樂節奏' },
   games: { runner: 'TarooRun!', date: '戀與宋恩石', cook: '小鹿上餐', dress: '奇跡比比', pet: '塔麻可熙', beat: 'SUPER STAR ANTO' },
