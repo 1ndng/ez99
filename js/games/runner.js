@@ -69,5 +69,5 @@ Games.runner = x => {
     });
   };
   x.stage.innerHTML = img('runner_bg_1', 'cover');
-  second ? run() : x.popup({ title: T.games.runner, pic: 'runner_run_1', lines: [R.how], buttons: [[R.go, () => run(), 'main']] });
+  second ? run() : x.popup({ title: T.games.runner, lines: [R.how], buttons: [[R.go, () => run(), 'main']] });
 };

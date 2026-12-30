@@ -50,5 +50,5 @@ Games.cook = x => {
   };
   x.onLeave = () => {};
   hud();
-  mode === 'second' || (mode === 'first' && g.level > 3) ? start() : x.popup({ title: T.games.cook, pic: 'cook_stand', lines: [C.how], buttons: [[C.go, start, 'main']] });
+  mode === 'second' || (mode === 'first' && g.level > 3) ? start() : x.popup({ title: T.games.cook, lines: [C.how], buttons: [[C.go, start, 'main']] });
 };

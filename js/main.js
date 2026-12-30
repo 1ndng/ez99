@@ -20,9 +20,9 @@ const Main = (() => {
   setInterval(() => { if (!document.hidden) { S.secs += 5; if (S.secs % 30 === 0) save(); } }, 5000);
 
   // 彈出方塊；按鈕是 [文字, 動作, 樣式]
-  const popup = ({ title, pic, lines = [], small, buttons }) => {
+  const popup = ({ title, lines = [], small, buttons }) => {
     const v = document.createElement('div'); v.className = 'veil';
-    v.innerHTML = `<div class="win" role="dialog"><header class="cap">${title || ''}</header><div class="in${lines.length < 3 ? ' mid' : ''}">${pic ? img(pic) : ''}${lines.map(x => `<p>${x}</p>`).join('')}${small ? `<small>${small}</small>` : ''}<div class="bs">${buttons.map((b, i) => `<button data-i="${i}" class="${b[2] || ''}">${b[0]}</button>`).join('')}</div></div></div>`;
+    v.innerHTML = `<div class="win" role="dialog"><header class="cap">${title || ''}</header><div class="in${lines.length < 3 ? ' mid' : ''}">${lines.map(x => `<p>${x}</p>`).join('')}${small ? `<small>${small}</small>` : ''}<div class="bs">${buttons.map((b, i) => `<button data-i="${i}" class="${b[2] || ''}">${b[0]}</button>`).join('')}</div></div></div>`;
     v.onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.fx('tap'); v.remove(); buttons[b.dataset.i][1]?.(); };
     app.append(v); return v;
   };
@@ -30,7 +30,7 @@ const Main = (() => {
   const introLines = () => S.loop ? T.intro.again : T.intro.lines;
   const intro = () => {
     app.innerHTML = `<div class="intro"></div>`;
-    const v = popup({ title: T.intro.title, pic: 'mascot', lines: introLines(), buttons: [[T.intro.start, home, 'main']] });
+    const v = popup({ title: T.intro.title, lines: introLines(), buttons: [[T.intro.start, home, 'main']] });
     v.style.background = 'none';
   };
 
@@ -68,7 +68,7 @@ const Main = (() => {
     </div>`;
     const q = s => app.querySelector(s);
     q('#snd').onclick = () => { q('#snd span').textContent = Snd.toggle() ? T.site.soundOn : T.site.soundOff; };
-    q('#help').onclick = () => { Snd.init(); Snd.fx('tap'); popup({ title: T.intro.title, pic: 'mascot', lines: introLines(), buttons: [[T.intro.start, null, 'main']] }); };
+    q('#help').onclick = () => { Snd.init(); Snd.fx('tap'); popup({ title: T.intro.title, lines: introLines(), buttons: [[T.intro.start, null, 'main']] }); };
     q('.box').onclick = e => { const b = e.target.closest('.lk'); if (!b) return; const n = list[b.dataset.n]; S.vis[key(n)] = 1; save(); b.classList.add('vis'); Snd.init(); Snd.fx('tap'); n.go ? n.go() : popup({ title: H.board, lines: [n.x], buttons: [[T.site.ok]] }); };
     if (q('#notice')) { if (arrived) { const b = q('#notice'); setTimeout(() => { if (b.isConnected) { b.style.display = ''; Snd.fx('coin'); } }, 3500); b.style.display = 'none'; } }
     if (q('#adm')) q('#adm').onclick = Admin;
@@ -77,8 +77,8 @@ const Main = (() => {
     if (location.hash === '#test') testMenu();
   }
 
-  const repairBox = i => popup({ pic: 'fix', lines: [t(T.repair.body, { name: T.games[i] })], buttons: [[T.site.ok]] });
-  const notice = () => { S.read = true; save(); popup({ title: T.notice.title, lines: T.notice.lines, buttons: [[T.notice.yes, () => { S.phase = 'second'; S.vis = {}; home(); popup({ pic: 'mascot', lines: [T.repair.doneBody], buttons: [[T.repair.doneOk, null, 'main']] }); Snd.fx('ok'); }, 'main'], [T.notice.no, home]] }); };
+  const repairBox = i => popup({ lines: [t(T.repair.body, { name: T.games[i] })], buttons: [[T.site.ok]] });
+  const notice = () => { S.read = true; save(); popup({ title: T.notice.title, lines: T.notice.lines, buttons: [[T.notice.yes, () => { S.phase = 'second'; S.vis = {}; home(); popup({ lines: [T.repair.doneBody], buttons: [[T.repair.doneOk, null, 'main']] }); Snd.fx('ok'); }, 'main'], [T.notice.no, home]] }); };
   const enter = i => {
     Snd.init(); Snd.fx('tap');
     if (!S.loop && (S.phase === 'first' || S.phase === 'fix') && S.g[i].broken) return repairBox(i);
