@@ -89,7 +89,7 @@ const Main = (() => {
     if (q('#notice')) { if (arrived) { const b = q('#notice'); setTimeout(() => { if (b.isConnected) { b.style.display = ''; Snd.fx('coin'); } }, 3500); b.style.display = 'none'; } }
     if (q('#adm')) q('#adm').onclick = Admin;
     q('.grid').onclick = e => { const b = e.target.closest('.game'); if (b) enter(b.dataset.g); };
-    Snd.music(S.phase === 'fix' || admin ? 'quiet' : 'home');
+    Snd.music('bgm');
     if (location.hash === '#test') testMenu();
   }
 
@@ -134,7 +134,7 @@ const Main = (() => {
     addEventListener('resize', size); offs.push(() => removeEventListener('resize', size));
     if (S.last !== id) S.last2 = S.last;
     S.last = id; S.vis[id] = 1; g.plays++; save();
-    Snd.music(id === 'beat' ? null : id);
+    Snd.music(id === 'beat' ? null : 'bgm');
     Games[id](x); w0 = x.W; h0 = x.H;
   }
 

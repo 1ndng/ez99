@@ -86,3 +86,7 @@ window.ASSET_FILES = {
   thumb_pet: 'assets/thumbs/pet.webp',
   thumb_beat: 'assets/thumbs/beat.webp',
 };
+
+// 音樂：bgm 是整個網站和遊戲的背景音樂，beat 是音樂節奏的歌，odd 是第二階段疊上來的另一首
+// 檔案內容是 AUDIO_DATA.名字 = "mp3 的 base64"；找不到檔案時會改用程式合成的音樂
+window.AUDIO_FILES = { bgm: 'assets/music/bgm.js', beat: 'assets/music/beat.js', odd: 'assets/music/odd.js' };

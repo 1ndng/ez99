@@ -1,8 +1,9 @@
-// 音樂與音效全部由程式即時合成，沒有使用任何現成歌曲。
+// 音樂檔在 assets/music；音效由程式即時合成。
 (() => {
-  let ac, out, songG, moreG, bgm, timer, on = true;
+  const BGM = 76 * 240 / 158; // 背景音樂剛好循環在整數小節
+  let ac, out, songG, moreG, bgm = false, turn = null, noise, on = true;
   try { on = localStorage.getItem('p6-sound') !== '0'; } catch {}
-  const init = () => { if (ac) { if (ac.state === 'suspended') ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = new A(); out = ac.createGain(); out.gain.value = on ? .5 : 0; out.connect(ac.destination); } catch { ac = null; } };
+  const init = () => { if (ac) { if (ac.state !== 'running') ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = new A(); out = ac.createGain(); out.gain.value = on ? .5 : 0; out.connect(ac.destination); if (bgm) { bgm = false; Snd.music('bgm'); } } catch { ac = null; } };
   const tone = (f, at, d, type = 'triangle', v = .2, to = out) => { if (!ac || !to) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .012); g.gain.exponentialRampToValueAtTime(.001, at + d); o.connect(g); g.connect(to); o.start(at); o.stop(at + d + .03); };
   const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
   const SC = { maj: [0, 2, 4, 7, 9], min: [0, 3, 5, 7, 10] };
@@ -17,30 +18,41 @@
     return { notes, bass, len: bars * 8 * e, e };
   };
   const playAt = (s, at, g, soft) => { for (const x of s.notes) tone(hz(x.n), at + x.t, s.e * 1.7, soft ? 'sine' : 'triangle', .2, g); if (!soft) for (const x of s.bass) tone(hz(x.n), at + x.t, s.e * 1.5, 'square', .055, g); };
-  const TUNES = { home: { seed: 77, bpm: 126, dense: .5 }, quiet: { seed: 31, bpm: 58, dense: .1, scale: 'min', root: 67 }, runner: { seed: 5, bpm: 156, dense: .6 }, date: { seed: 19, bpm: 84, dense: .35, root: 62 }, cook: { seed: 42, bpm: 132, dense: .5, root: 57 }, dress: { seed: 8, bpm: 112, dense: .45, root: 64 }, pet: { seed: 12, bpm: 104, dense: .4, root: 67 } };
+  // 音樂檔：用 script 載入，這樣直接開檔案也能玩。回傳 { buf, on }，on 是第一個聲音的秒數（各瀏覽器解碼後開頭的空白不一樣）；失敗回傳 null
+  const code = {}, bufs = {};
+  const fetchCode = k => code[k] ||= new Promise(ok => { const f = window.AUDIO_FILES?.[k]; if (!f) return ok(null); const e = document.createElement('script'); e.src = f; e.onload = () => ok(window.AUDIO_DATA?.[k]); e.onerror = () => ok(null); document.head.append(e); });
+  const load = k => bufs[k] ||= fetchCode(k).then(b => b && ac && new Promise((ok, no) => ac.decodeAudioData(Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer, ok, no)).then(buf => { const d = buf.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .004) i++; delete window.AUDIO_DATA[k]; return { buf, on: i / buf.sampleRate }; })).catch(() => null);
+  // 播放音樂檔。from～to 是循環範圍（秒，從第一個聲音算起）
+  const file = (s, g, at, [from, to] = []) => { const n = ac.createBufferSource(); n.buffer = s.buf; if (to) { n.loop = true; n.loopStart = s.on + from; n.loopEnd = s.on + to; } n.connect(g); n.start(at, s.on); return n; };
   const kill = g => { try { g?.gain.setValueAtTime(0, ac.currentTime); g?.disconnect(); } catch {} };
   window.Snd = {
     init, compose,
     get on() { return on; },
     toggle() { on = !on; init(); if (out) out.gain.value = on ? .5 : 0; try { localStorage.setItem('p6-sound', on ? '1' : '0'); } catch {} return on; },
+    load(k) { return ac ? load(k) : fetchCode(k); },
+    // 背景音樂：首頁和遊戲之間換來換去都不中斷。還沒碰過畫面時瀏覽器不給放，先記著
     music(name) {
-      if (bgm === name && songG) return; this.stop(); bgm = name; if (!ac || !TUNES[name]) return;
-      const s = compose({ ...TUNES[name], bars: 16 }), g = songG = ac.createGain(); g.gain.value = name === 'quiet' ? .35 : .4; g.connect(out);
-      let at = ac.currentTime + .1; const go = () => { if (songG !== g) return; if (ac.currentTime > at - 1) { at = Math.max(at, ac.currentTime + .05); playAt(s, at, g, name === 'quiet' || name === 'date'); at += s.len; } }; go(); timer = setInterval(go, 400);
+      if (!name) return this.stop(); if (bgm) return; this.stop(); bgm = true; if (!ac) { fetchCode('bgm'); return; }
+      load('bgm').then(s => { if (!s || !bgm || songG) return; const g = songG = ac.createGain(); g.gain.value = .55; g.connect(out); file(s, g, ac.currentTime + .05, [0, BGM]); });
     },
-    song(s, delay, soft) { this.stop(); if (!ac) return; const g = songG = ac.createGain(); g.gain.value = .8; g.connect(out); playAt(s, ac.currentTime + delay, g, soft); },
+    // 音樂節奏的歌：delay 秒後是第 0 秒；回傳第 0 秒聽到的時刻（performance.now）。沒有音樂檔時用 alt 合成
+    async beat({ lead, loop, alt }) {
+      this.stop(); const mine = {}; turn = mine; if (!ac) return performance.now() + lead * 1000;
+      const s = await load('beat'); if (ac.state !== 'running') await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 600))]); if (turn !== mine) return;
+      const g = songG = ac.createGain(), at = ac.currentTime + .08; g.connect(out);
+      if (s) { g.gain.value = 1.3; file(s, g, at, loop ? [lead, lead + loop] : undefined); } else { g.gain.value = .8; playAt(alt, at + lead, g); }
+      return performance.now() + (.08 + lead + Math.min(.3, ac.outputLatency || ac.baseLatency || 0)) * 1000;
+    },
+    files: k => !!window.AUDIO_FILES?.[k],
+    // 目前的歌慢慢變小聲
+    fade(d = 1) { if (ac && songG) { songG.gain.setValueAtTime(songG.gain.value, ac.currentTime); songG.gain.linearRampToValueAtTime(0, ac.currentTime + d); } },
     // 接在目前的歌後面（無限關）
-    more(s, delay) { if (ac && songG) playAt(s, ac.currentTime + Math.max(.02, delay), songG); },
+    async more(s, delay) { const at = ac && ac.currentTime + delay, g = songG; if (ac && g && !await load('beat') && g === songG) playAt(s, Math.max(at, ac.currentTime + .02), g); },
     // 疊在目前的歌上面再放一首
-    layer(s) { if (!ac) return; kill(moreG); const g = moreG = ac.createGain(); g.gain.setValueAtTime(.15, ac.currentTime); g.gain.linearRampToValueAtTime(.95, ac.currentTime + 5); g.connect(out); playAt(s, ac.currentTime + .1, g); },
-    // 按中星星的聲音；d 是長按的秒數，回傳的函式可以提早停掉
-    note(n, d = 0) {
-      if (!ac || !on) return; const at = ac.currentTime, g = ac.createGain(); g.connect(out);
-      tone(hz(n), at, d ? d + 1.2 : .5, 'triangle', .26, g); tone(hz(n + 12), at, .22, 'sine', .1, g);
-      if (d) { g.gain.setValueAtTime(1, at + d); g.gain.linearRampToValueAtTime(0, at + d + .15); }
-      return () => { const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(1, t); g.gain.linearRampToValueAtTime(0, t + .06); };
-    },
-    stop() { clearInterval(timer); if (ac) { kill(songG); kill(moreG); } songG = moreG = null; bgm = null; },
+    async layer(alt) { if (!ac) return; const mine = turn, s = await load('odd'); if (turn !== mine) return; kill(moreG); const g = moreG = ac.createGain(); g.gain.setValueAtTime(.15, ac.currentTime); g.gain.linearRampToValueAtTime(s ? 1.4 : .95, ac.currentTime + 5); g.connect(out); if (s) file(s, g, ac.currentTime + .05, [0, s.buf.duration - s.on - .06]); else playAt(alt, ac.currentTime + .1, g); },
+    // 按中星星的聲音：短短一聲沙鈴，不跟歌的旋律打架
+    tick() { if (!ac || !on) return; if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * .06, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; } const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noise; f.type = 'highpass'; f.frequency.value = 3500; g.gain.value = .55; n.connect(f); f.connect(g); g.connect(out); n.start(); tone(1760, ac.currentTime, .05, 'sine', .07); },
+    stop() { turn = null; if (ac) { kill(songG); kill(moreG); } songG = moreG = null; bgm = false; },
     fx(k) { if (!ac || !on) return; const t = ac.currentTime, q = (a, d = .09, ty = 'square', v = .08) => a.forEach((f, i) => tone(f, t + i * d * .7, d, ty, v));
       ({ tap: () => q([660], .06), jump: () => q([392, 587], .09), duck: () => q([330, 247], .08), coin: () => q([988, 1319], .08), hit: () => q([140, 90], .16, 'sawtooth', .12), ok: () => q([523, 659, 784, 1047], .14, 'triangle', .16), bad: () => q([233, 196], .18, 'square', .07), hitnote: () => q([1175], .05, 'sine', .1), miss: () => q([110], .08, 'square', .05), off: () => q([392, 262, 131], .2, 'sine', .16) })[k]?.(); },
   };
