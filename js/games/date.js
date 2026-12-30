@@ -8,11 +8,12 @@ Games.date = x => {
   const opts = (a, f) => { x.ctl.innerHTML = a.map((o, i) => `<button data-i="${i}">${o || '　'}</button>`).join(''); const at = performance.now(); x.ctl.onclick = e => { const b = e.target.closest('button'); if (!b || performance.now() - at < 220) return; /* 連點兩下不會跳過下一句 */ x.ctl.onclick = null; Snd.fx('tap'); f(+b.dataset.i); }; };
   if (mode === 'second') {
     const game = x.prev && x.prev !== 'date' ? x.prev : x.most();
-    let n = 0;
+    let n = g.keep || 0;
     pic('odd'); line(D.where);
     // 一直重複，照片越來越近
-    const lie = () => { n++; if (n >= 2) x.seen(); if (n === 1) Snd.stop(); if (n === 4) x.hint(); q('.on').style.transform = `scale(${1 + Math.min(n, 10) * .06})`; line(D.lie); opts(D.lieOpt[(n - 1) % 3], lie); };
-    return opts(D.whereOpt, () => { line(t(D.caught, { game: T.games[game] })); opts([D.next], lie); });
+    const lie = () => { n++; g.keep = n; x.save(); if (n >= 2) x.seen(); if (n === 4) x.hint(); q('.on').style.transform = `scale(${1 + Math.min(n, 10) * .06})`; line(D.lie); opts(D.lieOpt[(n - 1) % 3], lie); };
+    if (n) { Snd.stop(); return lie(); } // 離開再進來，他還在問
+    return opts(D.whereOpt, () => { Snd.stop(); /* 他發現的這一句，音樂突然停掉 */ line(t(D.caught, { game: T.games[game] })); opts([D.next], lie); });
   }
   const STEPS = ['walk', 'sick', 'cafe'].flatMap(k => D[k].map(s => ({ k, s })));
   // 初次異常：第一次在咖啡廳聊到一半開始，第二次散步完就開始

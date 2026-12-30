@@ -57,8 +57,9 @@ Games.cook = x => {
   };
   const haunt = then => {
     busy = true; chef('puzzled'); Snd.stop(); /* 音樂突然停掉，一周目下一關才回來 */ Snd.fx('off'); let time = 0;
-    if (!second || !odd) sos = letters(.5, RY / 2, .27); else sos = letters(.3 + Math.random() * .4, .17 + Math.random() * .21, .11 + Math.random() * .08, Math.random() * .8 - .4);
-    const before = second && odd ? red.slice() : []; if (second) { odd++; red.push(...sos); }
+    const w = !second || !odd ? [.5, RY / 2, .27, 0] : [.2 + Math.random() * .6, .12 + Math.random() * .31, .09 + Math.random() * .08, Math.random() * .8 - .4]; sos = letters(...w);
+    if (second) { g.keep = [...(g.keep || []), w.map(v => +v.toFixed(3))].slice(-40); x.save(); } // 記住寫過的，再進來還在
+    const before = second && odd ? red.slice() : []; if (second) { odd++; red.push(...sos); red.splice(0, red.length - 120); }
     const all = [...before, ...sos], n0 = before.reduce((a, l) => a + l.length, 0), n = all.reduce((a, l) => a + l.length, 0); sos = all;
     x.frame(dt => {
       time += dt; fade = Math.max(0, 1 - time / .8); grow = (n0 + (n - n0) * Math.max(0, Math.min(1, (time - .7) / 1.5))) / n; draw();
@@ -80,8 +81,8 @@ Games.cook = x => {
   let last = '', stopAns;
   const start = () => {
     // 初次異常：第 4 關是貓咪；再進來的那一關畫完就維修
-    const all = Object.keys(C.pat), k = mode === 'first' && g.level <= 4 ? ['heart', 'star', 'flower', 'cat'][g.level - 1] : pick(all.filter(i => i !== last));
-    Snd.music('bgm'); last = k; wipe(); chef(''); ans(''); ask(t(C.order, { pat: C.pat[k] })); busy = false;
+    const all = Object.keys(C.pat), k = second && g.keep && g.pat ? g.pat : mode === 'first' && g.level <= 4 ? ['heart', 'star', 'flower', 'cat'][g.level - 1] : pick(all.filter(i => i !== last));
+    if (!(second && g.keep)) Snd.music('bgm'); g.pat = last = k; wipe(); chef(''); ans(''); ask(t(C.order, { pat: C.pat[k] })); busy = false;
     stopAns?.(); stopAns = x.after(700, () => { ans(C.reply); Snd.fx('coin'); });
   };
   x.press(c('[data-r]'), () => { if (busy) return; Snd.fx('tap'); if (!second) wipe(); });
@@ -100,5 +101,9 @@ Games.cook = x => {
     }
     Snd.fx('ok'); chef('happy'); ans(''); ask(C.good); x.after(1500, clear);
   });
-  second ? start() : x.popup({ title: T.games.cook, lines: [C.how], buttons: [[C.go, start, 'main']] });
+  // 第二階段離開再進來：寫過的 SOS 都還在，不用畫也會越寫越多
+  if (second && g.keep) {
+    start(); Snd.stop(); red.push(...g.keep.flatMap(w => letters(...w))); odd = g.keep.length; sos = red.slice(); grow = 1; draw();
+    const more = () => { if (!busy && !drawing) haunt(); x.after(3200 + Math.random() * 1200, more); }; x.after(1600, more);
+  } else second ? start() : x.popup({ title: T.games.cook, lines: [C.how], buttons: [[C.go, start, 'main']] });
 };
