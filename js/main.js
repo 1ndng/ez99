@@ -22,7 +22,7 @@ const Main = (() => {
   // 彈出方塊；按鈕是 [文字, 動作, 樣式]
   const popup = ({ title, pic, lines = [], small, buttons }) => {
     const v = document.createElement('div'); v.className = 'veil';
-    v.innerHTML = `<div class="win" role="dialog">${title ? `<header>${title}</header>` : ''}<div class="in">${pic ? img(pic) : ''}${lines.map(x => `<p>${x}</p>`).join('')}${small ? `<small>${small}</small>` : ''}<div class="bs">${buttons.map((b, i) => `<button data-i="${i}" class="${b[2] || ''}">${b[0]}</button>`).join('')}</div></div></div>`;
+    v.innerHTML = `<div class="win" role="dialog"><header class="cap">${title || ''}</header><div class="in${lines.length < 3 ? ' mid' : ''}">${pic ? img(pic) : ''}${lines.map(x => `<p>${x}</p>`).join('')}${small ? `<small>${small}</small>` : ''}<div class="bs">${buttons.map((b, i) => `<button data-i="${i}" class="${b[2] || ''}">${b[0]}</button>`).join('')}</div></div></div>`;
     v.onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.fx('tap'); v.remove(); buttons[b.dataset.i][1]?.(); };
     app.append(v); return v;
   };
