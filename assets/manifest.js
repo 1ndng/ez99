@@ -61,6 +61,7 @@ window.ASSET_FILES = {
   pet_feed: 'assets/pet/feed.webp',
   pet_wash: 'assets/pet/wash.webp',
   pet_sleep: 'assets/pet/sleep.webp',
+  pet_care: 'assets/pet/care.webp', // 第二階段，換他照顧你的時候
   pet_heart: null,
   pet_heart_off: null,
   runner_bg_1: null,

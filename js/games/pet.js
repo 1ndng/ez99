@@ -2,7 +2,7 @@
 Games.pet = x => {
   const { T, t, g, mode, pick } = x, P = T.pet, second = mode === 'second', KEYS = ['feed', 'wash', 'sleep'], MAX = 10;
   let mood = 3, busy = false, acts = 0, want = false, day = 1, lost = 0, back; const did = {};
-  x.stage.innerHTML = ['day', ...KEYS].map(k => `<img class="cover pic" data-k="${k}" src="${art('pet_' + k)}" alt="">`).join('');
+  x.stage.innerHTML = ['day', ...(second ? ['care'] : KEYS)].map(k => `<img class="cover pic" data-k="${k}" src="${art('pet_' + k)}" alt="">`).join('');
   x.ctl.innerHTML = `<div class="psay"></div><div class="mood"><b>${second ? P.moodHis : P.mood}</b><span></span></div><div class="c3">${KEYS.map(k => `<button data-k="${k}">${second ? P[k + '2'] : P[k]}</button>`).join('')}</div>`;
   const q = c => x.ctl.querySelector(c), show = k => x.stage.querySelectorAll('.pic').forEach(e => e.classList.toggle('on', e.dataset.k === k));
   const say = s => { const e = q('.psay'); e.textContent = s; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); };
@@ -18,7 +18,7 @@ Games.pet = x => {
       return mood > 0 ? x.after(350, () => { busy = false; }) : x.after(1300, () => x.broke());
     }
     if (second) Snd.stop(); // 換他照顧你，音樂突然停掉
-    acts++; show(k); Snd.fx(second ? 'ok' : 'coin'); say(second ? P.act[k] : pick(P.lines[k])); mood = Math.min(MAX, mood + 1); hud();
+    acts++; show(second ? 'care' : k); Snd.fx(second ? 'ok' : 'coin'); say(second ? P.act[k] : pick(P.lines[k])); mood = Math.min(MAX, mood + 1); hud();
     if (second) { did[k] = 1; if (Object.keys(did).length === KEYS.length) { x.seen(); x.hint(); } }
     // 還沒變回日常照也能按下一個；要換狀態的那次除外
     if (second || !(mood >= MAX || (mode === 'first' && acts >= 5))) x.after(450, () => { busy = false; });
