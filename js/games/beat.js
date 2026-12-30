@@ -9,7 +9,7 @@ Games.beat = x => {
   const JOIN = 7; // 第二階段開始幾秒後：另一首歌加進來，原本的歌越來越慢、越來越低，星星不用按也自己彈
   const SLOW = .55, BEND = 22; // 原本的歌在 BEND 秒內慢到 SLOW 倍速
   const WIN = .3; // 判定範圍：前後各幾秒內按都算
-  const ODD = 20; // 無限關開始幾秒後全部變成 MISS（初次異常）
+  const ODD = 20; // 無限關開始幾秒後全部變成 MISS（初次異常；再玩一次時從開頭就 MISS）
   // 關卡：新手關 20 秒；無限關會越來越快，一周目從第 20 秒起異常，二周目正常；第二階段用第三張照片
   let lv = mode === 'first' && (g.songs || g.glitch) ? 2 : 1;
   x.stage.innerHTML = `<img class="cover bgp" alt="">`;
@@ -53,13 +53,13 @@ Games.beat = x => {
       lastL = l; notes.push({ t, l, dur, fall: 1.5 / (endless ? Math.min(1.5, 1 + t / 200) : 1) });
     } lap++; };
     put(); if (old) while (notes[0]?.t < old.t + .3) notes.shift();
-    const bug = mode === 'first' && lv === 2;
+    const bug = mode === 'first' && lv === 2, oddAt = g.glitch ? notes[0].t - WIN : ODD; // 遇過一次異常後，再玩時第一顆星星就開始 MISS
     let life = 5, score = old ? old.s : 0, combo = old ? old.c : 0, max = combo, bad = 0, hush = false, over = false, jt = 0, joined = false, told = false;
     // 現在是歌的第幾秒。clk：從哪個時刻、第幾秒開始算；r 速度；bend 正在慢慢變慢；hold 停住不動
     let clk = old ? { at: t0, n: old.t, r: SLOW } : { at: t0, n: 0, r: 1 };
     const now = () => { if (clk.hold) return clk.n; const s = (performance.now() - clk.at) / 1000; if (!clk.bend || s < 0) return clk.n + s * clk.r; return clk.n + (s < BEND ? s - (1 - SLOW) * s * s / BEND / 2 : BEND * (1 + SLOW) / 2 + (s - BEND) * SLOW); };
     keep = () => { if (second && joined) { g.keep = { t: Math.max(0, now()) % LEN, s: score, c: combo }; x.save(); } };
-    const broken = () => bug && now() > ODD;
+    const broken = () => bug && now() > oddAt;
     met = () => { if (bad && !over) x.glitch(); over = true; };
     const judge = (w, c) => { jd.textContent = w; jd.style.color = c; jt = .5; };
     const hud = () => { if (!second && tag.dataset.n != life) { const lost = tag.dataset.n > life; tag.dataset.n = life; tag.innerHTML = B.life + [1, 2, 3, 4, 5].map(i => `<span class="${i > life ? 'no' : ''}">${img('beat_star')}${lost && i === life + 1 ? img('beat_star', 'gone') : ''}</span>`).join('');
