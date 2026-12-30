@@ -71,8 +71,6 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 @keyframes pop{from{scale:.7}}
 .bg{position:absolute;inset:0;background-repeat:repeat-x}
 /* 對話 */
-.bust{position:absolute;left:50%;bottom:0;height:88%;aspect-ratio:3/4;transform:translateX(-50%)}
-.bust img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
 .talk{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border:1px solid var(--ink);padding:18px 14px 12px;min-height:104px;z-index:5}
 .talk b{position:absolute;top:-17px;left:10px;font-weight:400;background:#336699;color:#fff;border:1px solid var(--ink);padding:0 10px}
 /* 餐廳 */
@@ -186,6 +184,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 [data-g=beat] .ctl::before{content:none}
 [data-g=date] .ctl button,[data-g=pet] .ctl>button{min-height:54px}
 [data-g=date] .talk{min-height:88px}
+[data-g=date] .pic{opacity:0;transition:opacity .45s,transform .5s;transform-origin:52% 32%}[data-g=date] .pic.on{opacity:1}
 [data-g=pet] .c3{grid-template-columns:1fr;gap:12px}[data-g=pet] .ingb{display:flex;align-items:center;justify-content:center;gap:14px;min-height:62px;font-size:17px}[data-g=pet] .ingb img{width:44px;height:44px}
 @container (max-height:350px){.game b{font-size:12px}}
 @container (max-width:640px){.game b,.box .lk{font-size:12px}.grid{gap:8px}.home{column-gap:10px}}

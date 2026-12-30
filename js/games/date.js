@@ -1,34 +1,36 @@
-// 恩奭：乙女對話
+// 恩奭：乙女對話。三段劇情各一張照片：帶狗散步、生病在家、咖啡廳；異常用第四張
 Games.date = x => {
   const { T, t, g, mode } = x, D = T.date;
-  x.stage.innerHTML = img('date_bg_cafe', 'cover') + `<div class="bust"><img alt="" class="b"><img alt="" class="f"></div><div class="talk"><b>${D.name}</b><p></p></div>`;
-  const q = s => x.stage.querySelector(s), face = f => { q('.f').style.visibility = f ? '' : 'hidden'; if (f) q('.f').src = art('date_face_' + f); }, place = k => { q('.cover').src = art('date_bg_' + k); };
-  const line = (s, f, b = 1) => { q('.talk p').textContent = s; face(f); q('.b').src = art('date_body_' + b); };
+  const PIC = { walk: '50% 62%', sick: '50% 56%', cafe: '50% 66%', odd: '50% 9%' }; // 照片要露出的位置
+  x.stage.innerHTML = Object.keys(PIC).map(k => `<img class="cover pic" data-k="${k}" src="${art('date_' + k)}" style="object-position:${PIC[k]}" alt="">`).join('') + `<div class="talk"><b>${D.name}</b><p></p></div>`;
+  const q = s => x.stage.querySelector(s), pic = k => x.stage.querySelectorAll('.pic').forEach(e => e.classList.toggle('on', e.dataset.k === k));
+  const line = s => { q('.talk p').textContent = s; };
   const opts = (a, f) => { x.ctl.innerHTML = a.map((o, i) => `<button data-i="${i}">${o || '　'}</button>`).join(''); x.ctl.onclick = e => { const b = e.target.closest('button'); if (!b) return; x.ctl.onclick = null; Snd.fx('tap'); f(+b.dataset.i); }; };
-  const done = () => { line(D.end, 'smile', 2); opts([D.next], () => x.popup({ title: T.games.date, lines: [D.result], buttons: [[T.site.again, () => { g.plays++; x.save(); start(); }, 'main'], [T.site.leave, x.home]] })); };
   if (mode === 'second') {
     const game = x.prev && x.prev !== 'date' ? x.prev : x.most();
     let n = 0;
-    line(D.where, 'flat');
-    const lie = () => {
-      n++; if (n >= 2) x.seen(); if (n === 3) Snd.stop(); if (n === 4) x.hint(); if (n === 5) place('sketch');
-      line(D.lie, n < 3 ? 'sad' : n < 6 ? 'stare' : '', 1); opts(D.lieOpt[(n - 1) % 3], lie);
-    };
-    return opts(D.whereOpt, () => { line(t(D.caught, { game: T.games[game] }), 'stare'); opts([D.next], lie); });
+    pic('odd'); line(D.where);
+    // 一直重複，照片越來越近
+    const lie = () => { n++; if (n >= 2) x.seen(); if (n === 3) Snd.stop(); if (n === 4) x.hint(); q('.on').style.transform = `scale(${1 + Math.min(n, 10) * .06})`; line(D.lie); opts(D.lieOpt[(n - 1) % 3], lie); };
+    return opts(D.whereOpt, () => { line(t(D.caught, { game: T.games[game] })); opts([D.next], lie); });
   }
+  const STEPS = ['walk', 'sick', 'cafe'].flatMap(k => D[k].map(s => ({ k, s })));
+  // 初次異常：第一次在咖啡廳聊到一半開始，第二次散步完就開始
+  const oddAt = () => g.glitch ? D.walk.length : D.walk.length + D.sick.length + 1;
   let odd = 0, bag = [], ended = false;
   x.onLeave = () => { if (odd && !ended) { x.glitch(); if (g.glitch >= 2) { g.broken = true; x.save(); } } };
-  const start = () => { odd = 0; ended = false; bag = [...D.odd].sort(() => Math.random() - .5); place('cafe'); step(0); };
+  const done = () => { pic('cafe'); line(D.end); opts([D.next], () => x.popup({ title: T.games.date, lines: [D.result], buttons: [[T.site.again, () => { g.plays++; x.save(); start(); }, 'main'], [T.site.leave, x.home]] })); };
+  const start = () => { odd = 0; ended = false; bag = [...D.odd].sort(() => Math.random() - .5); step(0); };
   const strange = () => {
     const again = g.glitch > 0;
     if (odd >= (again ? 6 : 4)) { ended = true; x.glitch(); return again ? x.after(500, () => x.broke()) : done(); }
-    line(bag[odd % bag.length], odd % 2 ? 'smile' : 'normal'); opts(D.oddOpt[odd % 3], strange); odd++;
+    pic('odd'); line(bag[odd % bag.length]); opts(D.oddOpt[odd % 3], strange); odd++;
   };
   const step = i => {
-    if (mode === 'first' && i >= (g.glitch ? 3 : 4)) return strange();
-    const s = D.talk[i]; if (!s) return done();
-    line(s.say, ['smile', 'normal', 'normal', 'normal', 'shy', 'normal', 'smile', 'shy'][i]);
-    opts(s.opt, k => { if (i === 0) place(['cafe', 'river', 'night'][k]); line(s.re[k], ['smile', 'shy', 'wow'][(i + k) % 3], 1 + k % 2); opts([D.next], () => step(i + 1)); });
+    if (mode === 'first' && i >= oddAt()) return strange();
+    if (!STEPS[i]) return done();
+    const { k, s } = STEPS[i]; pic(k); line(s.say);
+    opts(s.opt, n => { line(s.re[n]); opts([D.next], () => step(i + 1)); });
   };
   start();
 };

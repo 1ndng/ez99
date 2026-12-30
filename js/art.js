@@ -56,11 +56,6 @@
   const duck = m => svg(200, 240, `<g transform="translate(0 78)">${E(100, 136, 50, 22, M[m].shirt)}${limb(78, 146, 62, 154, M[m].pants)}${limb(122, 146, 138, 154, M[m].pants)}${back(m)}${head(m, 'flat')}</g>`);
   const avatar = (m, f, bg = 1) => svg(180, 180, (bg ? R(3, 3, 174, 174, 22, M[m].bg) : '') + `<g transform="translate(-10 18)">${back(m)}${P('M58 150Q100 118 142 150V170H58Z', M[m].shirt)}${head(m, f)}</g>`);
   // 半身：300 x 400，各圖層同一畫布
-  const B = b => svg(300, 400, b), hs = 'translate(-20 0) scale(1.7)';
-  const neck = R(132, 200, 36, 50, 10, SK);
-  const torso = c => P('M34 400Q36 268 116 246Q150 274 184 246Q264 268 266 400Z', c);
-  const skinHead = `<g transform="${hs}">${C(48, 90, 9, SK, 3)}${C(152, 90, 9, SK, 3)}${P('M48 82Q48 34 100 34Q152 34 152 82Q152 132 100 132Q48 132 48 82Z', SK, 3)}</g>`;
-  const faceL = f => B(`<g transform="${hs}">${face(f)}</g>`);
   const grad = (id, a, b) => `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`;
   const full = (w, h, a, b, x) => svg(w, h, grad('g', a, b) + `<rect width="${w}" height="${h}" fill="url(#g)"/>` + x);
   const cloud = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 40Q-24 40-20 20Q-10 2 12 10Q24-14 50-4Q76-12 80 14Q104 14 98 40Z" fill="#fff"/></g>`;
@@ -86,12 +81,6 @@
     runner_ob_1: () => small(R(8, 14, 84, 82, 6, '#d99a5b') + L('M8 14L92 96M92 14L8 96')), runner_ob_2: () => small(P('M50 8L94 96H6Z', '#ff6b6b') + L('M50 40V64M50 78V80', 8, '#fff')), runner_ob_3: () => svg(120, 200, L('M34 0V126M86 0V126', 6) + R(6, 116, 108, 78, 8, '#ff5d8f') + L('M34 150L60 170L86 150', 8, '#fff')),
     runner_item_1: () => small(C(50, 50, 34, '#ffe45c') + star(50, 50, 18, '#fff')), runner_item_2: () => small(P('M50 88Q8 58 22 32Q38 14 50 36Q62 14 78 32Q92 58 50 88Z', '#ff5d8f')), runner_item_3: () => small(star(50, 52, 42, '#8fd4ff')),
     // 對話
-    date_body_1: () => B(neck + torso('#7db4ff') + P('M112 246L150 290L188 246L170 236L150 262L130 236Z', '#fff') + `<g transform="${hs}">${back('date')}</g>` + neck.replace('200', '196') + skinHead + `<g transform="${hs}">${P(M.date.bang, M.date.hair, 3)}${shine()}</g>`),
-    date_body_2: () => B(neck + torso('#7db4ff') + P('M112 246L150 290L188 246L170 236L150 262L130 236Z', '#fff') + `<g transform="${hs}">${back('date')}</g>` + neck.replace('200', '196') + skinHead + `<g transform="${hs}">${P(M.date.bang, M.date.hair, 3)}${shine()}</g>` + limb(232, 380, 196, 258, '#7db4ff', 30) + C(194, 248, 17, SK)),
-    date_bg_cafe: () => svg(480, 800, `<rect width="480" height="800" fill="#ff9cc4"/>` + many(12, i => `<rect x="${i * 40}" width="20" height="560" fill="#ffb3d2"/>`) + many(12, i => hrt(30 + i * 40, 40 + i % 2 * 26, 6, '#fff')) + P('M250 330V170Q250 70 350 70Q450 70 450 170V330Z', '#fff') + P('M268 318V174Q268 88 350 88Q432 88 432 174V318Z', '#a9e4ff') + L('M350 88V318M268 210H432', 6, '#fff') + hrt(309, 160, 24, '#fff') + hrt(391, 160, 24, '#fff') + curtain(236, 56, 76, 290, '#ff6fa5') + curtain(464, 56, 76, 290, '#ff6fa5', 1) + R(24, 130, 130, 440, 10, '#fff') + many(3, i => R(38, 146 + i * 104, 102, 86, 6, '#ffd6e6', 3) + hrt(89, 190 + i * 104, 14, '#ff7fae')) + check(0, 570, 480, 230, 46, '#ff7fae', '#ffc4db') + L('M0 570H480') + E(390, 566, 74, 18, '#fff') + `<g transform="translate(342 470)">${E(48, 84, 40, 9, '#dff3ff')}${P('M20 80V50Q48 38 76 50V80Q48 90 20 80Z', '#fff6d8')}${P('M20 52Q48 38 76 52Q72 64 64 56Q58 68 48 58Q38 68 32 56Q24 64 20 52Z', '#ff9cc2')}${C(48, 36, 9, '#ff4d6d')}</g>`),
-    date_bg_river: () => full(480, 800, '#9fe0ff', '#fff2d0', cloud(40, 90, 1.2) + cloud(300, 170) + `<path d="M0 420Q240 340 480 420V520H0Z" fill="#8fdb8a"/><rect y="500" width="480" height="140" fill="#6fc3f0"/>` + L('M40 550H140M220 590H330M360 540H440', 5, '#fff') + `<path d="M0 630Q240 590 480 630V800H0Z" fill="#a9e37c"/>`),
-    date_bg_night: () => full(480, 800, '#251a52', '#ff9ec2', many(26, i => C((i * 97) % 480, (i * 53) % 330, 2 + i % 3, '#fff6c8', 0)) + C(380, 110, 40, '#fff2b0', 0) + many(7, i => `<g transform="translate(${i * 70 - 5} ${380 + (i * 47) % 90})"><rect width="62" height="460" fill="#382a68"/>${many(10, j => `<rect x="${10 + j % 2 * 26}" y="${20 + (j >> 1) * 40}" width="14" height="18" fill="${(i + j) % 3 ? '#ffe45c' : '#55459a'}"/>`)}</g>`)),
-    date_bg_sketch: () => svg(480, 800, `<rect width="480" height="800" fill="#fbfbf6"/>` + `<g opacity=".35">${L('M40 90H210V320H40ZM270 90H440V320H270ZM0 560H480M125 90V322M36 200H214M355 88V324', 3, '#5a6a9a')}</g>` + L('M300 420l60 40M310 470l70-60', 2, '#c9c9c0')),
     // 餐廳
     // 打扮
     // 寵物
@@ -107,13 +96,12 @@
     beat_miss: () => chibi('beat', 'stand', 'wow'), beat_done: () => chibi('beat', 'cheer', 'happy'), beat_confused: () => chibi('beat', 'hold', 'sad'), beat_ask: () => chibi('beat', 'stand', 'shy'),
   };
   for (const m in M) for (const f of ['normal', 'stare', 'smile']) G[`avatar_${m}_${f}`] = () => avatar(m, f === 'smile' ? 'made' : f);
-  for (const f of ['normal', 'smile', 'shy', 'wow', 'flat', 'sad', 'stare', 'odd']) G['date_face_' + f] = () => faceL(f === 'odd' ? 'smile' : f);
-  delete G.date_face_odd;
   const keys = x => R(20, 178, 160, 30, 6, '#fff') + many(7, i => L(`M${42 + i * 20} 180V206`, 3)) + x;
   [['work1', 'smile'], ['work2', 'happy'], ['hold', 'smile'], ['work1', 'happy']].forEach(([p, f], i) => G['beat_play_' + (i + 1)] = () => chibi('beat', p, f, { extra: keys('') }));
   ['work1', 'work2'].forEach((p, i) => G['beat_own_' + (i + 1)] = () => chibi('beat', p, i ? 'shy' : 'sleep', { extra: keys('') + star(30, 40, 9, '#ffe45c') }));
   ['#ffc46b', '#6f8be0', '#ff7d92'].forEach((c, i) => G['beat_cover_' + (i + 1)] = () => svg(120, 120, R(3, 3, 114, 114, 12, c) + [C(60, 60, 28, '#fff') + C(60, 60, 8, c), R(52, 30, 16, 70, 4, '#fff') + C(60, 30, 16, '#ffe45c'), P('M20 92Q60 30 100 92Z', '#fff') + star(60, 36, 12, '#ffe45c')][i]));
   for (const k in icons) G['ui_' + k] = () => small(icons[k]);
+  for (let i = 0; i < 4; i++) G['beat_note_' + (i + 1)] = () => svg(120, 60, R(4, 6, 112, 48, 24, ['#ff5d8f', '#ffe45c', '#7de0b8', '#8fd4ff'][i]) + L('M26 22H60', 6, '#fff'));
   for (const k in G) if (/^(pet_food|pet_ball)/.test(k)) { const f = G[k]; G[k] = () => f().replace('</svg>', gloss + '</svg>'); }
   const cache = {}, draw = k => { soft = !HOME.test(k); K = soft ? '#6a3434' : '#2b1238'; return G[k](); };
   window.ART_KEYS = Object.keys(G).sort();
