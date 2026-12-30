@@ -1,6 +1,6 @@
 // 元彬：打扮。右邊按一格沒有頭的 1:1 照片，左邊換成同一組的 3:4 照片
 Games.dress = x => {
-  const { T, g, mode } = x, D = T.dress, N = 8, second = mode === 'second';
+  const { T, g, mode } = x, D = T.dress, N = 12, second = mode === 'second';
   const LOOKS = Array.from({ length: N }, (_, i) => i + 1);
   if (!LOOKS.includes(g.look)) g.look = 1;
   let now = g.look, no = 0; // 第二階段會亂跳，只動 now，不影響玩家原本選的

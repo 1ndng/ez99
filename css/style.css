@@ -194,9 +194,9 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 @container (max-width:640px){.game .cap{gap:4px}.game .cap::before,.game .cap::after{width:10px;height:10px;background-size:100%}
 [data-g=pet] .stats:has(.face){width:136px}[data-g=pet] .stats:has(.face)~.me,[data-g=pet] .stats:has(.face)~.say{left:calc(50% + 68px)!important}[data-g=pet] .pips img{width:12px;height:12px}[data-g=pet] .say{font-size:14px;padding:6px 10px}}
 @container (max-height:340px){.adm{padding:4px}.ap{padding:10px}.aw header button{min-height:34px}}
-/* 換裝：左邊是 3:4 照片，右邊 8 格沒有頭的 1:1 照片 */
+/* 換裝：左邊是 3:4 照片，右邊 12 格沒有頭的 1:1 照片 */
 #app[data-g=dress]{--cw:min(58cqw,540px)}
-@media(orientation:portrait) and (max-width:600px){#app[data-g=dress]{--cw:58vh}} /* 直拿時整個畫面轉 90 度 */
+@media(orientation:portrait) and (max-width:600px){#app[data-g=dress]{--cw:58vh}#app .closet{width:min(100%,100vw*1.2)}} /* 直拿時整個畫面轉 90 度 */
 .doll{position:absolute;left:0;right:0;margin:auto;bottom:52px;height:calc(100% - 60px);aspect-ratio:3/4;box-sizing:border-box;border:3px solid #fff;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px var(--deep);background:#fff}.doll img{width:100%;height:100%;display:block;object-fit:cover}
 @keyframes flashw{50%{background:#ffe45c}}[data-g=dress] .bk.flash{animation-name:flashw;animation-timing-function:step-end}
 [data-g=dress] .stage{background:repeating-linear-gradient(90deg,#ffffff70 0 12px,transparent 12px 24px),repeating-linear-gradient(0deg,#ffffff70 0 12px,transparent 12px 24px),var(--soft)}
@@ -205,7 +205,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .doll.no{animation:no .4s}.doll.yes{animation:yes .5s}
 @keyframes no{25%,75%{transform:translateX(-5%)}50%{transform:translateX(5%)}}@keyframes yes{30%{transform:translateY(-6%)}60%{transform:none}80%{transform:translateY(-3%)}}
 [data-g=dress] .ctl{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:8px 10px 8px 4px;border-left:0;background:none;overflow:hidden}[data-g=dress] .ctl::before{content:none}
-.closet{position:relative;align-self:center;padding:10px;border-radius:16px;background:#ffeaf3;border:3px solid var(--deep);box-shadow:inset 0 0 0 4px #ff9fc4}
+.closet{position:relative;align-self:center;justify-self:center;width:min(100%,100cqh*1.2);padding:10px;border-radius:16px;background:#ffeaf3;border:3px solid var(--deep);box-shadow:inset 0 0 0 4px #ff9fc4}
 .closet::after{content:"";position:absolute;left:-9px;bottom:-5px;width:34px;height:34px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 34 34'%3E%3Cg fill='%23fff0a8' stroke='%23b8447a' stroke-width='2' stroke-linejoin='round'%3E%3Cpath id='s' d='M0-10L3-3L10-3L4 2L6 9L0 5L-6 9L-4 2L-10-3L-3-3Z'/%3E%3Cpath transform='translate(14 14) scale(.6)' d='M0-10L3-3L10-3L4 2L6 9L0 5L-6 9L-4 2L-10-3L-3-3Z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 .parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:3px}
 [data-g=dress] .parts button{aspect-ratio:1;min-height:0;min-width:0;padding:0;overflow:hidden;border-radius:10px;outline:0;border:3px solid #fff;background:#fff;box-shadow:0 0 0 2px #f3a3c4;transform:none}
