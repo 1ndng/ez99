@@ -1,6 +1,6 @@
 // 將太郎：跑酷
 Games.runner = x => {
-  const { T, g, mode } = x, R = T.runner, TOTAL = 60;
+  const { T, g, mode } = x, R = T.runner, TOTAL = 20;
   x.ctl.innerHTML = `<div class="c2"><button class="big" id="dk">${R.duck}</button><button class="big" id="jp">${R.jump}</button></div>`;
   const second = mode === 'second';
   let stop, live = false, swapped = false, pressed = false, act = () => {};
