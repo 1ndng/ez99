@@ -1,5 +1,22 @@
 // 首頁、劇情進度、共用工具。六款遊戲在 js/games/。
 const Games = {};
+// 首頁滑到頂／底就停住，不讓 iPhone 整頁回彈（遊戲畫面不處理，避免影響操作）
+{
+  let y0 = 0;
+  addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!e.cancelable || e.touches.length > 1 || document.querySelector('#app').dataset.g) return;
+    const d = e.touches[0].clientY - y0;
+    if (Math.abs(d) < 4) return;
+    let n = e.target;
+    while (n && n.nodeType === 1) {
+      if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)
+        && (d > 0 ? n.scrollTop > 0 : n.scrollTop + n.clientHeight < n.scrollHeight - 1)) return;
+      n = n.parentNode;
+    }
+    e.preventDefault();
+  }, { passive: false });
+}
 const Main = (() => {
   const T = window.T, IDS = ['runner', 'date', 'cook', 'dress', 'pet', 'beat'], KEY = 'p6-save';
   const app = document.getElementById('app');

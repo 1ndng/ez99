@@ -2,6 +2,7 @@
 :root{color-scheme:light;--ink:#333;--line:#b5b5b5;--face:#ece9d8;--link:#0000ee;--vis:#551a8b;--pk:#cc0033;--ye:#ffe45c;--sky:#cbdcff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%}
 body{background:#fff;color:var(--ink);font:16px/1.5 Cubic,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #app{width:100%;max-width:480px;height:100%;max-height:900px;background:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden}
 @media(min-width:520px) and (min-height:600px){#app{height:94%;border:1px solid var(--line)}}
@@ -18,8 +19,8 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .vis{color:var(--vis)}
 /* 首頁 */
 /* 底色 --sky 與 logo 同色相；頁首圖 assets/header.svg、星星波點 assets/home_bg.svg 可直接換檔 */
-.home{flex:1;overflow-y:auto;display:flex;flex-direction:column;touch-action:pan-y}
-.home,.intro{background:url(../assets/home_bg.svg) 0 0/28px 28px local var(--sky)}
+.home{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:none;display:flex;flex-direction:column;touch-action:pan-y}
+.home,.intro{background:url(../assets/home_bg.svg) 0 0/28px 28px var(--sky)}
 .head{flex:none;aspect-ratio:390/104;background:url(../assets/header.svg) 0 0/100% 100%;position:relative}
 .head img{position:absolute;left:0;right:0;margin:auto;top:9.6%;width:48.7%}
 .card{background:#fff;border:2px solid #7ea2f0;box-shadow:0 0 0 2px #fff}
