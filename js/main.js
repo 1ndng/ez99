@@ -126,19 +126,19 @@ const Main = (() => {
     const F = T.admin.fields;
     const draw = (changed = 0) => {
       const id = IDS[n], fin = n >= IDS.length;
-      app.innerHTML = `<div class="adm"><div class="aw"><header><span>${T.admin.title}</span><button id="x">×</button></header><div class="ap">
+      app.innerHTML = `<div class="adm"><div class="aw">${fin ? '' : `<header><span>${T.admin.title}</span><button id="x">×</button></header>`}<div class="ap">
       ${fin ? '' : `<div class="av${changed >= 4 ? ' off' : ''}">${img(`avatar_${id}_${changed >= 4 ? 'smile' : 'stare'}`)}</div><div class="mb">${t(T.admin.member, { name: T.names[id] })}</div><div class="fs">${F.map((f, i) => { const on = i < 3 ? changed <= i : changed > 3; return `<div class="f"><span>${f}</span><i class="${on ? '' : 'x'}">${on ? T.admin.on : T.admin.off}</i></div>`; }).join('')}</div>`}
       <div>${t(T.admin.left, { n: IDS.length - n - (changed >= 4 ? 1 : 0) })}</div>
       <button class="go">${fin ? T.admin.save : changed >= 4 ? T.admin.nextOne : t(T.admin.apply, { name: T.names[id] })}</button></div></div></div>`;
-      app.querySelector('#x').onclick = () => popup({ lines: [T.admin.unsaved], buttons: [[T.admin.stay]] });
+      if (!fin) app.querySelector('#x').onclick = () => popup({ lines: [T.admin.unsaved], buttons: [[T.admin.stay]] });
       const go = app.querySelector('.go');
       go.disabled = changed > 0 && changed < 4;
       go.onclick = () => { Snd.init(); if (fin) return commit(); if (changed >= 4) { n++; draw(); } else { [1, 2, 3, 4].forEach(c => setTimeout(() => { Snd.fx('off'); draw(c); }, c * 420 - 400)); } };
     };
     const commit = () => {
       const secs = S.secs; S = fresh(true); S.secs = secs; S.thanks = true; save();
-      const go = app.querySelector('.go'); go.disabled = true; app.querySelector('#x').disabled = true; go.textContent = T.admin.saving;
-      setTimeout(() => { const a = app.querySelector('.ap'); a.innerHTML = T.admin.done.map(x => `<div>${x}</div>`).join('') + `<button class="go">${T.admin.home}</button>`; Snd.fx('ok'); a.querySelector('.go').onclick = home; const c = app.querySelector('#x'); c.disabled = false; c.onclick = home; }, 2500);
+      const go = app.querySelector('.go'); go.disabled = true; go.textContent = T.admin.saving;
+      setTimeout(() => { const a = app.querySelector('.ap'); a.innerHTML = T.admin.done.map(x => `<div>${x}</div>`).join('') + `<button class="go">${T.admin.home}</button>`; Snd.fx('ok'); a.querySelector('.go').onclick = home; }, 2500);
     };
     draw();
   }

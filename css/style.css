@@ -108,7 +108,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .ap .go:active,.aw header button:active{background:var(--bl);color:#fff;border-style:solid}.ap .go:disabled{color:#000;border-style:dashed;box-shadow:none}
 #app:not([data-g]) .adm~.veil{background:#000000b0}
 #app .adm~.veil .win{border:2px solid #fff;outline:2px solid #0000a8;box-shadow:none}
-#app .adm~.veil .cap{background:#0000a8;border:0}#app .adm~.veil .cap::before,#app .adm~.veil .cap::after{content:none}
+#app .adm~.veil .cap{display:none}
 #app:not([data-g]) .adm~.veil .bs button{color:#0000a8;background:#fff;border:2px solid #000;box-shadow:none}
 .test{position:absolute;right:6px;bottom:6px;z-index:99;font:13px/1.4 system-ui}.test summary{background:#000;color:#fff;padding:6px 10px;list-style:none}.test div{background:#fff;border:2px solid #000;display:grid;gap:5px;padding:6px;position:absolute;right:0;bottom:36px;width:190px}.test button{min-height:36px;padding:4px}
 @media(prefers-reduced-motion:reduce){.say{animation:none}}
