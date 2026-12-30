@@ -87,7 +87,6 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .ingb{padding:4px;font-size:14px;display:grid;justify-items:center}.ingb img{width:36px;height:36px}
 /* 打扮 */
 .tabs button{min-height:44px;padding:4px}.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.opts button{min-height:48px;font-size:15px;padding:4px}
-.bust.out{transition:transform 2.2s ease-in;transform:translateX(160%)}
 /* 寵物 */
 .stats{position:absolute;top:10px;left:10px;right:10px;background:#fff;border:1px solid var(--ink);padding:6px 10px;display:grid;gap:5px;z-index:5}
 .stats div{display:grid;grid-template-columns:22px 74px 1fr;align-items:center;gap:6px}.stats img{width:20px}
@@ -169,10 +168,6 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 [data-g] .ctl .tabs button{min-height:40px;border-radius:18px;background:#fff8e0}
 [data-g] .ctl .tabs button.on{background:var(--deep);color:#fff3cc;box-shadow:none;transform:none}
 [data-g=dress] .ctl{gap:9px;padding-bottom:12px}
-[data-g=dress] .opts button{display:grid;align-content:center;justify-items:center;gap:1px;font-size:13px;line-height:1.25;padding:4px 2px;background:#fff}
-[data-g=dress] .ctl .opts button.on{background:#ffe0ec;border-color:#f0588f;box-shadow:inset 0 0 0 2px #ff9cc2;transform:none}
-.mini{position:relative;width:56px;height:50px;overflow:hidden;border-radius:6px;background:#ffefb8}
-.mini img{position:absolute;width:76px;left:-10px;top:-4px}.mini.low img{width:70px;left:-7px;top:-50px}.mini.near img{width:112px;left:-28px;top:-44px}
 /* 炤熙：大頭照＋格子狀態 */
 [data-g=pet] .stats{top:0;left:0;right:0;background:var(--pat) var(--base);border:0;border-bottom:3px solid var(--deep);padding:8px 10px;grid-template-columns:auto 1fr;gap:10px;align-items:center}
 [data-g=pet] .stats .row:only-child{grid-column:1/-1}
@@ -213,8 +208,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 #app[data-g=dress]{--cw:clamp(290px,48cqw,380px)}
 [data-g=dress] .ctl{gap:7px;padding:8px 10px 8px 20px}[data-g=dress] .tabs{gap:5px}
 [data-g=dress] .ctl .tabs button{min-height:36px;font-size:15px}[data-g=dress] .ctl .main{min-height:40px;padding:4px}
-[data-g=dress] #ms{right:auto;max-width:calc(100% - 20px)}
-@container (max-height:350px){.mini{height:38px}.mini img{top:-10px}[data-g=dress] .opts{gap:5px}[data-g=cook] .ingb img{width:40px;height:40px}}
+@container (max-height:350px){[data-g=cook] .ingb img{width:40px;height:40px}}
 /* 寵物：狀態放畫面左側 */
 [data-g=pet] .stats:has(.face){right:auto;bottom:0;width:176px;grid-template-columns:1fr;align-content:center;justify-items:center;border-bottom:0;border-right:3px solid var(--deep);gap:8px}
 [data-g=pet] .stats .rows{width:100%}
@@ -225,9 +219,24 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 [data-g=cook] .ctl .ingb{padding:12px 2px 8px;align-content:center}
 [data-g=pet] .c3{grid-template-columns:1fr;gap:12px}[data-g=pet] .ingb{display:flex;align-items:center;justify-content:center;gap:14px;min-height:62px;font-size:17px}[data-g=pet] .ingb img{width:44px;height:44px}
 @container (max-height:350px){.game b{font-size:12px}[data-g=cook] .ctl .ingb{padding:8px 2px 4px}}
-@container (max-width:640px){.game b,.box .lk{font-size:12px}.grid{gap:8px}.home{column-gap:10px}[data-g=dress] #ms{font-size:13px}}
+@container (max-width:640px){.game b,.box .lk{font-size:12px}.grid{gap:8px}.home{column-gap:10px}}
 .game .cap{white-space:nowrap}
 [data-g=pet] .stats:has(.face)~.say{left:calc(50% + 88px)}
 @container (max-width:640px){.game .cap{gap:4px}.game .cap::before,.game .cap::after{width:10px;height:10px;background-size:100%}
 [data-g=pet] .stats:has(.face){width:136px}[data-g=pet] .stats:has(.face)~.me,[data-g=pet] .stats:has(.face)~.say{left:calc(50% + 68px)!important}[data-g=pet] .pips img{width:12px;height:12px}[data-g=pet] .say{font-size:14px;padding:6px 10px}}
 @container (max-height:340px){.adm{padding:4px}.ap{padding:10px}.aw header button{min-height:34px}}
+/* 換裝：左邊任務與人物，右邊部位清單與色相盤 */
+[data-g=dress] #ms{top:10px;left:10px;width:34%;padding:6px 8px;text-align:center;font-size:14px;text-wrap:balance}
+.doll{position:absolute;right:5%;bottom:1%;height:97%;aspect-ratio:546/1032}.doll canvas{width:100%;height:100%;display:block}
+.doll.no{animation:no .4s}.doll.yes{animation:yes .5s}.doll.out{transition:transform 2.2s ease-in;transform:translateX(260%)}
+@keyframes no{25%,75%{transform:translateX(-5%)}50%{transform:translateX(5%)}}@keyframes yes{30%{transform:translateY(-6%)}60%{transform:none}80%{transform:translateY(-3%)}}
+[data-g=dress] .say{left:27%;max-width:48%}
+[data-g=dress] .ctl:has(.dl){grid-template:minmax(0,1fr)/minmax(0,.85fr) minmax(0,1fr);align-content:stretch;gap:10px;overflow:hidden}
+.dl{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:7px}.dr{display:grid;align-content:center;justify-items:center;gap:8px}
+.parts{overflow-y:auto;overscroll-behavior:none;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;align-content:start;gap:4px;padding:1px 2px 3px}
+[data-g=dress] .parts button{position:relative;display:grid;justify-items:center;gap:0;min-height:0;padding:2px 1px 1px;font-size:12px;line-height:15px;background:#ffefb8}.parts canvas{width:34px;height:25.8px;pointer-events:none}
+[data-g=dress] .parts button.on{background:#ffe0ec;border-color:#f0588f;box-shadow:inset 0 0 0 2px #ff9cc2;transform:none}
+.parts .worn::after{content:"";position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;background:#34c25c;border:1px solid #fff;box-shadow:0 0 0 1px var(--deep)}
+.wheel{width:min(100%,calc(100cqh - 124px));aspect-ratio:1;touch-action:none;cursor:pointer}
+[data-g=dress] .dr .c2{width:100%;gap:6px}[data-g=dress] .dr button{min-height:36px;padding:2px;font-size:14px}
+[data-g=dress] .opts button{display:grid;justify-items:center;font-size:13px;padding:4px 2px}
