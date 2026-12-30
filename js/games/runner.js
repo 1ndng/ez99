@@ -7,11 +7,13 @@ Games.runner = x => {
   const pace = t => mode === 'second' ? Math.min(.7 + t * .3, 2.8) : endless() ? Math.min(.75 + t * .018, 2.2) : .7 + Math.min(t, 60) * .006;
   x.ctl.innerHTML = `<div class="c2" hidden><button class="big" id="jp">${R.jump}</button><button class="big" id="dk">${R.duck}</button></div>`;
   const second = mode === 'second';
-  let stop, live = false, swapped = false, pressed = false, act = () => {};
-  const bind = (id, k) => { const b = x.ctl.querySelector(id); x.press(b, () => { b.classList.add('on'); x.after(170, () => b.classList.remove('on')); act(k); }); };
+  let stop, live = false, swapped = false, pressed = false, act = () => {}, hold = '', lift = () => {}; // hold：正按著的按鈕，按住 SLIDE 會一直蹲
+  const bind = (id, k) => { const b = x.ctl.querySelector(id); x.press(b, v => { b.classList.add('on'); x.after(170, () => b.classList.remove('on')); if (v.pointerId > 0) hold = v.pointerId; act(k); }); };
   bind('#dk', 'duck'); bind('#jp', 'jump');
-  addEventListener('keydown', key); const old = x.kill; x.kill = () => { removeEventListener('keydown', key); old(); };
-  function key(e) { if (e.repeat) return; if (e.key === 'ArrowUp' || e.key === ' ') act('jump'); if (e.key === 'ArrowDown') act('duck'); }
+  addEventListener('keydown', key); const old = x.kill; x.kill = () => { removeEventListener('keydown', key); removeEventListener('keyup', off); removeEventListener('pointerup', off); removeEventListener('pointercancel', off); old(); };
+  const off = e => { if ((e.pointerId ?? e.key) === hold) { hold = ''; lift(); } };
+  addEventListener('keyup', off); addEventListener('pointerup', off); addEventListener('pointercancel', off);
+  function key(e) { if (e.repeat) return; if (/^Arrow(Up|Down)$| /.test(e.key)) hold = e.key; if (e.key === 'ArrowUp' || e.key === ' ') act('jump'); if (e.key === 'ArrowDown') act('duck'); }
   // 異常中途離開也算遇到一次，避免劇情卡住
   const met = () => { if (live && swapped && pressed) x.glitch(); live = false; };
   x.onLeave = () => { met(); if (mode === 'first' && g.glitch >= 2) { g.broken = true; x.save(); } };
@@ -48,10 +50,10 @@ Games.runner = x => {
     const s = scene(.27), { W, P, ground, me } = s, px = W * .27 - P * .42, open = endless();
     const bar = x.add(`<div class="dist"><div><i></i><em></em></div><span></span></div>`), fill = bar.querySelector('i'), dot = bar.querySelector('em'), num = bar.querySelector('span');
     const show = k => s.show(k, gait, vy > 0);
-    let time = 0, gait = 0, pts = 0, pos = 0, y = 0, vy = 0, duck = 0, hurt = 0, mad = 0, next = 1.6, obs = [], swapT = 0, rand = 1, said = {}, over = false;
+    let time = 0, gait = 0, pts = 0, pos = 0, y = 0, vy = 0, duck = 0, hurt = 0, mad = 0, next = 1.6, obs = [], swapT = 0, rand = 1, said = {}, over = false, low = false, soon = 0; // low：按住蹲著；soon：落地前就按跳，落地馬上跳
     const peak = P * 1.25, air = .7, grav = 8 * peak / air ** 2;
-    const startAt = g.glitch ? 5 : 14; live = true; swapped = pressed = false;
-    const jump = () => { if (y <= 0) { vy = grav * air / 2; y = .1; duck = 0; Snd.fx('jump'); } }, crouch = () => { if (y > 0) vy = -grav * .25; duck = .95; Snd.fx('duck'); };
+    const startAt = g.glitch ? 5 : 14; live = true; swapped = pressed = false; lift = () => { low = false; };
+    const jump = () => { if (y <= 0) { vy = grav * air / 2; y = .1; duck = 0; soon = 0; Snd.fx('jump'); } else soon = .2; low = false; }, crouch = () => { if (y > 0) vy = Math.min(vy, -grav * .4); soon = 0; duck = .95; low = !!hold && !second; Snd.fx('duck'); };
     act = k => {
       if (over) return;
       if (second) { mad = 1.4; said.c = 1; if (said.h) x.seen(); return; }
@@ -72,23 +74,26 @@ Games.runner = x => {
       const m = pos / P * UNIT, pc = (open ? m % GOAL / GOAL : Math.min(m / GOAL, 1)) * 100 + '%'; s.scroll(pos);
       fill.style.width = dot.style.left = pc; num.textContent = open ? `${Math.floor(m)}m` : `${Math.floor(!second && !swapped ? Math.min(m, GOAL) : m)} / ${GOAL}m`;
       if (second && (rand -= dt) < 0) { rand = .6 + Math.random() * 1.1; Math.random() < .5 ? jump() : crouch(); }
-      if (y > 0 || vy > 0) { vy -= grav * dt; y += vy * dt; if (y <= 0) { y = 0; vy = 0; } }
-      duck -= dt; hurt -= dt; mad -= dt;
+      if (y > 0 || vy > 0) { vy -= grav * dt; y += vy * dt; if (y <= 0) { y = 0; vy = 0; if (soon > 0) jump(); } }
+      soon -= dt; duck = Math.max(duck - dt, low ? .05 : -1); hurt -= dt; mad -= dt;
       if ((next -= dt) < 0) {
-        const hi = Math.random() < .4, k = hi ? 3 : 1 + (Math.random() < .5), h = hi ? P * 1.15 : P * .42, w = hi ? h * .5 : h, top = hi ? ground - P * .62 - h : ground - h;
+        const hi = Math.random() < .4, k = hi ? 3 : 1 + (Math.random() < .5), h = hi ? P * 1.15 : P * .42, w = hi ? h * .5 : h, top = hi ? ground - P * .68 - h : ground - h;
         obs.push({ e: x.add(img('runner_ob_' + k, 'ab', `left:0;top:${top}px;width:${w}px;height:${h}px;z-index:2`)), X: W + 20, w, hi });
         const kk = Math.random() < .75 ? 1 : 1 + Math.ceil(Math.random() * 2), s = P * .3;
         for (let i = 0; i < (kk === 1 ? 3 : 1); i++) obs.push({ e: x.add(img('runner_item_' + kk, 'ab', `left:0;top:${ground - (hi ? P * .4 : P * 1.35)}px;width:${s}px;height:${s}px`)), X: W + 20 + (i - 1) * s * 1.2 + w / 2, w: s, coin: [0, 50, 150, 300][kk], up: !hi });
         next = (swapped && !g.glitch && swapT < 5 ? 1.9 : 1.5) - Math.min(time, 50) * .008 + Math.random() * .5;
       }
-      const l = px + P * .3, r = px + P * .55;
+      // 只算身體中間；障礙物比畫面上的身體窄，擦到邊不算
+      const l = px + P * .3, r = px + P * .55, L = px + P * .33, R1 = px + P * .45;
       obs = obs.filter(o => {
         o.X -= sp * dt; o.e.style.transform = `translateX(${o.X}px)`;
         if (o.X < -o.w - 10) { o.e.remove(); return false; }
         if (over || o.X > r || o.X + o.w < l) return true;
         if (o.coin) { if (o.up ? y > P * .4 : true) { pts += o.coin; Snd.fx('coin'); o.e.remove(); return false; } return true; }
+        if (o.X > R1 || o.X + o.w < L) return true;
         const safe = o.hi ? duck > 0 && y < P * .1 : y > P * .24;
-        if (!safe && !o.done) { o.done = 1; if (second) { hurt = .9; said.h = 1; Snd.fx('hit'); x.say(R.hurt, 'top:30%', 900); if (said.c) x.seen(); } else { end(false); } }
+        if (!safe && !o.done && (o.bad = (o.bad || 0) + dt) > .08) { // 剛碰到的瞬間按下去也來得及
+          o.done = 1; if (second) { hurt = .9; said.h = 1; Snd.fx('hit'); x.say(R.hurt, 'top:30%', 900); if (said.c) x.seen(); } else { end(false); } }
         return true;
       });
       if (over) return false;

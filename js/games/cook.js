@@ -12,7 +12,7 @@ Games.cook = x => {
 
   // 醬料：每一筆是一串 0～1 的座標，畫三層（深色邊、本體、亮光）
   const CHOCO = ['#43200f', '#6e3718', '#b87a4c'], RED = ['#7d0a0a', '#d3161a', '#ff8d80'], LINE = .047;
-  let lines = [], sos = [], fade = 1, grow = 0, drawing = null, busy = true, odd = 0;
+  let lines = [], sos = [], fade = 1, grow = 0, drawing = null, pen = 0, busy = true, odd = 0;
   const layer = (all, col) => [[1, 0], [.74, 0], [.17, -.2]].forEach(([w, off], i) => {
     const S = cv.width, u = LINE * S; p.strokeStyle = p.fillStyle = col[i]; p.lineCap = p.lineJoin = 'round';
     for (const l of all) {
@@ -41,10 +41,10 @@ Games.cook = x => {
   cv.onpointerdown = e => {
     if (busy || drawing) return; const [a, b] = at(e); if (Math.hypot(a - .5, b - .5) > .5) return;
     e.preventDefault(); Snd.init(); Snd.fx('tap'); try { cv.setPointerCapture(e.pointerId); } catch {}
-    lines.push(drawing = []); add(e);
+    pen = e.pointerId; lines.push(drawing = []); add(e);
   };
-  cv.onpointermove = e => { if (drawing) for (const v of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) add(v); };
-  cv.onpointerup = cv.onpointercancel = () => { if (!drawing) return; drawing = null; if (second) haunt(); };
+  cv.onpointermove = e => { if (drawing && e.pointerId === pen) for (const v of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) add(v); };
+  cv.onpointerup = cv.onpointercancel = e => { if (!drawing || e.pointerId !== pen) return; drawing = null; if (second) haunt(); };
   const ink = () => lines.reduce((s, l) => s + l.reduce((a, [u, v], i) => a + (i ? Math.hypot(u - l[i - 1][0], v - l[i - 1][1]) : 0), 0), 0);
   const wipe = () => { lines = []; sos = []; drawing = null; fade = 1; grow = 0; draw(); };
 

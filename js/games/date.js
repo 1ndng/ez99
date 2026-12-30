@@ -5,7 +5,7 @@ Games.date = x => {
   x.stage.innerHTML = Object.keys(PIC).map(k => `<img class="cover pic" data-k="${k}" src="${art('date_' + k)}" style="object-position:${PIC[k]}" alt="">`).join('') + `<div class="talk"><b>${D.name}</b><p></p></div>`;
   const q = s => x.stage.querySelector(s), pic = k => x.stage.querySelectorAll('.pic').forEach(e => e.classList.toggle('on', e.dataset.k === k));
   const line = s => { q('.talk p').textContent = s; };
-  const opts = (a, f) => { x.ctl.innerHTML = a.map((o, i) => `<button data-i="${i}">${o || '　'}</button>`).join(''); x.ctl.onclick = e => { const b = e.target.closest('button'); if (!b) return; x.ctl.onclick = null; Snd.fx('tap'); f(+b.dataset.i); }; };
+  const opts = (a, f) => { x.ctl.innerHTML = a.map((o, i) => `<button data-i="${i}">${o || '　'}</button>`).join(''); const at = performance.now(); x.ctl.onclick = e => { const b = e.target.closest('button'); if (!b || performance.now() - at < 220) return; /* 連點兩下不會跳過下一句 */ x.ctl.onclick = null; Snd.fx('tap'); f(+b.dataset.i); }; };
   if (mode === 'second') {
     const game = x.prev && x.prev !== 'date' ? x.prev : x.most();
     let n = 0;
