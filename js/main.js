@@ -27,10 +27,10 @@ const Main = (() => {
     app.append(v); return v;
   };
 
+  const introLines = () => S.loop ? T.intro.again : T.intro.lines;
   const intro = () => {
     app.innerHTML = `<div class="intro"></div>`;
-    const lines = S.loop ? T.intro.again : T.intro.lines;
-    const v = popup({ title: T.intro.title, pic: 'mascot', lines, buttons: [[T.intro.start, home, 'main']] });
+    const v = popup({ title: T.intro.title, pic: 'mascot', lines: introLines(), buttons: [[T.intro.start, home, 'main']] });
     v.style.background = 'none';
   };
 
@@ -55,23 +55,25 @@ const Main = (() => {
       if (S.phase === 'second' && IDS.every(i => S.g[i].seen)) S.phase = 'admin';
     }
     save();
-    const H = T.home, empty = S.phase === 'admin', list = news(), key = n => n.key || n.x;
-    app.innerHTML = `<div class="url"><span>${T.site.url}</span><button id="snd">${Snd.on ? T.site.soundOn : T.site.soundOff}</button></div>
-    <div class="home">
-      <div class="banner">${empty ? '' : img(S.thanks ? 'banner_thanks' : 'banner_people')}<div class="logo">${window.ASSET_FILES?.logo ? `<img src="${ASSET_FILES.logo}" alt="${T.site.logo}">` : T.site.logo}</div></div>
+    const H = T.home, admin = S.phase === 'admin', list = news(), key = n => n.key || n.x;
+    app.innerHTML = `<div class="home">
+      <div class="head">${window.ASSET_FILES?.logo ? `<img src="${ASSET_FILES.logo}" alt="${T.site.logo}">` : T.site.logo}</div>
+      <div class="card ban">${img(S.thanks ? 'banner_thanks' : 'banner_people')}</div>
       ${S.thanks ? `<div class="wel">${H.thanks}</div>` : S.loop ? `<div class="wel">${H.welcome}</div>` : ''}
       <div class="grid">${IDS.map(i => { const g = S.g[i], fix = !S.loop && (S.phase === 'first' || S.phase === 'fix') && g.broken;
-        return `<button class="game${S.vis[i] ? ' vis' : ''}" data-g="${i}"><span class="pic${fix ? ' dim' : ''}">${img((empty ? 'icon_bg_' : 'thumb_') + i, empty ? 'bgc' : 'th')}</span><b>${fix ? H.fixing : T.games[i]}</b></button>`; }).join('')}</div>
-      <div class="box"><h2>${H.board}</h2>${list.map((n, i) => `<button class="lk${S.vis[key(n)] ? ' vis' : ''}" data-n="${i}"${n.id ? ` id="${n.id}"` : ''}><span>${n.x}</span></button>`).join('')}</div>
-      <div class="foot"><div>${T.site.footer}</div>${empty ? `<button id="adm">${H.adminLink}</button>` : ''}</div>
+        return `<button class="card game${S.vis[i] ? ' vis' : ''}" data-g="${i}"><span class="cap">${T.types[i]}</span><span class="pic${fix ? ' dim' : ''}">${img('thumb_' + i)}</span><b>${fix ? H.fixing : T.games[i]}</b></button>`; }).join('')}</div>
+      <div class="card box"><h2 class="cap">${H.board}</h2>${list.map((n, i) => `<button class="lk${S.vis[key(n)] ? ' vis' : ''}" data-n="${i}"${n.id ? ` id="${n.id}"` : ''}><span>${n.x}</span></button>`).join('')}</div>
+      <div class="nav">${[['help', H.help], ['snd', Snd.on ? T.site.soundOn : T.site.soundOff], ...(admin ? [['adm', H.adminLink]] : [])].map(([id, x]) => `<button id="${id}"><span>${x}</span></button>`).join('<i>｜</i>')}</div>
+      <div class="foot"><span>${T.site.footer}</span></div>
     </div>`;
     const q = s => app.querySelector(s);
-    q('#snd').onclick = e => { e.target.textContent = Snd.toggle() ? T.site.soundOn : T.site.soundOff; };
+    q('#snd').onclick = () => { q('#snd span').textContent = Snd.toggle() ? T.site.soundOn : T.site.soundOff; };
+    q('#help').onclick = () => { Snd.init(); Snd.fx('tap'); popup({ title: T.intro.title, pic: 'mascot', lines: introLines(), buttons: [[T.intro.start, null, 'main']] }); };
     q('.box').onclick = e => { const b = e.target.closest('.lk'); if (!b) return; const n = list[b.dataset.n]; S.vis[key(n)] = 1; save(); b.classList.add('vis'); Snd.init(); Snd.fx('tap'); n.go ? n.go() : popup({ title: H.board, lines: [n.x], buttons: [[T.site.ok]] }); };
     if (q('#notice')) { if (arrived) { const b = q('#notice'); setTimeout(() => { if (b.isConnected) { b.style.display = ''; Snd.fx('coin'); } }, 3500); b.style.display = 'none'; } }
     if (q('#adm')) q('#adm').onclick = Admin;
     q('.grid').onclick = e => { const b = e.target.closest('.game'); if (b) enter(b.dataset.g); };
-    Snd.music(S.phase === 'fix' || empty ? 'quiet' : 'home');
+    Snd.music(S.phase === 'fix' || admin ? 'quiet' : 'home');
     if (location.hash === '#test') testMenu();
   }
 
@@ -80,8 +82,6 @@ const Main = (() => {
   const enter = i => {
     Snd.init(); Snd.fx('tap');
     if (!S.loop && (S.phase === 'first' || S.phase === 'fix') && S.g[i].broken) return repairBox(i);
-    // 元彬出門後，即使權限已開放仍找得到他
-    if (S.phase === 'admin' && i !== 'dress') return;
     open(i);
   };
 

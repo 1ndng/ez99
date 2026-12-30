@@ -1,5 +1,5 @@
 @font-face{font-family:Cubic;src:url(../assets/fonts/Cubic_11_1.100_R.woff2) format("woff2");font-display:swap}
-:root{color-scheme:light;--ink:#333;--line:#b5b5b5;--face:#ece9d8;--link:#0000ee;--vis:#551a8b;--pk:#cc0033;--ye:#ffe45c}
+:root{color-scheme:light;--ink:#333;--line:#b5b5b5;--face:#ece9d8;--link:#0000ee;--vis:#551a8b;--pk:#cc0033;--ye:#ffe45c;--sky:#cbdcff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:#fff;color:var(--ink);font:16px/1.5 Cubic,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -12,40 +12,41 @@ button:disabled{color:#999}
 button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .main{outline-color:#000}
 /* 連結：藍色底線，點過變紫色 */
-.lk,.game,.url button,.foot button,.bar button{border:0;outline:0;background:none;color:var(--link)}
-.lk:active,.game:active,.url button:active,.foot button:active,.bar button:active{background:none;color:#e00}
-.lk span,.game b,.url button,.foot button,.bar button{text-decoration:underline;text-underline-offset:3px}
+.lk,.game,.nav button,.bar button{border:0;outline:0;background:none;color:var(--link)}
+.lk:active,.game:active,.nav button:active,.bar button:active{background:none;color:#e00}
+.lk span,.game b,.nav button,.bar button{text-decoration:underline;text-underline-offset:3px}
 .vis{color:var(--vis)}
 /* 首頁 */
-.home{flex:1;overflow-y:auto;background:#fff;display:flex;flex-direction:column;touch-action:pan-y}
-.url{background:var(--face);border-bottom:1px solid #aca899;display:flex;align-items:center;gap:10px;padding:4px 8px;flex:none;font-size:14px}
-.url>span{flex:1;background:#fff;border:1px solid #7f9db9;padding:4px 8px}
-.url button{min-height:40px;padding:0 4px;font-size:14px}
-.banner{flex:none;display:flex;flex-direction:column}
-.banner::after{content:"";order:2;width:100%;aspect-ratio:1365/341;background:#fff}
-.banner:has(>img)::after{display:none}
-.banner>img{order:2;width:100%;aspect-ratio:1365/341;object-fit:cover}
-.logo{order:1;padding:10px 0;text-align:center;font-size:25px;line-height:1.1;color:#ff6600}
-.logo img{height:66px;margin:auto}
-.wel{color:var(--pk);background:#ffffe1;border:1px solid #e6db9a;text-align:center;padding:6px;margin:10px 14px 0;font-size:15px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;padding:14px 14px 12px}
-.game{padding:0;text-align:center;min-height:0}
-.pic{position:relative;display:block;width:100%;aspect-ratio:683/384;border:1px solid var(--line);overflow:hidden;background:#fff}
-.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;transform:scale(1.14)}
-.game b{font-weight:400;display:block;margin-top:5px;font-size:15px;line-height:1.35}
-.box{margin:0 14px 12px;border-top:1px solid var(--line);padding-top:8px;flex:none}
-.box h2{font-size:15px;font-weight:400;margin:0;color:#333}
-.box .lk{display:block;position:relative;width:100%;text-align:left;min-height:38px;padding:7px 0 7px 14px;font-size:15px;line-height:1.5;border-bottom:1px dotted #ccc}
-.box .lk::before{content:"";position:absolute;left:3px;top:17px;width:3px;height:3px;background:#777}
-.foot{margin:auto 14px 0;border-top:1px solid var(--line);text-align:center;padding:10px 0 14px;font-size:13px;color:#777}
-.foot button{font-size:15px}
+/* 底色 --sky 與 logo 同色相；頁首圖 assets/header.svg、星星波點 assets/home_bg.svg 可直接換檔 */
+.home{flex:1;overflow-y:auto;display:flex;flex-direction:column;touch-action:pan-y}
+.home,.intro{background:url(../assets/home_bg.svg) 0 0/28px 28px local var(--sky)}
+.head{flex:none;aspect-ratio:390/104;background:url(../assets/header.svg) 0 0/100% 100%;position:relative}
+.head img{position:absolute;left:2%;top:9.6%;width:48.7%}
+.card{background:#fff;border:2px solid #7ea2f0;box-shadow:0 0 0 2px #fff}
+.cap{display:flex;justify-content:center;align-items:center;gap:8px;background:linear-gradient(#fff3a8 0 45%,#ffe04f 45%);border-bottom:2px solid #e9b800;color:#6a5200;font-size:15px;line-height:1.45;font-weight:400;margin:0;padding:3px 0}
+.cap::before,.cap::after{content:"";width:14px;height:14px;background:url(../assets/bar_star.svg)}
+.ban{flex:none;margin:16px 10px 0;padding:4px}.ban img{width:100%;aspect-ratio:1365/341;object-fit:cover}
+.wel{color:var(--pk);background:#ffffe1;border:1px solid #e6db9a;text-align:center;padding:6px;margin:14px 8px 0;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;padding:16px 10px}
+.card.game{padding:0;text-align:center;min-height:0;background:#fff;border:2px solid #7ea2f0}
+.pic{position:relative;display:block;margin:6px 6px 0;aspect-ratio:683/384;border:1px solid #c5cfe0;overflow:hidden;background:#fff}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic.dim img{filter:brightness(.4)}
+.game b{font-weight:400;display:block;padding:6px 0 7px;font-size:15px;line-height:1.45}
+.box{margin:0 10px;flex:none}
+.box .lk{display:block;position:relative;width:calc(100% - 24px);margin:0 12px;text-align:left;min-height:38px;padding:8px 0 8px 16px;font-size:15px;line-height:1.45;border-bottom:1px dotted #a9bfe8}
+.box .lk:last-child{border:0}
+.box .lk::before{content:"";position:absolute;left:2px;top:16px;width:6px;height:6px;background:#ffb800}
+.nav{flex:none;display:flex;align-items:center;margin:12px 10px 0;color:#34549c;font-size:15px}
+.nav button{flex:1;padding:0;font-size:15px}.nav i{font-style:normal}
+.nav span,.nav i,.foot span{background:var(--sky);padding:3px 8px}.nav i{padding:3px 0}
+.foot{margin-top:auto;text-align:center;padding:6px 0 16px;font-size:13px;color:#34549c}
 /* 彈出方塊 */
 .veil{position:absolute;inset:0;background:#00000040;display:grid;place-items:center;padding:22px;z-index:50}
 .win{background:var(--face);border:2px outset #f6f4ea;outline:1px solid #555;width:100%;max-width:350px;max-height:100%;overflow:auto;box-shadow:3px 3px 6px #0005}
 .win header{background:linear-gradient(90deg,#0a246a,#a6caf0);color:#fff;padding:3px 8px;margin:2px;font-size:15px}
 .win .in{padding:16px;display:grid;gap:12px}.win .in>img{margin:auto;height:96px}
 .win .bs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:6px}.win .bs button{min-width:112px;font-size:15px}
-.intro{flex:1;background:#fff}
+.intro{flex:1}
 /* 遊戲外框 */
 .bar{background:#fff;border-bottom:1px solid var(--line);display:grid;grid-template-columns:84px 1fr 84px;align-items:center;text-align:center;flex:none}
 .bar button{padding:6px 4px;font-size:15px}
@@ -96,7 +97,6 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 @media(prefers-reduced-motion:reduce){.say{animation:none}}
 @media(max-height:620px){.big{min-height:62px}.ctl{padding:8px 10px 10px;gap:8px}}
 /* 首頁縮圖：照片原比例；沒有人的時候只剩底色 */
-.pic img.th{transform:none}.pic.dim img{filter:brightness(.4)}.pic img.bgc{transform:scale(1.6)}
 
 /* ===== 遊戲內：糖果色掌機風。只在 #app 有 data-g 時生效，首頁不受影響 ===== */
 #app[data-g]{--ink:#6a3434;--ac:#f0588f;--deep:#c42a68;--tint:#ffe3ee;--soft:#ffb9d6;--base:#ffd3e4;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath transform='translate(9 9) scale(0.45)' d='M0 9Q-13 0-9-6Q-4-11 0-4Q4-11 9-6Q13 0 0 9Z' fill='%23ffe9f2'/%3E%3Cpath transform='translate(27 27) scale(0.45)' d='M0 9Q-13 0-9-6Q-4-11 0-4Q4-11 9-6Q13 0 0 9Z' fill='%23ffe9f2'/%3E%3C/svg%3E");color:#5a2c2c;background:var(--pat) var(--base)}

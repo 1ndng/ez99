@@ -4,7 +4,6 @@ window.T = {
   site: {
     title: '6e99game',
     logo: '6e99小遊戲',
-    url: 'www.6e99.com',
     footer: 'dng',
     soundOn: '聲音：開',
     soundOff: '聲音：關',
@@ -15,6 +14,8 @@ window.T = {
   },
   names: { runner: '將太郎', date: '恩奭', cook: '成燦', dress: '元彬', pet: '炤熙', beat: '燦榮' },
   // 遊戲名稱：首頁圖示下方、遊戲上方、維修公告都用這個
+  // 遊戲類型：首頁每個方塊上方的黃色標題
+  types: { runner: '冒險跑酷', date: '劇情對話', cook: '模擬經營', dress: '換裝娃娃', pet: '萌寵養成', beat: '音樂節奏' },
   games: { runner: 'TarooRun!', date: '戀與宋恩石', cook: '小鹿上餐', dress: '奇跡比比', pet: '塔麻可熙', beat: 'SUPER STAR ANTO' },
   intro: {
     title: '遊玩說明',
@@ -37,7 +38,8 @@ window.T = {
     noGames: '六款小遊戲皆維修中，暫無法遊玩，請見諒。',
     fixed: ['六款小遊戲皆已維修完成，請放心遊玩。'],
     alert: ['【僅限管理員】偵測到 6 項未授權行為', '【僅限管理員】工作臺權限已開放'],
-    adminLink: '管理員工作臺',
+    help: '說明',
+    adminLink: '工作臺',
     thanks: '謝謝您的維修！因為您，網站才能持續營運。',
     thanksNews: ['六款小遊戲皆已恢復正常，請放心遊玩。', '六位成員都很期待和你玩！'],
     welcome: 'WELCOME BACK!',
