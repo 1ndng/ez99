@@ -132,6 +132,7 @@ window.ASSET_FILES = {
   runner_bg_2: null,
   runner_bg_3: null,
   runner_duck: 'assets/runner/duck.webp',
+  runner_hit: 'assets/runner/hit.webp',
   runner_jump: 'assets/runner/jump.webp',
   runner_run: 'assets/runner/run.webp',
   runner_floor: null,
