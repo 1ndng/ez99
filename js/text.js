@@ -2,8 +2,8 @@
 // {name}、{n} 這類大括號會由程式換成實際內容，請保留。
 window.T = {
   site: {
-    title: '6e99game',
-    logo: '6e99小遊戲',
+    title: 'ez99game',
+    logo: 'ez99小遊戲',
     footer: 'dng',
     soundOn: '聲音：開',
     soundOff: '聲音：關',
@@ -20,7 +20,7 @@ window.T = {
   intro: {
     title: '遊玩說明',
     lines: [
-      '歡迎來到6e99小遊戲！',
+      '歡迎來到ez99小遊戲！',
       '★ 網站現已架設六款小遊戲，點選即可開始遊玩。',
       '★ 管理員為初次架設網站，若有任何BUG請即時反映。',
       '★ 若遊戲中出現奇怪的現象，請不要在意，這不是BUG。',
