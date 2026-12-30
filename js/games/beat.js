@@ -11,12 +11,15 @@ Games.beat = x => {
   const key = e => { const i = ['1', '2', '3', '4'].indexOf(e.key); if (i >= 0 && !e.repeat) hit(i); }; addEventListener('keydown', key); const old = x.kill; x.kill = () => { removeEventListener('keydown', key); Snd.stop(); old(); };
   x.onLeave = () => { met(); if (mode === 'first' && g.glitch >= 2) { g.broken = true; x.save(); } };
   g.songs ||= 0;
+  let playing = false; x.resize = () => { if (playing) { met(); stop?.(); Snd.stop(); menu(second ? B.more : ''); } };
   const menu = title => {
+    playing = false;
     stop?.(); hit = () => {};
     const m = x.add(`<div class="songs"><h3>${title || B.pick}</h3>${title ? '' : `<p style="color:#fff;text-align:center">${B.how}</p>`}${B.songs.map((n, i) => `<button data-i="${i}">${img('beat_cover_' + (i + 1))}<span>${n}<small>${B.stars[i]}</small></span></button>`).join('')}</div>`);
     m.onclick = e => { const b = e.target.closest('button'); if (b) { Snd.init(); m.remove(); play(+b.dataset.i); } };
   };
   const play = i => {
+    playing = true;
     x.stage.querySelectorAll('.nte,.lane,.line,.judge,.tag').forEach(e => e.remove());
     const def = second ? OWN : SONGS[i], song = Snd.compose(def), H = x.H, lineY = H * .84, fall = 1.7, lead = 2.2;
     for (let l = 0; l < 4; l++) { const e = x.add(`<div class="lane" style="left:${l * 25}%"></div>`); x.press(e, () => hit(l)); }
@@ -46,7 +49,7 @@ Games.beat = x => {
     };
     hud(); let an = 0;
     stop = x.frame(dt => {
-      if (over) return false; const n = now(); an += dt; if ((jt -= dt) < 0) jd.textContent = '';
+      if (over) return playing = false; const n = now(); an += dt; if ((jt -= dt) < 0) jd.textContent = '';
       show(second ? 'own_' + (1 + Math.floor(Math.max(0, an) * 2.6) % 2) : broken() ? 'confused' : jt > 0 && jd.textContent === B.miss ? 'miss' : 'play_' + (1 + Math.floor(Math.max(0, an) * 5) % 4));
       for (const o of notes) {
         if (o.done) continue; const d = o.t - n; if (d > fall) break;

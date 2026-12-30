@@ -1,12 +1,14 @@
 // 首頁、劇情進度、共用工具。六款遊戲在 js/games/。
 const Games = {};
 // 首頁滑到頂／底就停住，不讓 iPhone 整頁回彈（遊戲畫面不處理，避免影響操作）
+// 手機直拿時畫面用 CSS 轉了 90 度，手指的左右就是畫面的上下
 {
   let y0 = 0;
-  addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  const turned = matchMedia('(orientation:portrait) and (max-width:600px)'), pos = e => turned.matches ? -e.touches[0].clientX : e.touches[0].clientY;
+  addEventListener('touchstart', e => { y0 = pos(e); }, { passive: true });
   addEventListener('touchmove', e => {
     if (!e.cancelable || e.touches.length > 1 || document.querySelector('#app').dataset.g) return;
-    const d = e.touches[0].clientY - y0;
+    const d = pos(e) - y0;
     if (Math.abs(d) < 4) return;
     let n = e.target;
     while (n && n.nodeType === 1) {
@@ -74,13 +76,10 @@ const Main = (() => {
     save();
     const H = T.home, admin = S.phase === 'admin', list = news(), key = n => n.key || n.x;
     app.innerHTML = `<div class="home">
-      <div class="head">${window.ASSET_FILES?.logo ? `<img src="${ASSET_FILES.logo}" alt="${T.site.logo}">` : T.site.logo}</div>
-      <div class="card ban">${img(S.thanks ? 'banner_thanks' : 'banner_people')}</div>
-      ${S.thanks ? `<div class="wel">${H.thanks}</div>` : S.loop ? `<div class="wel">${H.welcome}</div>` : ''}
+      <div class="head">${window.ASSET_FILES?.logo ? `<img src="${ASSET_FILES.logo}" alt="${T.site.logo}">` : T.site.logo}<div class="nav">${[['help', H.help], ['snd', Snd.on ? T.site.soundOn : T.site.soundOff], ...(admin ? [['adm', H.adminLink]] : [])].map(([id, x]) => `<button id="${id}"><span>${x}</span></button>`).join('<i>｜</i>')}</div></div>
       <div class="grid">${IDS.map(i => { const g = S.g[i], fix = !S.loop && (S.phase === 'first' || S.phase === 'fix') && g.broken;
         return `<button class="card game${S.vis[i] ? ' vis' : ''}" data-g="${i}"><span class="cap">${T.types[i]}</span><span class="pic${fix ? ' dim' : ''}">${img('thumb_' + i)}</span><b>${fix ? H.fixing : T.games[i]}</b></button>`; }).join('')}</div>
-      <div class="card box"><h2 class="cap">${H.board}</h2>${list.map((n, i) => `<button class="lk${S.vis[key(n)] ? ' vis' : ''}" data-n="${i}"${n.id ? ` id="${n.id}"` : ''}><span>${n.x}</span></button>`).join('')}</div>
-      <div class="nav">${[['help', H.help], ['snd', Snd.on ? T.site.soundOn : T.site.soundOff], ...(admin ? [['adm', H.adminLink]] : [])].map(([id, x]) => `<button id="${id}"><span>${x}</span></button>`).join('<i>｜</i>')}</div>
+      <div class="side"><div class="card ban">${img(S.thanks ? 'banner_thanks' : 'banner_people')}</div>${S.thanks ? `<div class="wel">${H.thanks}</div>` : S.loop ? `<div class="wel">${H.welcome}</div>` : ''}<div class="card box"><h2 class="cap">${H.board}</h2><div class="ls">${list.map((n, i) => `<button class="lk${S.vis[key(n)] ? ' vis' : ''}" data-n="${i}"${n.id ? ` id="${n.id}"` : ''}><span>${n.x}</span></button>`).join('')}</div></div></div>
       <div class="foot"><span>${T.site.footer}</span></div>
     </div>`;
     const q = s => app.querySelector(s);
@@ -131,10 +130,13 @@ const Main = (() => {
     // 第二階段：按過任何一次遊戲按鈕就算玩過（BACK 和聲音不算）
     const touch = e => { if (e.type === 'keydown' ? ['ArrowUp', 'ArrowDown', ' ', '1', '2', '3', '4'].includes(e.key) : e.target.closest('.ctl button,.stage button,.lane')) x.seen(); };
     for (const ev of ['pointerdown', 'click', 'keydown']) { addEventListener(ev, touch, true); offs.push(() => removeEventListener(ev, touch, true)); }
+    // 轉動手機後畫面大小改變，需要重新排的遊戲自己處理
+    let w0 = 0, h0 = 0, rt; const size = () => { clearTimeout(rt); rt = setTimeout(() => { if (!alive) return; if (Math.abs(x.W - w0) > 20 || Math.abs(x.H - h0) > 20) { w0 = x.W; h0 = x.H; x.resize?.(); } }, 250); };
+    addEventListener('resize', size); offs.push(() => removeEventListener('resize', size));
     if (S.last !== id) S.last2 = S.last;
     S.last = id; S.vis[id] = 1; g.plays++; save();
     Snd.music(id === 'beat' ? null : id);
-    Games[id](x);
+    Games[id](x); w0 = x.W; h0 = x.H;
   }
 
   function Admin() {
@@ -143,7 +145,7 @@ const Main = (() => {
     const F = T.admin.fields;
     const draw = (changed = 0) => {
       const id = IDS[n], fin = n >= IDS.length;
-      app.innerHTML = `<div class="adm"><div class="aw">${fin ? '' : `<header><span>${T.admin.title}</span><button id="x">×</button></header>`}<div class="ap">
+      app.innerHTML = `<div class="adm"><div class="aw">${fin ? '' : `<header><span>${T.admin.title}</span><button id="x">×</button></header>`}<div class="ap${fin ? '' : ' two'}">
       ${fin ? '' : `<div class="av${changed >= 4 ? ' off' : ''}">${img(`avatar_${id}_${changed >= 4 ? 'smile' : 'stare'}`)}</div><div class="mb">${t(T.admin.member, { name: T.names[id] })}</div><div class="fs">${F.map((f, i) => { const on = i < 3 ? changed <= i : changed > 3; return `<div class="f"><span>${f}</span><i class="${on ? '' : 'x'}">${on ? T.admin.on : T.admin.off}</i></div>`; }).join('')}</div>`}
       <div class="lf">${t(T.admin.left, { n: IDS.length - n - (changed >= 4 ? 1 : 0) })}</div>
       <button class="go">${fin ? T.admin.save : changed >= 4 ? T.admin.nextOne : t(T.admin.apply, { name: T.names[id] })}</button></div></div></div>`;

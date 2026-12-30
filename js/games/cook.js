@@ -17,7 +17,7 @@ Games.cook = x => {
     cust = { k: 1 + Math.floor(Math.random() * 4), d: cat ? 'cat' : pick(['omelet', 'plate', 'toast']) };
     tray = []; drawTray(); guest('wait'); busy = false; chef('stand');
     x.stage.querySelector('.ticket')?.remove();
-    const tk = x.add(`<div class="ticket" style="top:54px">${cat ? C.orderCat : t(C.order, { dish: C.dish[cust.d] })}<span>${NEED[cust.d].map(i => img('ing_' + i)).join('')}</span><div class="meter"><i style="width:100%"></i></div></div>`);
+    const tk = x.add(`<div class="ticket" style="top:8px">${cat ? C.orderCat : t(C.order, { dish: C.dish[cust.d] })}<span>${NEED[cust.d].map(i => img('ing_' + i)).join('')}</span><div class="meter"><i style="width:100%"></i></div></div>`);
     let p = 1; stopT?.();
     if (mode === 'second' || cat) tk.querySelector('.meter').remove();
     else stopT = x.frame(d => { if (busy) return; p -= d / 26; tk.querySelector('i').style.width = Math.max(0, p * 100) + '%'; if (p <= 0) { busy = true; Snd.fx('bad'); chef('puzzled'); q('.gs').innerHTML = ''; left--; x.after(1500, nextGuest); return false; } });
@@ -40,11 +40,11 @@ Games.cook = x => {
     chef('serve_1'); x.after(300, () => chef(mode === 'second' ? 'calm' : 'serve_2'));
     if (mode === 'second') {
       const w = odd++ % 4; dish.innerHTML = img('odd_' + (w + 1)); Snd.fx('duck'); x.say(C.weird[w], 'top:85%', 2300);
-      x.after(1100, () => { guest('odd'); x.say(C.weirdRe[w], 'top:36%', 2000); if (odd >= 2) x.seen(); if (odd === 3) x.hint(); });
+      x.after(1100, () => { guest('odd'); x.say(C.weirdRe[w], 'top:25%', 2000); if (odd >= 2) x.seen(); if (odd === 3) x.hint(); });
     } else {
       dish.innerHTML = img('dish_' + (sos ? 'sos' : cust.d)); Snd.fx('ok'); x.say(C.good, 'top:85%', 1700);
       if (sos) { g.level = 4; if (!g.glitch) x.glitch(); }
-      x.after(700, () => { guest('happy'); x.say(pick(C.thanks), 'top:36%', 1500); });
+      x.after(700, () => { guest('happy'); x.say(pick(C.thanks), 'top:25%', 1500); });
     }
     x.after(sos ? 3400 : 2700, () => { dish.innerHTML = ''; left--; if (sos) { left = 0; const l = 3; Snd.fx('ok'); chef('happy'); return x.popup({ title: t(C.clear, { n: l }), buttons: [[C.next, start, 'main'], [T.site.leave, x.home]] }); } nextGuest(); });
   };

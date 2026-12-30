@@ -12,10 +12,12 @@ Games.runner = x => {
   const met = () => { if (live && swapped && pressed) x.glitch(); live = false; };
   x.onLeave = () => { met(); if (mode === 'first' && g.glitch >= 2) { g.broken = true; x.save(); } };
 
+  let playing = false; x.resize = () => { if (playing) run(); };
   const run = again => {
+    playing = true;
     if (again) { g.plays++; x.save(); }
     stop?.(); x.stage.innerHTML = '';
-    const W = x.W, H = x.H, P = Math.min(H * .28, W * .31, 150), ground = H * .8, px = W * .1;
+    const W = x.W, H = x.H, P = Math.min(H * .33, W * .31, 150), ground = H * .8, px = W * .1;
     const lay = [['runner_bg_1', 0, H, .06], ['runner_bg_2', H * .5, H * .32, .2], ['runner_bg_3', H * .6, H * .22, .5], ['runner_floor', ground, H - ground, 1]].map(([k, y, h, s]) => ({ e: x.add(`<div class="ab" style='left:0;right:0;top:${y}px;height:${h}px;background:url("${art(k)}") 0 0/auto 100% repeat-x'></div>`), s }));
     const me = x.add(`<img class="ab" alt="" style="left:${px}px;top:0;width:${P * .83}px;height:${P}px;z-index:3">`);
     const frames = {}; for (const k of ['run_1', 'run_2', 'run_3', 'run_4', 'run_5', 'run_6', 'jump', 'land', 'duck', 'hit', 'angry', 'hurt', 'cheer']) frames[k] = art('runner_' + k);
@@ -31,14 +33,14 @@ Games.runner = x => {
       k === 'jump' ? jump() : crouch();
     };
     const end = win => {
-      over = true; act = () => {}; g.best = Math.max(g.best, Math.round(pts)); x.save(); Snd.fx(win ? 'ok' : 'hit'); show(win ? 'cheer' : 'hit');
+      over = true; playing = false; act = () => {}; g.best = Math.max(g.best, Math.round(pts)); x.save(); Snd.fx(win ? 'ok' : 'hit'); show(win ? 'cheer' : 'hit');
       const bad = swapped; met(); swapped = false;
       if (bad && g.glitch >= 2) return x.after(1500, () => x.broke());
       x.after(900, () => x.popup({ title: win ? R.clear : R.fail, buttons: [[T.site.again, () => run(true), 'main'], [T.site.leave, x.home]] }));
     };
     if (second) x.after(12000, x.hint);
     stop = x.frame(dt => {
-      time += dt; const sp = W * (.7 + Math.min(time, 60) * .006); pos += sp * dt; pts += dt * 60;
+      time += dt; const sp = P * 3.4 * (.7 + Math.min(time, 60) * .006); pos += sp * dt; pts += dt * 60;
       if (mode === 'first' && g.plays > 1 && time > startAt) swapped = true;
       if (swapped) swapT += dt;
       lay.forEach(l => l.e.style.backgroundPositionX = -(pos * l.s) + 'px');
