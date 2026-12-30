@@ -57,15 +57,14 @@ const Main = (() => {
   // 公告：每一則都是連結 { x 文字, lines 點開的內文（沒有就是 x）, go 點了之後, id }
   const news = () => {
     const H = T.home, plain = a => a.map(x => ({ x }));
-    const fixing = a => a.map(i => ({ x: t(H.broken, { name: T.games[i] }), go: () => repairBox(i) }));
     // 「網站火熱開放中！」一直都在，點開是遊玩說明的內文；只有全部維修中的時候沒有
     const hot = H.news.map(x => ({ x, lines: introLines() }));
     if (S.thanks) return [...hot, ...plain(H.thanksNews)];
     if (S.loop) return [...hot, ...plain(H.normal)];
-    if (S.phase === 'fix') return [{ x: S.read ? H.adminRead : H.adminUnread, key: 'notice', id: 'notice', go: notice }, ...(S.read ? plain([H.noGames]) : fixing(IDS))];
+    if (S.phase === 'fix') return [{ x: S.read ? H.adminRead : H.adminUnread, key: 'notice', id: 'notice', go: notice }, ...plain([H.noGames])];
     if (S.phase === 'second') return [...hot, ...plain(H.fixed)];
     if (S.phase === 'admin') return [...hot, ...plain(H.alert)];
-    return [...hot, ...fixing(IDS.filter(i => S.g[i].broken))];
+    return hot; // 個別遊戲維修不另外公告，六款都維修中才有
   };
 
   function home() {

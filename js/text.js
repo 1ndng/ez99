@@ -32,7 +32,6 @@ window.T = {
     board: '公告欄',
     fixing: '維修中...',
     news: ['網站火熱開放中！'],
-    broken: '{name}維修中，暫無法遊玩，請見諒。',
     adminUnread: '【僅限管理員】異常檢測回報',
     adminRead: '【僅限管理員】異常檢測回報',
     noGames: '六款小遊戲皆維修中，暫無法遊玩，請見諒。',
