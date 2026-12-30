@@ -34,7 +34,7 @@ const Main = (() => {
     v.style.background = 'none';
   };
 
-  // 公告：每一則都是連結 { x 文字, go 點了之後, id }
+  // 公告：每一則都是連結 { x 文字, lines 點開的內文（沒有就是 x）, go 點了之後, id }
   const news = () => {
     const H = T.home, plain = a => a.map(x => ({ x }));
     const fixing = a => a.map(i => ({ x: t(H.broken, { name: T.games[i] }), go: () => repairBox(i) }));
@@ -44,7 +44,7 @@ const Main = (() => {
     if (S.phase === 'second') return plain(H.fixed);
     if (S.phase === 'admin') return plain(H.alert);
     const a = fixing(IDS.filter(i => S.g[i].broken));
-    return a.length ? a : plain(H.news);
+    return a.length ? a : H.news.map(x => ({ x, lines: T.intro.lines })); // 點開是遊玩說明的內文
   };
 
   function home() {
@@ -69,7 +69,7 @@ const Main = (() => {
     const q = s => app.querySelector(s);
     q('#snd').onclick = () => { q('#snd span').textContent = Snd.toggle() ? T.site.soundOn : T.site.soundOff; };
     q('#help').onclick = () => { Snd.init(); Snd.fx('tap'); popup({ title: T.intro.title, lines: introLines(), buttons: [[T.intro.start, null, 'main']] }); };
-    q('.box').onclick = e => { const b = e.target.closest('.lk'); if (!b) return; const n = list[b.dataset.n]; S.vis[key(n)] = 1; save(); b.classList.add('vis'); Snd.init(); Snd.fx('tap'); n.go ? n.go() : popup({ title: H.board, lines: [n.x], buttons: [[T.site.ok]] }); };
+    q('.box').onclick = e => { const b = e.target.closest('.lk'); if (!b) return; const n = list[b.dataset.n]; S.vis[key(n)] = 1; save(); b.classList.add('vis'); Snd.init(); Snd.fx('tap'); n.go ? n.go() : popup({ title: H.board, lines: n.lines || [n.x], buttons: [[T.site.ok]] }); };
     if (q('#notice')) { if (arrived) { const b = q('#notice'); setTimeout(() => { if (b.isConnected) { b.style.display = ''; Snd.fx('coin'); } }, 3500); b.style.display = 'none'; } }
     if (q('#adm')) q('#adm').onclick = Admin;
     q('.grid').onclick = e => { const b = e.target.closest('.game'); if (b) enter(b.dataset.g); };
