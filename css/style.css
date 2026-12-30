@@ -43,7 +43,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 /* 彈出方塊 */
 .veil{position:absolute;inset:0;background:#34549c66;display:grid;place-items:center;padding:22px;z-index:50}
 .win{background:#fff;border:2px solid #7ea2f0;box-shadow:0 0 0 2px #fff,0 6px 0 2px #34549c40;width:100%;max-width:350px;max-height:100%;overflow:auto}
-.win header{min-height:29px}
+.win header{min-height:29px;text-align:center;text-wrap:balance}.win header::before,.win header::after{flex:none}
 .win .in{padding:16px;display:grid;gap:12px}.win .in.mid{text-align:center;text-wrap:balance}
 .win .bs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:6px}
 .win .bs button{min-width:112px;font-size:15px}

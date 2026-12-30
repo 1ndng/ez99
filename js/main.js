@@ -37,7 +37,7 @@ const Main = (() => {
   // 公告：每一則都是連結 { x 文字, lines 點開的內文（沒有就是 x）, go 點了之後, id }
   const news = () => {
     const H = T.home, plain = a => a.map(x => ({ x }));
-    const fixing = a => a.map(i => ({ x: t(H.broken, { name: T.games[i] }), go: () => repairBox(i) }));
+    const fixing = a => a.map(i => ({ x: t(H.broken, { name: T.games[i] }), go: () => repairBox(i, t(H.broken, { name: T.games[i] })) }));
     if (S.thanks) return plain(H.thanksNews);
     if (S.loop) return plain(H.normal);
     if (S.phase === 'fix') return [{ x: S.read ? H.adminRead : H.adminUnread, key: 'notice', id: 'notice', go: notice }, ...(S.read ? plain([H.noGames]) : fixing(IDS))];
@@ -69,7 +69,7 @@ const Main = (() => {
     const q = s => app.querySelector(s);
     q('#snd').onclick = () => { q('#snd span').textContent = Snd.toggle() ? T.site.soundOn : T.site.soundOff; };
     q('#help').onclick = () => { Snd.init(); Snd.fx('tap'); popup({ title: T.intro.title, lines: introLines(), buttons: [[T.intro.start, null, 'main']] }); };
-    q('.box').onclick = e => { const b = e.target.closest('.lk'); if (!b) return; const n = list[b.dataset.n]; S.vis[key(n)] = 1; save(); b.classList.add('vis'); Snd.init(); Snd.fx('tap'); n.go ? n.go() : popup({ title: H.board, lines: n.lines || [n.x], buttons: [[T.site.ok]] }); };
+    q('.box').onclick = e => { const b = e.target.closest('.lk'); if (!b) return; const n = list[b.dataset.n]; S.vis[key(n)] = 1; save(); b.classList.add('vis'); Snd.init(); Snd.fx('tap'); n.go ? n.go() : popup({ title: n.x, lines: n.lines || [n.x], buttons: [[T.site.ok]] }); };
     if (q('#notice')) { if (arrived) { const b = q('#notice'); setTimeout(() => { if (b.isConnected) { b.style.display = ''; Snd.fx('coin'); } }, 3500); b.style.display = 'none'; } }
     if (q('#adm')) q('#adm').onclick = Admin;
     q('.grid').onclick = e => { const b = e.target.closest('.game'); if (b) enter(b.dataset.g); };
@@ -77,8 +77,8 @@ const Main = (() => {
     if (location.hash === '#test') testMenu();
   }
 
-  const repairBox = i => popup({ title: T.repair.title, lines: [t(T.repair.body, { name: T.games[i] })], buttons: [[T.site.ok]] });
-  const notice = () => { S.read = true; save(); popup({ title: T.notice.title, lines: T.notice.lines, buttons: [[T.notice.yes, () => { S.phase = 'second'; S.vis = {}; home(); popup({ title: T.repair.doneTitle, lines: [T.repair.doneBody], buttons: [[T.repair.doneOk, null, 'main']] }); Snd.fx('ok'); }, 'main'], [T.notice.no, home]] }); };
+  const repairBox = (i, title = T.repair.title) => popup({ title, lines: [t(T.repair.body, { name: T.games[i] })], buttons: [[T.site.ok]] });
+  const notice = () => { S.read = true; save(); popup({ title: T.home.adminRead, lines: T.notice.lines, buttons: [[T.notice.yes, () => { S.phase = 'second'; S.vis = {}; home(); popup({ title: T.repair.doneTitle, lines: [T.repair.doneBody], buttons: [[T.repair.doneOk, null, 'main']] }); Snd.fx('ok'); }, 'main'], [T.notice.no, home]] }); };
   const enter = i => {
     Snd.init(); Snd.fx('tap');
     if (!S.loop && (S.phase === 'first' || S.phase === 'fix') && S.g[i].broken) return repairBox(i);
