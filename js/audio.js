@@ -34,8 +34,10 @@
     // 背景音樂：首頁和遊戲之間換來換去都不中斷。還沒碰過畫面時瀏覽器不給放，先記著
     music(name) {
       if (!name) return this.stop(); if (bgm) return; this.stop(); bgm = true; if (!ac) { fetchCode('bgm'); return; }
-      load('bgm').then(s => { if (!s || !bgm || songG) return; const g = songG = ac.createGain(); g.gain.value = .55; g.connect(out); file(s, g, ac.currentTime + .05, [0, BGM]); });
+      load('bgm').then(s => { if (!s || !bgm || songG) return; const g = songG = ac.createGain(); g.gain.value = .55; g.connect(out); songN = file(s, g, ac.currentTime + .05, [0, BGM]); });
     },
+    // 背景音樂停住 d 秒，再從停住的地方接著放
+    stall(d) { if (!ac || !bgm || !songG || !songN) return; const a = ac.currentTime, p = songN.playbackRate, v = songG.gain; v.setValueAtTime(0, a); p.setValueAtTime(0, a); p.setValueAtTime(1, a + d); v.setValueAtTime(.55, a + d); },
     // 音樂節奏的歌：前奏 lead 秒後是第 0 秒；回傳第 0 秒聽到的時刻（performance.now）。沒有音樂檔時用 alt 合成
     // from：直接從歌的第幾秒接著放，回傳那一秒聽到的時刻；rate：播放速度，越慢聲音越低
     async beat({ lead, loop, alt, from, rate = 1 }) {
@@ -57,7 +59,7 @@
     async layer(alt, quick) { if (!ac) return; const mine = turn, s = await load('odd'); if (turn !== mine) return; kill(moreG); const g = moreG = ac.createGain(); g.gain.setValueAtTime(.15, ac.currentTime); g.gain.linearRampToValueAtTime(s ? 1.4 : .95, ac.currentTime + (quick ? .3 : 5)); g.connect(out); if (s) file(s, g, ac.currentTime + .05, [0, s.buf.duration - s.on - .06]); else playAt(alt, ac.currentTime + .1, g); },
     // 按中星星的聲音：短短一聲沙鈴，不跟歌的旋律打架
     tick() { if (!ac || !on) return; if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * .06, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; } const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noise; f.type = 'highpass'; f.frequency.value = 3500; g.gain.value = .55; n.connect(f); f.connect(g); g.connect(out); n.start(); tone(1760, ac.currentTime, .05, 'sine', .07); },
-    stop() { turn = null; if (ac) { kill(songG); kill(moreG); } songG = moreG = null; bgm = false; },
+    stop() { turn = null; songN = null; if (ac) { kill(songG); kill(moreG); } songG = moreG = null; bgm = false; },
     fx(k) { if (!ac || !on) return; const t = ac.currentTime, q = (a, d = .09, ty = 'square', v = .08) => a.forEach((f, i) => tone(f, t + i * d * .7, d, ty, v));
       ({ tap: () => q([660], .06), jump: () => q([392, 587], .09), duck: () => q([330, 247], .08), coin: () => q([988, 1319], .08), hit: () => q([140, 90], .16, 'sawtooth', .12), ok: () => q([523, 659, 784, 1047], .14, 'triangle', .16), bad: () => q([233, 196], .18, 'square', .07), hitnote: () => q([1175], .05, 'sine', .1), miss: () => q([110], .08, 'square', .05), off: () => q([392, 262, 131], .2, 'sine', .16) })[k]?.(); },
   };

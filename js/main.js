@@ -95,7 +95,14 @@ const Main = (() => {
   }
 
   const repairBox = i => popup({ title: T.repair.title, lines: [t(T.repair.body, { name: T.games[i] })], buttons: [[T.site.ok]] });
-  const notice = () => { S.read = true; save(); popup({ title: T.notice.title, lines: T.notice.lines, buttons: [[T.notice.yes, () => { S.phase = 'second'; S.vis = {}; home(); popup({ title: T.repair.doneTitle, lines: [T.repair.doneBody], buttons: [[T.repair.doneOk, null, 'main']] }); Snd.fx('ok'); }, 'main'], [T.notice.no, home]] }); };
+  const notice = () => { S.read = true; save(); popup({ title: T.notice.title, lines: T.notice.lines, buttons: [[T.notice.yes, repairAll, 'main'], [T.notice.no, home]] }); };
+  // 進行維修：音樂停住一秒，這一秒內六款一個接一個從維修中變回正常
+  const repairAll = () => {
+    S.phase = 'second'; S.vis = {}; save(); Snd.stall(1);
+    const wall = document.createElement('div'); wall.style.cssText = 'position:absolute;inset:0;z-index:40'; app.append(wall); // 這一秒內不能點
+    IDS.forEach((i, n) => setTimeout(() => { const e = app.querySelector(`.game[data-g=${i}]`); if (!e) return; e.classList.remove('vis'); e.querySelector('.pic').classList.remove('dim'); e.querySelector('b').textContent = T.games[i]; }, 150 + n * 150));
+    setTimeout(() => { home(); popup({ title: T.repair.doneTitle, lines: [T.repair.doneBody], buttons: [[T.repair.doneOk, null, 'main']] }); Snd.fx('ok'); }, 1000);
+  };
   const enter = i => {
     Snd.init(); Snd.fx('tap');
     if (!S.loop && (S.phase === 'first' || S.phase === 'fix') && S.g[i].broken) return repairBox(i);
