@@ -146,7 +146,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 [data-g=beat] :is(.ctl,.c2,.c4){display:contents}
 /* 餐廳 */
 [data-g=date] .ctl button{min-height:54px}
-.stage .pic{opacity:0;transition:opacity .45s,transform .5s;transform-origin:52% 32%}.stage .pic.on{opacity:1}
+.stage .pic{opacity:0;transition:opacity .45s}.stage .pic.on{opacity:1}
 @container (max-height:350px){.game b{font-size:12px}}
 @container (max-width:640px){.game b,.box .lk{font-size:12px}.grid{gap:8px}.home{column-gap:10px}}
 .game .cap{white-space:nowrap}
