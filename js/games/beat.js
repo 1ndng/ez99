@@ -49,7 +49,7 @@ Games.beat = x => {
     met = () => { if (bad && !over) x.glitch(); over = true; };
     const judge = (w, c) => { jd.textContent = w; jd.style.color = c; jt = .5; };
     const hud = () => { if (!second && tag.dataset.n != life) { tag.dataset.n = life; tag.innerHTML = B.life + [1, 2, 3, 4, 5].map(i => img('beat_star', i > life ? 'no' : '')).join(''); } pt.textContent = score.toLocaleString(); };
-    const miss = () => { combo = 0; judge(B.miss, '#fff'); Snd.fx('miss'); if (broken()) bad++; if (!second) life = Math.max(easy ? 1 : bug && !broken() ? 3 : 0, life - 1); hud(); if (!second && life <= 0) fail(); }; // 新手關不會失敗；一周目異常開始前至少留三點，才看得到異常
+    const miss = () => { combo = 0; judge(B.miss, '#fff'); Snd.fx('miss'); if (broken()) bad++; if (!second) life--; hud(); if (!second && life <= 0) fail(); }; // 生命扣完就要重玩這一關
     const drop = n => { n.done = 1; n.held = 0; n.e?.remove(); };
     hit = l => {
       if (over) return; const ln = lanes[l]; ln.classList.add('on'); x.after(110, () => ln.classList.remove('on'));
