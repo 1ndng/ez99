@@ -21,7 +21,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .home{flex:1;overflow-y:auto;display:flex;flex-direction:column;touch-action:pan-y}
 .home,.intro{background:url(../assets/home_bg.svg) 0 0/28px 28px local var(--sky)}
 .head{flex:none;aspect-ratio:390/104;background:url(../assets/header.svg) 0 0/100% 100%;position:relative}
-.head img{position:absolute;left:2%;top:9.6%;width:48.7%}
+.head img{position:absolute;left:0;right:0;margin:auto;top:9.6%;width:48.7%}
 .card{background:#fff;border:2px solid #7ea2f0;box-shadow:0 0 0 2px #fff}
 .cap{display:flex;justify-content:center;align-items:center;gap:8px;background:linear-gradient(#fff3a8 0 45%,#ffe04f 45%);border-bottom:2px solid #e9b800;color:#6a5200;font-size:15px;line-height:1.45;font-weight:400;margin:0;padding:3px 0}
 .cap::before,.cap::after{content:"";width:14px;height:14px;background:url(../assets/bar_star.svg)}
