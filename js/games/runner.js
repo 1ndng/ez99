@@ -3,7 +3,7 @@ Games.runner = x => {
   const { T, g, mode } = x, R = T.runner;
   // 新手關 500m（約 20 秒）；過關後是無限關，沒有終點，越跑越快
   const GOAL = 500, UNIT = 9.675, endless = () => mode === 'normal' || g.stage > 1; // 二周目沒有新手關
-  // 速度：新手關幾乎固定；無限關約 80 秒到最快；第二階段約 7 秒就衝到最快
+  // 速度：新手關幾乎固定；無限關約 80 秒到最快；第二階段先正常跑，玩家按了一下之後約 7 秒就衝到最快
   const pace = t => mode === 'second' ? Math.min(.7 + t * .3, 2.8) : endless() ? Math.min(.75 + t * .018, 2.2) : .7 + Math.min(t, 60) * .006;
   x.ctl.innerHTML = `<div class="c2" hidden><button class="big" id="jp">${R.jump}</button><button class="big" id="dk">${R.duck}</button></div>`;
   const second = mode === 'second';
@@ -55,16 +55,16 @@ Games.runner = x => {
     const count = d => { hearts += d; const u = tag.lastChild; u.textContent = hearts; u.classList.toggle('redt', hearts < 0); tag.classList.remove('up', 'down'); void tag.offsetWidth; if (d) tag.classList.add(d > 0 ? 'up' : 'down'); };
     count(0);
     const show = k => s.show(k, gait, vy > 0);
-    let time = 0, gait = 0, pos = 0, y = 0, vy = 0, duck = 0, hurt = 0, mad = 0, next = 1.6, obs = [], swapT = 0, rand = 1, said = {}, over = false, low = false, soon = 0; // low：按住蹲著；soon：落地前就按跳，落地馬上跳
+    let time = 0, gait = 0, pos = 0, y = 0, vy = 0, duck = 0, hurt = 0, mad = 0, wild = 0, next = 1.6, obs = [], swapT = 0, rand = 1, said = {}, over = false, low = false, soon = 0; // low：按住蹲著；soon：落地前就按跳，落地馬上跳
     const peak = P * 1.25, air = .7, grav = 8 * peak / air ** 2;
     const startAt = g.glitch ? 5 : 14; live = true; swapped = pressed = false; lift = () => { low = false; };
-    if (second && g.keep) { time = g.keep.t; pos = g.keep.m / UNIT * P; said.c = 1; }
-    keep = () => { if (second && said.c) { g.keep = { t: time, m: pos / P * UNIT, h: hearts }; x.save(); } };
+    if (second && g.keep) { wild = g.keep.t; pos = g.keep.m / UNIT * P; said.c = 1; }
+    keep = () => { if (second && said.c) { g.keep = { t: wild, m: pos / P * UNIT, h: hearts }; x.save(); } };
     const jump = () => { if (y <= 0) { vy = grav * air / 2; y = .1; duck = 0; soon = 0; Snd.fx('jump'); } else soon = .2; low = false; }, crouch = () => { if (y > 0) vy = Math.min(vy, -grav * .4); soon = 0; duck = .95; low = !!hold && !second; Snd.fx('duck'); };
     act = k => {
       if (over) return;
-      if (second) { if (!said.c) { said.c = 1; Snd.stop(); keep(); } /* 第一次不聽指令時音樂突然停掉 */ mad = 1.4; if (said.h) x.seen(); return; }
-      if (swapped) { pressed = true; if (swapT > 18) k = Math.random() < .5 ? 'jump' : 'duck'; else k = k === 'jump' ? 'duck' : 'jump'; }
+      if (second) { if (!said.c) { said.c = 1; rand = 0; Snd.stop(); keep(); } /* 玩家按了第一下，音樂突然停掉，他開始亂跳亂撞 */ mad = 1.4; if (said.h) x.seen(); return; }
+      if (swapped) { if (!pressed) Snd.stop(); /* 動作第一次不對的那一刻，音樂突然停掉 */ pressed = true; if (swapT > 18) k = Math.random() < .5 ? 'jump' : 'duck'; else k = k === 'jump' ? 'duck' : 'jump'; }
       k === 'jump' ? jump() : crouch();
     };
     const end = win => {
@@ -74,12 +74,12 @@ Games.runner = x => {
       x.after(900, () => x.popup({ title: win ? R.clear : R.fail, lines: [...(open ? [x.t(R.result, { n: m, b: g.top })] : []), x.t(R.hearts, { n: hearts })], buttons: [win ? [R.next, () => { g.plays++; x.save(); ready(); }, 'main'] : [T.site.again, () => run(true), 'main'], [T.site.leave, x.home]] }));
     };
     stop = x.frame(dt => {
-      time += dt; const v = pace(time), sp = P * 3.4 * v * (hurt > .55 ? .35 : 1); gait += dt * Math.min(v / .75, second ? 1.5 : 2.4); pos += sp * dt; // 撞到的瞬間會頓一下
-      if (mode === 'first' && open && !swapped && time > startAt) { swapped = true; Snd.stop(); } // 新手關不會異常；異常時音樂突然停掉
+      time += dt; if (said.c) wild += dt; const v = pace(second ? wild : time), sp = P * 3.4 * v * (hurt > .55 ? .35 : 1); gait += dt * Math.min(v / .75, second ? 1.5 : 2.4); pos += sp * dt; // 撞到的瞬間會頓一下
+      if (mode === 'first' && open && !swapped && time > startAt) swapped = true; // 新手關不會異常
       if (swapped) swapT += dt;
       const m = pos / P * UNIT, pc = (open ? m % GOAL / GOAL : Math.min(m / GOAL, 1)) * 100 + '%'; s.scroll(pos);
       fill.style.width = dot.style.left = pc; num.textContent = open ? `${Math.floor(m)}m` : `${Math.floor(!second && !swapped ? Math.min(m, GOAL) : m)} / ${GOAL}m`;
-      if (second && hurt <= 0 && (rand -= dt) < 0) { rand = .6 + Math.random() * 1.1; Math.random() < .5 ? jump() : crouch(); }
+      if (said.c && hurt <= 0 && (rand -= dt) < 0) { rand = .25 + Math.random() * .8; Math.random() < .5 ? jump() : crouch(); }
       if (y > 0 || vy > 0) { vy -= grav * dt; y += vy * dt; if (y <= 0) { y = 0; vy = 0; if (soon > 0) jump(); } }
       soon -= dt; duck = Math.max(duck - dt, low ? .05 : -1); hurt -= dt; mad -= dt;
       if ((next -= dt) < 0) {
