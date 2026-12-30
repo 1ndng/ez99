@@ -46,6 +46,8 @@ window.T = {
     normal: ['SYSTEM STATUS: NORMAL'],
   },
   repair: {
+    title: '維修中',
+    doneTitle: '維修完成',
     body: '{name}維修中，暫無法遊玩，請見諒。',
     doneBody: '六款小遊戲皆已維修完成，請放心遊玩。',
     doneOk: 'OK',

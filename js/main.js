@@ -77,8 +77,8 @@ const Main = (() => {
     if (location.hash === '#test') testMenu();
   }
 
-  const repairBox = i => popup({ lines: [t(T.repair.body, { name: T.games[i] })], buttons: [[T.site.ok]] });
-  const notice = () => { S.read = true; save(); popup({ title: T.notice.title, lines: T.notice.lines, buttons: [[T.notice.yes, () => { S.phase = 'second'; S.vis = {}; home(); popup({ lines: [T.repair.doneBody], buttons: [[T.repair.doneOk, null, 'main']] }); Snd.fx('ok'); }, 'main'], [T.notice.no, home]] }); };
+  const repairBox = i => popup({ title: T.repair.title, lines: [t(T.repair.body, { name: T.games[i] })], buttons: [[T.site.ok]] });
+  const notice = () => { S.read = true; save(); popup({ title: T.notice.title, lines: T.notice.lines, buttons: [[T.notice.yes, () => { S.phase = 'second'; S.vis = {}; home(); popup({ title: T.repair.doneTitle, lines: [T.repair.doneBody], buttons: [[T.repair.doneOk, null, 'main']] }); Snd.fx('ok'); }, 'main'], [T.notice.no, home]] }); };
   const enter = i => {
     Snd.init(); Snd.fx('tap');
     if (!S.loop && (S.phase === 'first' || S.phase === 'fix') && S.g[i].broken) return repairBox(i);
