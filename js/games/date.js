@@ -1,7 +1,7 @@
-// 恩奭：乙女對話。三段劇情各一張照片：帶狗散步、生病在家、咖啡廳；異常用第四張
+// 恩奭：乙女對話。三段劇情各一張照片：帶狗散步、生病在家、咖啡廳；第二階段被他發現時換成第四張
 Games.date = x => {
   const { T, t, g, mode } = x, D = T.date;
-  const PIC = { walk: '50% 62%', sick: '50% 56%', cafe: '50% 66%', odd: '50% 9%' }; // 照片要露出的位置
+  const PIC = { walk: '50% 62%', sick: '50% 56%', cafe: '50% 66%', odd: '46% 0%' }; // 照片要露出的位置
   x.stage.innerHTML = Object.keys(PIC).map(k => `<img class="cover pic" data-k="${k}" src="${art('date_' + k)}" style="object-position:${PIC[k]}" alt="">`).join('') + `<div class="talk"><b>${D.name}</b><p></p></div>`;
   const q = s => x.stage.querySelector(s), pic = k => x.stage.querySelectorAll('.pic').forEach(e => e.classList.toggle('on', e.dataset.k === k));
   const line = (s, red) => { const e = q('.talk p'); e.textContent = s; e.classList.toggle('redt', !!red); }; // red：異常文字
@@ -9,11 +9,11 @@ Games.date = x => {
   if (mode === 'second') {
     const game = x.prev && x.prev !== 'date' ? x.prev : x.most();
     let n = g.keep || 0;
-    pic('odd'); line(D.where);
+    pic('cafe'); line(D.where);
     // 一直重複
     const lie = () => { n++; g.keep = n; x.save(); if (n >= 2) x.seen(); line(D.lie, 1); opts(D.lieOpt, lie); };
-    if (n) { Snd.stop(); return lie(); } // 離開再進來，他還在問
-    return opts(D.whereOpt, () => { Snd.stop(); /* 他發現的這一句，音樂突然停掉 */ line(t(D.caught, { game: T.games[game] }), 1); opts([D.next], lie); });
+    if (n) { pic('odd'); Snd.stop(); return lie(); } // 離開再進來，他還在問
+    return opts(D.whereOpt, () => { Snd.stop(); /* 他發現的這一句，音樂突然停掉，照片換掉 */ pic('odd'); line(t(D.caught, { game: T.games[game] }), 1); opts([D.next], lie); });
   }
   const STEPS = ['walk', 'sick', 'cafe'].flatMap(k => D[k].map(s => ({ k, s })));
   // 初次異常：第一次在咖啡廳聊到一半開始，說前 HALF 句後恢復正常；再玩一次一進來就直接說後面的，說完強制退出
@@ -27,7 +27,7 @@ Games.date = x => {
     const at = odd + (again ? HALF : 0);
     if (at >= (again ? D.odd.length : HALF)) { ended = true; x.glitch(); if (again) return x.after(500, () => x.broke()); Snd.music('bgm'); return done(); }
     if (!odd) Snd.stop(); // 音樂突然停掉，恢復正常後才回來
-    pic('odd'); line(D.odd[at], at >= HALF); /* 只有後面兩句是紅字 */ opts(D.oddOpt[at], strange); odd++;
+    pic('cafe'); /* 照片不變，一直是咖啡廳 */ line(D.odd[at], at >= HALF); /* 只有後面兩句是紅字 */ opts(D.oddOpt[at], strange); odd++;
   };
   const step = i => {
     if (mode === 'first' && i >= oddAt()) return strange();
