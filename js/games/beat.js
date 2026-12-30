@@ -11,7 +11,7 @@ Games.beat = x => {
   const bg = () => { const k = second ? 'odd' : 'level' + lv, e = x.stage.querySelector('.bgp'); e.src = art('beat_' + k); e.dataset.k = k; };
   const N = 6;
   let hit = () => {}, rel = () => {}, stop, met = () => {}, playing = false;
-  const clear = () => x.stage.querySelectorAll('.nte,.lane,.judge,.hp,.pts,.hurt,.rdy,.say,.now').forEach(e => e.remove());
+  const clear = () => x.stage.querySelectorAll('.nte,.lane,.judge,.hp,.pts,.rdy,.say,.now').forEach(e => e.remove());
   const kd = e => { const i = '123456'.indexOf(e.key); if (e.key.length === 1 && i >= 0 && !e.repeat) hit(i); }, ku = e => { const i = '123456'.indexOf(e.key); if (e.key.length === 1 && i >= 0) rel(i); };
   const down = new Map(), up = e => { if (down.has(e.pointerId)) { rel(down.get(e.pointerId)); down.delete(e.pointerId); } }; // 哪根手指按著哪顆星星
   addEventListener('keydown', kd); addEventListener('keyup', ku); addEventListener('pointerup', up); addEventListener('pointercancel', up);
@@ -50,8 +50,8 @@ Games.beat = x => {
     met = () => { if (bad && !over) x.glitch(); over = true; };
     const judge = (w, c) => { jd.textContent = w; jd.style.color = c; jt = .5; };
     const hud = () => { if (!second && tag.dataset.n != life) { const lost = tag.dataset.n > life; tag.dataset.n = life; tag.innerHTML = B.life + [1, 2, 3, 4, 5].map(i => `<span class="${i > life ? 'no' : ''}">${img('beat_star')}${lost && i === life + 1 ? img('beat_star', 'gone') : ''}</span>`).join('');
-        // 扣生命：那顆星星閃紅飛散、整排晃動、畫面四周閃紅
-        if (lost) { tag.classList.remove('ouch'); void tag.offsetWidth; tag.classList.add('ouch'); x.stage.querySelector('.hurt')?.remove(); const e = x.add('<div class="hurt"></div>'); x.after(450, () => e.remove()); } } pt.textContent = score.toLocaleString(); };
+        // 扣生命：那顆星星閃紅飛散、整排晃動
+        if (lost) { tag.classList.remove('ouch'); void tag.offsetWidth; tag.classList.add('ouch'); } } pt.textContent = score.toLocaleString(); };
     const miss = () => { combo = 0; judge(B.miss, '#fff'); Snd.fx('miss'); if (broken()) bad++; if (!second) life--; hud(); if (!second && life <= 0) fail(); }; // 生命扣完就要重玩這一關
     const drop = n => { n.done = 1; n.held = 0; n.e?.remove(); };
     hit = (l, v) => {

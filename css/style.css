@@ -288,5 +288,4 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .hp span{position:relative;width:32px;height:32px;margin-right:-1px}.hp span:first-of-type{margin-left:5px}.hp img{position:absolute;inset:0;width:100%;height:100%}.hp .no img:first-child{filter:brightness(0) invert(.32)}
 .hp .gone{filter:brightness(0) invert(.45) sepia(1) saturate(14) hue-rotate(-45deg);animation:gone .7s steps(6) both}@keyframes gone{35%{transform:scale(1.9);opacity:1}to{transform:translateY(34px) scale(1.2);opacity:0}}
 .hp.ouch{animation:ouch .4s steps(4)}@keyframes ouch{25%{margin-left:-9px}50%{margin-left:9px}75%{margin-left:-5px}}
-.hurt{position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 70px 22px #ff4d6a;animation:hurt .45s ease-in both}@keyframes hurt{to{opacity:0}}
 [data-g=beat] .judge{-webkit-text-stroke:0;text-shadow:0 0 12px #fff0a0c0,0 1px 3px #000}
