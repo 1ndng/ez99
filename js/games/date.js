@@ -11,22 +11,22 @@ Games.date = x => {
     let n = g.keep || 0;
     pic('odd'); line(D.where);
     // 一直重複，照片越來越近
-    const lie = () => { n++; g.keep = n; x.save(); if (n >= 2) x.seen(); if (n === 4) x.hint(); q('.on').style.transform = `scale(${1 + Math.min(n, 10) * .06})`; line(D.lie); opts(D.lieOpt[(n - 1) % 3], lie); };
+    const lie = () => { n++; g.keep = n; x.save(); if (n >= 2) x.seen(); if (n === 4) x.hint(); q('.on').style.transform = `scale(${1 + Math.min(n, 10) * .06})`; line(D.lie); opts(D.lieOpt, lie); };
     if (n) { Snd.stop(); return lie(); } // 離開再進來，他還在問
     return opts(D.whereOpt, () => { Snd.stop(); /* 他發現的這一句，音樂突然停掉 */ line(t(D.caught, { game: T.games[game] })); opts([D.next], lie); });
   }
   const STEPS = ['walk', 'sick', 'cafe'].flatMap(k => D[k].map(s => ({ k, s })));
   // 初次異常：第一次在咖啡廳聊到一半開始，第二次散步完就開始
   const oddAt = () => g.glitch ? D.walk.length : D.walk.length + D.sick.length + 1;
-  let odd = 0, bag = [], ended = false;
+  let odd = 0, ended = false;
   x.onLeave = () => { if (odd && !ended) { x.glitch(); if (g.glitch >= 2) { g.broken = true; x.save(); } } };
   const done = () => { pic('cafe'); line(D.end); opts([D.next], () => x.popup({ title: T.games.date, lines: [D.result], buttons: [[T.site.again, () => { g.plays++; x.save(); start(); }, 'main'], [T.site.leave, x.home]] })); };
-  const start = () => { odd = 0; ended = false; bag = [...D.odd].sort(() => Math.random() - .5); step(0); };
+  const start = () => { odd = 0; ended = false; step(0); };
   const strange = () => {
     const again = g.glitch > 0;
-    if (odd >= (again ? 6 : 4)) { ended = true; x.glitch(); if (again) return x.after(500, () => x.broke()); Snd.music('bgm'); return done(); }
+    if (odd >= D.odd.length) { ended = true; x.glitch(); if (again) return x.after(500, () => x.broke()); Snd.music('bgm'); return done(); }
     if (!odd) Snd.stop(); // 音樂突然停掉，恢復正常後才回來
-    pic('odd'); line(bag[odd % bag.length]); opts(D.oddOpt[odd % 3], strange); odd++;
+    pic('odd'); line(D.odd[odd]); opts(D.oddOpt[Math.floor(odd / 2)], strange); odd++;
   };
   const step = i => {
     if (mode === 'first' && i >= oddAt()) return strange();

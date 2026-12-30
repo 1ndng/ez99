@@ -1,24 +1,27 @@
 // 炤熙：電子寵物。左邊 1:1 照片，右邊對話、心情與三個按鈕
 Games.pet = x => {
   const { T, t, g, mode, pick } = x, P = T.pet, second = mode === 'second', KEYS = ['feed', 'wash', 'sleep'], MAX = 10;
-  let mood = 3, busy = false, acts = 0, want = false, day = 1, lost = 0, auto = false, back; const did = {};
+  let mood = 3, busy = false, acts = 0, want = false, day = 1, lost = 0, auto = false, back, asked = 0; const did = {}, said = {};
   x.stage.innerHTML = ['day', ...(second ? ['care'] : KEYS)].map(k => `<img class="cover pic" data-k="${k}" src="${art('pet_' + k)}" alt="">`).join('');
-  x.ctl.innerHTML = `<div class="psay"></div><div class="mood"><b>${second ? P.moodHis : P.mood}</b><span></span></div><div class="c3">${KEYS.map(k => `<button data-k="${k}">${second ? P[k + '2'] : P[k]}</button>`).join('')}</div>`;
+  x.ctl.innerHTML = `<div class="psay"></div><div class="mood"><b>${P.mood}</b><span></span></div><div class="c3">${KEYS.map(k => `<button data-k="${k}">${second ? P[k + '2'] : P[k]}</button>`).join('')}</div>`;
   const q = c => x.ctl.querySelector(c), show = k => x.stage.querySelectorAll('.pic').forEach(e => e.classList.toggle('on', e.dataset.k === k));
   const say = s => { const e = q('.psay'); e.textContent = s; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); };
   const hud = () => { q('.mood span').innerHTML = Array.from({ length: MAX }, (_, i) => `<i>${img(i < mood ? 'pet_heart' : 'pet_heart_off')}${i === lost - 1 ? img('pet_heart', 'gone') : ''}</i>`).join(''); lost = 0; };
+  // 第二階段他說的話：每個按鈕各自照順序輪流
+  const act = k => { said[k] = (said[k] ?? -1) + 1; return P.act[k][said[k] % P.act[k].length]; };
   // 扣心情：掉一顆愛心，整排晃一下
   const down = () => { lost = mood--; hud(); const m = q('.mood'); m.classList.remove('ouch'); void m.offsetWidth; m.classList.add('ouch'); };
   x.onLeave = () => { if (mode === 'first' && want) { g.broken = true; g.glitch ||= 1; x.save(); } };
   x.ctl.onclick = e => {
     const b = e.target.closest('button'); if (!b || busy) return; const k = b.dataset.k; busy = true;
-    // 初次異常：想出門時，按什麼都扣心情；扣完強制退出
+    // 初次異常：想出門時，前三次只說想出去玩；之後按什麼都扣心情，扣完強制退出
     if (want) {
-      Snd.fx('bad'); say(P.want); down();
+      Snd.fx('bad'); if (++asked <= 3) { say(P.want); return x.after(350, () => { busy = false; }); }
+      say(P.out); down();
       return mood > 0 ? x.after(350, () => { busy = false; }) : x.after(1300, () => x.broke());
     }
     if (second) { Snd.stop(); g.keep = Math.min(MAX, mood + 1); x.save(); } // 換他照顧你，音樂突然停掉
-    acts++; show(second ? 'care' : k); Snd.fx(second ? 'ok' : 'coin'); say(second ? P.act[k] : pick(P.lines[k])); mood = Math.min(MAX, mood + 1); hud();
+    acts++; show(second ? 'care' : k); Snd.fx(second ? 'ok' : 'coin'); say(second ? act(k) : pick(P.lines[k])); mood = Math.min(MAX, mood + 1); hud();
     if (second) { did[k] = 1; if (Object.keys(did).length === KEYS.length) { x.seen(); x.hint(); } }
     // 還沒變回日常照也能按下一個；要換狀態的那次除外
     if (second || !(mood >= MAX || (mode === 'first' && acts >= 5))) x.after(450, () => { busy = false; });
@@ -28,11 +31,11 @@ Games.pet = x => {
       if (mood >= MAX) { busy = true; Snd.fx('ok'); x.after(500, () => x.popup({ title: t(P.day, { n: day }), lines: [P.full], buttons: [[P.next, () => { day++; mood = 3; hud(); say(pick(P.lines.idle)); busy = false; }, 'main'], [T.site.leave, x.home]] })); }
     });
   };
-  show('day'); hud(); say(second ? P.hi2 : pick(P.lines.idle));
+  show('day'); hud(); say(pick(P.lines.idle));
   // 第二階段離開再進來：不用按，他也一直在照顧你
   if (second && g.keep) {
     auto = true; Snd.stop(); mood = g.keep; show('care'); let i = 0;
-    const care = () => { if (!busy) { const k = KEYS[i++ % 3], b = q(`[data-k=${k}]`); b.classList.add('auto'); x.after(260, () => b.classList.remove('auto')); say(P.act[k]); Snd.fx('ok'); mood = g.keep = Math.min(MAX, mood + 1); hud(); x.save(); } x.after(2600, care); };
+    const care = () => { if (!busy) { const k = KEYS[i++ % 3], b = q(`[data-k=${k}]`); b.classList.add('auto'); x.after(260, () => b.classList.remove('auto')); say(act(k)); Snd.fx('ok'); mood = g.keep = Math.min(MAX, mood + 1); hud(); x.save(); } x.after(2600, care); };
     hud(); care();
   }
 };

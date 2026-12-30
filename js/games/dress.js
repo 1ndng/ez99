@@ -3,10 +3,11 @@ Games.dress = x => {
   const { T, g, mode } = x, D = T.dress, N = 12, second = mode === 'second';
   const LOOKS = Array.from({ length: N }, (_, i) => i + 1);
   if (!LOOKS.includes(g.look)) g.look = 1;
-  let now = second && g.keep || g.look, no = 0; // 第二階段會亂跳，只動 now，不影響玩家原本選的
+  let now = second && g.keep || g.look, no = 0, task = 0, wait = false; // 第二階段會亂跳，只動 now，不影響玩家原本選的
   x.stage.innerHTML = `<div class="doll">${img('dress_look' + now)}</div><button class="go">${D.go}</button>`;
-  x.ctl.innerHTML = `<div class="closet"><div class="parts">${LOOKS.map(k => `<button data-p="${k}">${img('dress_item' + k)}</button>`).join('')}</div></div>`;
+  x.ctl.innerHTML = `${second ? '' : '<p class="task"></p>'}<div class="closet"><div class="parts">${LOOKS.map(k => `<button data-p="${k}">${img('dress_item' + k)}</button>`).join('')}</div></div>`;
   const q = s => x.stage.querySelector(s);
+  const ask = n => { task = n; if (!second) x.ctl.querySelector('.task').textContent = D.tasks[n].say; };
   // 先載好全部照片，按了馬上換
   const pre = LOOKS.map(k => Object.assign(new Image(), { src: art('dress_look' + k) }));
   const move = c => { const e = q('.doll'); e.classList.remove('no', 'yes'); void e.offsetWidth; if (c) e.classList.add(c); };
@@ -15,18 +16,37 @@ Games.dress = x => {
   const any = (...not) => { const a = LOOKS.filter(k => !not.includes(k)); return a[Math.floor(Math.random() * a.length)]; };
   const jump = asked => { const k = any(asked, now); show(k, any(asked, k)); Snd.fx('bad'); };
   x.ctl.onclick = e => {
-    const k = +e.target.closest('[data-p]')?.dataset.p; if (!k) return;
+    const k = +e.target.closest('[data-p]')?.dataset.p; if (!k || wait) return;
     if (second) { Snd.stop(); /* 衣服開始亂跳，音樂突然停掉 */ g.keep = now; x.save(); jump(k); x.after(140, () => jump(k)); x.after(280, () => jump(k)); return; }
     Snd.music('bgm'); g.look = k; show(k); Snd.fx('duck'); x.save();
   };
   q('.go').onclick = () => {
+    if (wait) return;
     if (second) { Snd.stop(); move('no'); Snd.fx('bad'); return x.say(D.self, 'top:58%', 2200); }
-    // 第一階段出不了門，離開後就維修
-    if (mode === 'first') { no++; Snd.stop(); /* 音樂突然停掉，再換衣服才回來 */ move('no'); Snd.fx('bad'); if (no === 3) x.hint(); return x.say(D.stay[(no - 1) % D.stay.length], 'top:58%', 1900); }
-    move('yes'); Snd.fx('ok'); x.popup({ title: T.games.dress, lines: [D.freeWin], buttons: [[T.site.again, null, 'main'], [T.site.leave, x.home]] });
+    // 前兩個任務有正確答案，穿錯只會搖頭，穿對就換下一個任務
+    const want = D.tasks[task].look;
+    if (want) { const ok = now === want; move(ok ? 'yes' : 'no'); Snd.fx(ok ? 'ok' : 'bad'); if (ok) { wait = true; x.after(1100, () => { wait = false; move(); ask(task + 1); }); } return; }
+    // 第三個任務：第一階段開始異常，怎麼穿都不行，第三次後強制退出
+    if (mode === 'first') { const s = D.stay[no++]; Snd.stop(); /* 音樂突然停掉，再換衣服才回來 */ move('no'); Snd.fx('bad'); x.say(s, 'top:58%', no < D.stay.length ? 1900 : 0); if (no >= D.stay.length) { wait = true; x.after(1300, hate); } return; }
+    move('yes'); Snd.fx('ok'); x.popup({ title: T.games.dress, lines: [D.freeWin], buttons: [[T.site.again, () => ask(0), 'main'], [T.site.leave, x.home]] });
+  };
+  // 「我討厭你」留在同一個對話框裡，字一直增加：框先撐大到和照片差不多，之後字溢出來蓋滿畫面，然後強制退出
+  const hate = () => {
+    const app = x.stage.parentNode, s = q('.say'), H = s.offsetHeight, W0 = s.offsetWidth, W1 = Math.max(W0, q('.doll').offsetWidth), H1 = H * 2.4;
+    const cx = x.stage.offsetLeft + s.offsetLeft, cy = x.stage.offsetTop + s.offsetTop + H / 2, full = 2 * Math.max(cx, app.clientWidth - cx);
+    x.add('<div class="shield"></div>', app); // 這段時間不能按其他東西
+    const e = x.add(`<div class="say hate" style="left:${cx}px;top:${cy}px;transform:translate(-50%,-50%)"><p></p></div>`, app), p = e.firstChild; s.remove();
+    let n = 1, w = W0;
+    const more = i => {
+      n += 1 + Math.floor(i / 14); p.textContent = D.hate.repeat(n);
+      w = Math.min(W1, w + 14); e.style.width = w + 'px'; e.style.height = Math.min(H1, H + i * 5) + 'px';
+      p.style.width = Math.min(full, w - 28 + Math.max(0, i - 18) * full / 36) + 'px';
+      if (i < 64) x.after(50, () => more(i + 1)); else x.after(500, () => x.broke());
+    };
+    more(0);
   };
   x.onLeave = () => { if (second && g.keep) { g.keep = now; x.save(); } if (mode === 'first' && no) { g.broken = true; g.glitch = 1; x.save(); } };
-  show(now);
+  show(now); ask(0);
   // 第二階段離開再進來：不用按，衣服也一直自己換
   const wild = () => { const k = any(now); show(k); Snd.fx('duck'); x.after(450 + Math.random() * 900, wild); };
   if (second && g.keep) { Snd.stop(); x.after(900, wild); }
