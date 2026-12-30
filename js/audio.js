@@ -1,7 +1,7 @@
 // 音樂檔在 assets/music；音效由程式即時合成。
 (() => {
   const BGM = 76 * 240 / 158; // 背景音樂剛好循環在整數小節
-  let ac, out, songG, moreG, bgm = false, turn = null, noise, on = true;
+  let ac, out, songN, songG, moreG, bgm = false, turn = null, noise, on = true;
   try { on = localStorage.getItem('p6-sound') !== '0'; } catch {}
   const init = () => { if (ac) { if (ac.state !== 'running') ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = new A(); out = ac.createGain(); out.gain.value = on ? .5 : 0; out.connect(ac.destination); if (bgm) { bgm = false; Snd.music('bgm'); } } catch { ac = null; } };
   const tone = (f, at, d, type = 'triangle', v = .2, to = out) => { if (!ac || !to) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .012); g.gain.exponentialRampToValueAtTime(.001, at + d); o.connect(g); g.connect(to); o.start(at); o.stop(at + d + .03); };
@@ -23,7 +23,8 @@
   const fetchCode = k => code[k] ||= new Promise(ok => { const f = window.AUDIO_FILES?.[k]; if (!f) return ok(null); const e = document.createElement('script'); e.src = f; e.onload = () => ok(window.AUDIO_DATA?.[k]); e.onerror = () => ok(null); document.head.append(e); });
   const load = k => bufs[k] ||= fetchCode(k).then(b => b && ac && new Promise((ok, no) => ac.decodeAudioData(Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer, ok, no)).then(buf => { const d = buf.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .004) i++; delete window.AUDIO_DATA[k]; return { buf, on: i / buf.sampleRate }; })).catch(() => null);
   // 播放音樂檔。from～to 是循環範圍（秒，從第一個聲音算起）
-  const file = (s, g, at, [from, to] = []) => { const n = ac.createBufferSource(); n.buffer = s.buf; if (to) { n.loop = true; n.loopStart = s.on + from; n.loopEnd = s.on + to; } n.connect(g); n.start(at, s.on); return n; };
+  const file = (s, g, at, [from, to] = [], off = 0, rate = 1) => { const n = ac.createBufferSource(); n.buffer = s.buf; if (to) { n.loop = true; n.loopStart = s.on + from; n.loopEnd = s.on + to; } n.playbackRate.value = rate; n.connect(g); n.start(at, s.on + off); return n; };
+  const lag = () => Math.min(.3, ac.outputLatency || ac.baseLatency || 0);
   const kill = g => { try { g?.gain.setValueAtTime(0, ac.currentTime); g?.disconnect(); } catch {} };
   window.Snd = {
     init, compose,
@@ -35,21 +36,25 @@
       if (!name) return this.stop(); if (bgm) return; this.stop(); bgm = true; if (!ac) { fetchCode('bgm'); return; }
       load('bgm').then(s => { if (!s || !bgm || songG) return; const g = songG = ac.createGain(); g.gain.value = .55; g.connect(out); file(s, g, ac.currentTime + .05, [0, BGM]); });
     },
-    // 音樂節奏的歌：delay 秒後是第 0 秒；回傳第 0 秒聽到的時刻（performance.now）。沒有音樂檔時用 alt 合成
-    async beat({ lead, loop, alt }) {
-      this.stop(); const mine = {}; turn = mine; if (!ac) return performance.now() + lead * 1000;
+    // 音樂節奏的歌：前奏 lead 秒後是第 0 秒；回傳第 0 秒聽到的時刻（performance.now）。沒有音樂檔時用 alt 合成
+    // from：直接從歌的第幾秒接著放，回傳那一秒聽到的時刻；rate：播放速度，越慢聲音越低
+    async beat({ lead, loop, alt, from, rate = 1 }) {
+      const wait = from == null ? lead : 0;
+      this.stop(); const mine = {}; turn = mine; if (!ac) return performance.now() + wait * 1000;
       const s = await load('beat'); if (ac.state !== 'running') await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 600))]); if (turn !== mine) return;
       const g = songG = ac.createGain(), at = ac.currentTime + .08; g.connect(out);
-      if (s) { g.gain.value = 1.3; file(s, g, at, loop ? [lead, lead + loop] : undefined); } else { g.gain.value = .8; playAt(alt, at + lead, g); }
-      return performance.now() + (.08 + lead + Math.min(.3, ac.outputLatency || ac.baseLatency || 0)) * 1000;
+      if (s) { g.gain.value = 1.3; songN = file(s, g, at, loop ? [lead, lead + loop] : undefined, from == null ? 0 : lead + from, rate); } else { songN = null; g.gain.value = .8; playAt(alt, at + wait, g); }
+      return performance.now() + (.08 + wait + lag()) * 1000;
     },
+    // 目前的歌在 d 秒內慢慢變成 rate 倍速，聲音跟著變低；回傳聽到開始變慢的時刻
+    bend(rate, d) { if (ac && songN) { const p = songN.playbackRate; p.setValueAtTime(1, ac.currentTime); p.linearRampToValueAtTime(rate, ac.currentTime + d); } return performance.now() + (ac ? lag() * 1000 : 0); },
     files: k => !!window.AUDIO_FILES?.[k],
     // 目前的歌慢慢變小聲
     fade(d = 1) { if (ac && songG) { songG.gain.setValueAtTime(songG.gain.value, ac.currentTime); songG.gain.linearRampToValueAtTime(0, ac.currentTime + d); } },
     // 接在目前的歌後面（無限關）
     async more(s, delay) { const at = ac && ac.currentTime + delay, g = songG; if (ac && g && !await load('beat') && g === songG) playAt(s, Math.max(at, ac.currentTime + .02), g); },
     // 疊在目前的歌上面再放一首
-    async layer(alt) { if (!ac) return; const mine = turn, s = await load('odd'); if (turn !== mine) return; kill(moreG); const g = moreG = ac.createGain(); g.gain.setValueAtTime(.15, ac.currentTime); g.gain.linearRampToValueAtTime(s ? 1.4 : .95, ac.currentTime + 5); g.connect(out); if (s) file(s, g, ac.currentTime + .05, [0, s.buf.duration - s.on - .06]); else playAt(alt, ac.currentTime + .1, g); },
+    async layer(alt, quick) { if (!ac) return; const mine = turn, s = await load('odd'); if (turn !== mine) return; kill(moreG); const g = moreG = ac.createGain(); g.gain.setValueAtTime(.15, ac.currentTime); g.gain.linearRampToValueAtTime(s ? 1.4 : .95, ac.currentTime + (quick ? .3 : 5)); g.connect(out); if (s) file(s, g, ac.currentTime + .05, [0, s.buf.duration - s.on - .06]); else playAt(alt, ac.currentTime + .1, g); },
     // 按中星星的聲音：短短一聲沙鈴，不跟歌的旋律打架
     tick() { if (!ac || !on) return; if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * .06, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; } const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noise; f.type = 'highpass'; f.frequency.value = 3500; g.gain.value = .55; n.connect(f); f.connect(g); g.connect(out); n.start(); tone(1760, ac.currentTime, .05, 'sine', .07); },
     stop() { turn = null; if (ac) { kill(songG); kill(moreG); } songG = moreG = null; bgm = false; },

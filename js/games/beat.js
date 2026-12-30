@@ -6,7 +6,8 @@ Games.beat = x => {
   const S = '2070808369485373146241903556708168522081373396914561409087548667343070912612548724509095383163682461109417359093767088642542509170321073756390818451336325658290867391950824716045743063236096192461537074346690869141802753735015564291582498813633429057109266152360608424797439304281855163603581659029378681145064930690368584403182364263626081519078649042206330718584889561633660259570539621249064438252807063908551625160523091788297953442353058377190';
   const L = '2315424103341122040314450320353025150552542033203114234304041032052011545502243312055022303423204114021535434442150005200321254251031520355141313102152030143440353555403322414112501202150415040243152044225042321304410053204252204551115521423344510313450305342500121110450024412332503555322304114140351102222041310154054054543554210532003143003103202231125513555301142230403143351103405052124414524500313114502352245004312250413031423155423501004325';
   const SONG = { seed: 101, bpm: 85, bars: 28, dense: .5 }, OTHER = { seed: 208, bpm: 116, bars: 28, dense: .5, scale: 'min', root: 61 }; // OTHER：第二階段疊上來的另一首
-  const JOIN = 7; // 第二階段開始幾秒後，另一首歌加進來
+  const JOIN = 7; // 第二階段開始幾秒後：另一首歌加進來，原本的歌越來越慢、越來越低，星星不用按也自己彈
+  const SLOW = .55, BEND = 22; // 原本的歌在 BEND 秒內慢到 SLOW 倍速
   const WIN = .3; // 判定範圍：前後各幾秒內按都算
   const ODD = 20; // 無限關開始幾秒後全部變成 MISS（初次異常）
   // 關卡：新手關 20 秒；無限關會越來越快，一周目從第 20 秒起異常，二周目正常；第二階段用第三張照片
@@ -20,20 +21,22 @@ Games.beat = x => {
   const down = new Map(), up = e => { if (down.has(e.pointerId)) { rel(down.get(e.pointerId)); down.delete(e.pointerId); } }; // 哪根手指按著哪顆星星
   addEventListener('keydown', kd); addEventListener('keyup', ku); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   x.stage.oncontextmenu = e => e.preventDefault();
-  x.onLeave = () => { met(); if (mode === 'first' && g.glitch >= 2) { g.broken = true; x.save(); } };
+  let keep = () => {}; // 第二階段：記住彈到哪裡，再進來時已經自己在彈
+  x.onLeave = () => { keep(); met(); if (mode === 'first' && g.glitch >= 2) { g.broken = true; x.save(); } };
   // 開始畫面
   const ready = title => {
     playing = false; turn++; stop?.(); hit = rel = () => {}; clear(); bg();
     const m = x.add(`<div class="rdy"><h3>${title || (second ? T.games.beat : B.level[lv - 1])}</h3><p>♪ ${B.song}</p><p>${B.how}</p><button class="go">${B.go}</button></div>`);
     const go = m.querySelector('.go'); go.onclick = () => { if (go.disabled) return; go.disabled = true; go.textContent = B.load; Snd.init(); play(); };
   };
-  x.resize = () => { if (playing) { met(); Snd.stop(); ready(); } };
+  const again = () => { met(); Snd.stop(); second && g.keep ? play() : ready(); };
+  x.resize = () => { if (playing) { keep(); again(); } };
   let turn = 0;
   const play = async () => {
-    const mine = ++turn, easy = lv === 1 && !second; playing = false;
-    const t0 = await Snd.beat({ lead: LEAD, loop: easy ? 0 : LEN, alt: Snd.compose({ ...SONG, bars: easy ? 8 : 28 }) }); if (!t0 || mine !== turn) return;
+    const mine = ++turn, easy = lv === 1 && !second, old = second && g.keep; playing = false; stop?.();
+    const t0 = await Snd.beat({ ...(old && { from: old.t, rate: SLOW }), lead: LEAD, loop: easy ? 0 : LEN, alt: Snd.compose({ ...SONG, bars: easy ? 8 : 28 }) }); if (!t0 || mine !== turn) return;
     playing = true; clear(); bg();
-    const endless = lv === 2 && !second, long = E * 8, until = easy ? 112 * E : second ? 224 * E : Infinity, H = x.H, lineY = H * .8;
+    const endless = lv === 2 && !second, long = E * 8, until = easy ? 112 * E : second && !old ? 160 * E : Infinity, H = x.H, lineY = H * .8;
     const lanes = Array.from({ length: N }, (_, l) => { const e = x.add(`<div class="lane" data-l="${l}" style="left:${l * 100 / N}%"><span class="tgt" style="top:${lineY}px">${img('beat_star')}</span></div>`); x.press(e, v => { if (v.pointerId > 0) down.set(v.pointerId, hit(l, v) ?? l); else hit(l); }); return e; });
     const jd = x.add('<div class="judge" style="top:44%"></div>'), tag = second ? x.add(`<div class="now"><span>♪ ${B.song}</span></div>`) : x.add('<div class="hp"></div>'), pt = x.add('<div class="pts"></div>');
     // 要按的星星全部落在正拍上：第一關每小節兩三顆，無限關差不多每拍一顆，循環一次後才加一點半拍的
@@ -49,10 +52,14 @@ Games.beat = x => {
       // 無限關越後面掉得越快，最快 1.5 倍
       lastL = l; notes.push({ t, l, dur, fall: 1.5 / (endless ? Math.min(1.5, 1 + t / 200) : 1) });
     } lap++; };
-    put();
+    put(); if (old) while (notes[0]?.t < old.t + .3) notes.shift();
     const bug = mode === 'first' && lv === 2;
-    let life = 5, score = 0, combo = 0, max = 0, bad = 0, hush = false, over = false, jt = 0, joined = false, told = false;
-    const now = () => (performance.now() - t0) / 1000, broken = () => bug && now() > ODD;
+    let life = 5, score = old ? old.s : 0, combo = old ? old.c : 0, max = combo, bad = 0, hush = false, over = false, jt = 0, joined = false, told = false;
+    // 現在是歌的第幾秒。clk：從哪個時刻、第幾秒開始算；r 速度；bend 正在慢慢變慢；hold 停住不動
+    let clk = old ? { at: t0, n: old.t, r: SLOW } : { at: t0, n: 0, r: 1 };
+    const now = () => { if (clk.hold) return clk.n; const s = (performance.now() - clk.at) / 1000; if (!clk.bend || s < 0) return clk.n + s * clk.r; return clk.n + (s < BEND ? s - (1 - SLOW) * s * s / BEND / 2 : BEND * (1 + SLOW) / 2 + (s - BEND) * SLOW); };
+    keep = () => { if (second && joined) { g.keep = { t: Math.max(0, now()) % LEN, s: score, c: combo }; x.save(); } };
+    const broken = () => bug && now() > ODD;
     met = () => { if (bad && !over) x.glitch(); over = true; };
     const judge = (w, c) => { jd.textContent = w; jd.style.color = c; jt = .5; };
     const hud = () => { if (!second && tag.dataset.n != life) { const lost = tag.dataset.n > life; tag.dataset.n = life; tag.innerHTML = B.life + [1, 2, 3, 4, 5].map(i => `<span class="${i > life ? 'no' : ''}">${img('beat_star')}${lost && i === life + 1 ? img('beat_star', 'gone') : ''}</span>`).join('');
@@ -61,7 +68,7 @@ Games.beat = x => {
     const miss = () => { combo = 0; judge(B.miss, '#fff'); Snd.fx('miss'); if (broken()) bad++; if (!second) life--; hud(); if (!second && life <= 0) fail(); }; // 生命扣完就要重玩這一關
     const drop = n => { n.done = 1; n.held = 0; n.e?.remove(); };
     hit = (l, v) => {
-      if (over) return;
+      if (over || joined || clk.hold) return; // 自己彈的時候、星星停住的時候，按了沒有用
       // 用手指碰到的當下計時，不受畫面卡頓影響
       const late = v ? performance.now() - v.timeStamp : 0, at = now() - (late > 0 && late < 250 ? late / 1000 : 0);
       const near = l => notes.filter(n => !n.done && !n.held && n.l === l && Math.abs(n.t - at) < WIN).sort((a, b) => Math.abs(a.t - at) - Math.abs(b.t - at))[0];
@@ -71,12 +78,14 @@ Games.beat = x => {
       const ln = lanes[l]; ln.classList.add('on'); x.after(110, () => ln.classList.remove('on'));
       if (!n) return l;
       if (broken()) { drop(n); miss(); return l; }
-      if (n.dur) { n.held = 1; } else drop(n);
-      Snd.tick();
-      const d = Math.abs(n.t - at); combo++; max = Math.max(max, combo); score += (d < .13 ? 300 : 150) + combo * 5; judge(d < .13 ? B.perfect : B.good, '#fff0a0'); pop(ln); hud(); return l;
+      strike(n, Math.abs(n.t - at)); return l;
+    };
+    const strike = (n, d) => {
+      const ln = lanes[n.l]; if (n.dur) n.held = 1; else drop(n);
+      Snd.tick(); combo++; max = Math.max(max, combo); score += (d < .13 ? 300 : 150) + combo * 5; judge(d < .13 ? B.perfect : B.good, '#fff0a0'); pop(ln); hud();
     };
     // 長按：不到一半就放開才算 MISS，過了一半都算成功
-    rel = l => { const n = notes.find(n => n.held && n.l === l); if (!n) return; if (n.t + n.dur - now() > n.dur * .5) { drop(n); miss(); } else full(n); };
+    rel = l => { if (joined || clk.hold) return; const n = notes.find(n => n.held && n.l === l); if (!n) return; if (n.t + n.dur - now() > n.dur * .5) { drop(n); miss(); } else full(n); };
     const full = n => { drop(n); Snd.tick(); combo++; max = Math.max(max, combo); score += 300 + combo * 5; judge(B.perfect, '#fff0a0'); pop(lanes[n.l]); hud(); };
     const pop = ln => { const s = ln.querySelector('.tgt'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); };
     const res = () => t(B.result, { n: score.toLocaleString(), c: max }), leave = [T.site.leave, x.home];
@@ -87,30 +96,32 @@ Games.beat = x => {
     };
     const end = () => {
       over = true; playing = false; hit = rel = () => {}; Snd.fx('ok'); jd.textContent = B.clear; g.best = Math.max(g.best, score); x.save();
-      if (second) { Snd.fade(); x.seen(); x.hint(); return x.after(2200, () => ready(B.more)); } // 另一首歌還在播
+      if (second) { keep(); Snd.fade(); x.seen(); x.hint(); return x.after(2200, () => ready(B.more)); } // 另一首歌還在播
       Snd.fade(); g.songs = 1; x.save();
       x.after(1300, () => x.popup({ title: B.clear, lines: [res()], buttons: [[B.next, () => { lv = 2; ready(); }, 'main'], leave] }));
     };
     hud();
     stop = x.frame(dt => {
       if (over) return false; const n = now(); if ((jt -= dt) < 0) jd.textContent = '';
-      if (second && !joined && n > JOIN) { joined = true; Snd.layer(Snd.compose(OTHER)); tag.insertAdjacentHTML('beforeend', `<span class="two">♪ ${B.other}</span>`); }
-      if (broken() && !hush) { hush = true; Snd.stop(); } // 音樂突然停掉，重玩才回來
-      if (joined && !told && n > JOIN + 4) { told = true; x.seen(); }
-      if (endless && n > lap * LEN - 4) { Snd.more(Snd.compose(SONG), lap * LEN - n); put(); if (notes.length > 600) notes.splice(0, 200); }
+      if (second && !joined && (old || n > JOIN)) { joined = true; if (!old) { const at = Snd.bend(SLOW, BEND); clk = { at, n: clk.n + (at - clk.at) / 1000, bend: 1, r: 1 }; } keep(); Snd.layer(Snd.compose(OTHER), !!old); tag.insertAdjacentHTML('beforeend', `<span class="two">♪ ${B.other}</span>`); }
+      // 初次異常：音樂突然停掉，星星全部停在半空一秒，再無聲地掉下來
+      if (broken() && !hush) { hush = true; Snd.stop(); clk = { n, hold: 1 }; x.after(1000, () => { clk = { at: performance.now(), n, r: 1 }; }); }
+      if (joined && !told && (old || n > JOIN + 4)) { told = true; x.seen(); if (old) x.after(8000, x.hint); }
+      if ((endless || old) && n > lap * LEN - 4) { Snd.more(Snd.compose(SONG), lap * LEN - n); put(); if (notes.length > 600) notes.splice(0, 200); }
       for (const o of notes) {
         if (o.done) continue; const fall = o.fall, d = o.t - n; if (d > fall) break;
         if (!o.e) o.e = x.add(`<div class="nte" style="left:${o.l * 100 / N}%">${o.dur ? `<i style="height:${lineY / fall * o.dur}px"></i>` : ''}${img('beat_star')}</div>`);
         if (o.held) { const r = o.t + o.dur - n; if (r <= 0) { full(o); continue; } o.e.classList.add('on'); o.e.firstChild.style.height = lineY / fall * Math.min(r, o.dur) + 'px'; o.e.style.transform = `translateY(${lineY}px)`; continue; }
-        if (d < -WIN) { drop(o); miss(); if (over) return false; continue; }
+        if (joined && d <= 0) { const ln = lanes[o.l]; ln.classList.add('on'); x.after(140, () => ln.classList.remove('on')); strike(o, 0); if (!o.dur) continue; }
+        if (!o.held && d < -WIN) { drop(o); miss(); if (over) return false; continue; }
         o.e.style.transform = `translateY(${lineY * (1 - d / fall)}px)`;
       }
       if (n > until + .4) { end(); return false; }
     });
   };
   // 切到別的分頁時歌會停，回來後重新開始
-  const hid = () => { if (document.hidden && playing) { met(); Snd.stop(); ready(); } }; document.addEventListener('visibilitychange', hid);
+  let away = false; const hid = () => { if (document.hidden && playing) { keep(); if (second && g.keep) { met(); Snd.stop(); playing = false; stop?.(); away = true; } else again(); } else if (!document.hidden && away) { away = false; play(); } }; document.addEventListener('visibilitychange', hid);
   const old = x.kill; x.kill = () => { turn++; removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); document.removeEventListener('visibilitychange', hid); Snd.stop(); old(); };
   Snd.load('beat'); if (second) Snd.load('odd'); // 先載好
-  ready();
+  second && g.keep ? play() : ready(); // 第二階段離開再進來：沒有開始畫面，已經自己在彈
 };
