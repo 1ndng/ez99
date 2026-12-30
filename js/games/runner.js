@@ -49,13 +49,17 @@ Games.runner = x => {
     if (again) { g.plays++; x.save(); }
     pad(true);
     const s = scene(.27), { W, P, ground, me } = s, px = W * .27 - P * .42, open = endless();
-    const bar = x.add(`<div class="dist"><div><i></i><em></em></div><span></span></div>`), fill = bar.querySelector('i'), dot = bar.querySelector('em'), num = bar.querySelector('span');
+    const bar = x.add(`<div class="dist"><div><i></i><em></em></div><span></span><b>${img('runner_item_2')}<u>0</u></b></div>`), fill = bar.querySelector('i'), dot = bar.querySelector('em'), num = bar.querySelector('span');
+    // 蒐集到的愛心；第二階段撞到就掉 LOSE 顆，扣到 0 以下也繼續扣
+    const LOSE = 5, tag = bar.querySelector('b'); let hearts = second && g.keep?.h || 0;
+    const count = d => { hearts += d; const u = tag.lastChild; u.textContent = hearts; u.classList.toggle('redt', hearts < 0); tag.classList.remove('up', 'down'); void tag.offsetWidth; if (d) tag.classList.add(d > 0 ? 'up' : 'down'); };
+    count(0);
     const show = k => s.show(k, gait, vy > 0);
-    let time = 0, gait = 0, pts = 0, pos = 0, y = 0, vy = 0, duck = 0, hurt = 0, mad = 0, next = 1.6, obs = [], swapT = 0, rand = 1, said = {}, over = false, low = false, soon = 0; // low：按住蹲著；soon：落地前就按跳，落地馬上跳
+    let time = 0, gait = 0, pos = 0, y = 0, vy = 0, duck = 0, hurt = 0, mad = 0, next = 1.6, obs = [], swapT = 0, rand = 1, said = {}, over = false, low = false, soon = 0; // low：按住蹲著；soon：落地前就按跳，落地馬上跳
     const peak = P * 1.25, air = .7, grav = 8 * peak / air ** 2;
     const startAt = g.glitch ? 5 : 14; live = true; swapped = pressed = false; lift = () => { low = false; };
     if (second && g.keep) { time = g.keep.t; pos = g.keep.m / UNIT * P; said.c = 1; }
-    keep = () => { if (second && said.c) { g.keep = { t: time, m: pos / P * UNIT }; x.save(); } };
+    keep = () => { if (second && said.c) { g.keep = { t: time, m: pos / P * UNIT, h: hearts }; x.save(); } };
     const jump = () => { if (y <= 0) { vy = grav * air / 2; y = .1; duck = 0; soon = 0; Snd.fx('jump'); } else soon = .2; low = false; }, crouch = () => { if (y > 0) vy = Math.min(vy, -grav * .4); soon = 0; duck = .95; low = !!hold && !second; Snd.fx('duck'); };
     act = k => {
       if (over) return;
@@ -67,10 +71,10 @@ Games.runner = x => {
       over = true; playing = false; act = () => {}; const m = Math.floor(pos / P * UNIT); if (open) g.top = Math.max(g.top || 0, m); if (win) g.stage = 2; x.save(); Snd.fx(win ? 'ok' : 'hit'); show(win ? 'cheer' : 'hit');
       const bad = swapped; met(); swapped = false;
       if (bad && g.glitch >= 2) return x.after(1500, () => x.broke());
-      x.after(900, () => x.popup({ title: win ? R.clear : R.fail, lines: open ? [x.t(R.result, { n: m, b: g.top })] : [], buttons: [win ? [R.next, () => { g.plays++; x.save(); ready(); }, 'main'] : [T.site.again, () => run(true), 'main'], [T.site.leave, x.home]] }));
+      x.after(900, () => x.popup({ title: win ? R.clear : R.fail, lines: [...(open ? [x.t(R.result, { n: m, b: g.top })] : []), x.t(R.hearts, { n: hearts })], buttons: [win ? [R.next, () => { g.plays++; x.save(); ready(); }, 'main'] : [T.site.again, () => run(true), 'main'], [T.site.leave, x.home]] }));
     };
     stop = x.frame(dt => {
-      time += dt; const v = pace(time), sp = P * 3.4 * v * (hurt > .55 ? .35 : 1); gait += dt * Math.min(v / .75, second ? 1.5 : 2.4); pos += sp * dt; pts += dt * 60; // 撞到的瞬間會頓一下
+      time += dt; const v = pace(time), sp = P * 3.4 * v * (hurt > .55 ? .35 : 1); gait += dt * Math.min(v / .75, second ? 1.5 : 2.4); pos += sp * dt; // 撞到的瞬間會頓一下
       if (mode === 'first' && open && !swapped && time > startAt) { swapped = true; Snd.stop(); } // 新手關不會異常；異常時音樂突然停掉
       if (swapped) swapT += dt;
       const m = pos / P * UNIT, pc = (open ? m % GOAL / GOAL : Math.min(m / GOAL, 1)) * 100 + '%'; s.scroll(pos);
@@ -82,7 +86,7 @@ Games.runner = x => {
         const hi = Math.random() < .4, k = hi ? 3 : 1, /* 地上的只有星星方塊 */ h = hi ? P * 1.15 : P * .42, w = hi ? h * .5 : h, top = hi ? ground - P * .68 - h : ground - h;
         obs.push({ e: x.add(img('runner_ob_' + k, 'ab', `left:0;top:${top}px;width:${w}px;height:${h}px;z-index:2`)), X: W + 20, w, hi });
         const n = Math.random() < .75 ? 3 : 1, s = P * .3; // 蒐集的只有愛心，一次三個或一個
-        for (let i = 0; i < n; i++) obs.push({ e: x.add(img('runner_item_2', 'ab', `left:0;top:${ground - (hi ? P * .4 : P * 1.35)}px;width:${s}px;height:${s}px`)), X: W + 20 + (i - 1) * s * 1.2 + w / 2, w: s, coin: 50, up: !hi });
+        for (let i = 0; i < n; i++) obs.push({ e: x.add(img('runner_item_2', 'ab', `left:0;top:${ground - (hi ? P * .4 : P * 1.35)}px;width:${s}px;height:${s}px`)), X: W + 20 + (i - 1) * s * 1.2 + w / 2, w: s, coin: 1, up: !hi });
         next = (swapped && !g.glitch && swapT < 5 ? 1.9 : 1.5) - Math.min(time, 50) * .008 + Math.random() * .5;
       }
       // 只算身體中間；障礙物比畫面上的身體窄，擦到邊不算
@@ -92,11 +96,11 @@ Games.runner = x => {
         o.X -= sp * dt; o.e.style.transform = `translateX(${o.X}px)`;
         if (o.X < -o.w - 10) { o.e.remove(); return false; }
         if (over || o.X > Math.max(r, R1) || o.X + o.w < Math.min(l, L)) return true;
-        if (o.coin) { if (o.up ? y > P * .4 : true) { pts += o.coin; Snd.fx('coin'); o.e.remove(); return false; } return true; }
+        if (o.coin) { if (o.up ? y > P * .4 : true) { count(1); Snd.fx('coin'); o.e.remove(); return false; } return true; }
         if (o.X > R1 || o.X + o.w < L) return true;
         const safe = o.hi ? duck > 0 && y < P * .1 : y > P * (second ? .4 : .24);
         if (!safe && !o.done && (second || (o.bad = (o.bad || 0) + dt) > .08)) { // 剛碰到的瞬間按下去也來得及
-          o.done = 1; if (second) { hurt = .9; vy = Math.min(vy, -grav * .3); duck = 0; said.h = 1; Snd.fx('hit'); x.say(m >= GOAL ? R.hurtFar : R.hurt, 'top:30%', 900).classList.add('redt'); if (said.c) x.seen(); } else { end(false); } }
+          o.done = 1; if (second) { count(-LOSE); hurt = .9; vy = Math.min(vy, -grav * .3); duck = 0; said.h = 1; Snd.fx('hit'); x.say(m >= GOAL ? R.hurtFar : R.hurt, 'top:30%', 900).classList.add('redt'); if (said.c) x.seen(); } else { end(false); } }
         return true;
       });
       if (over) return false;

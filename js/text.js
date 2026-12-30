@@ -87,6 +87,7 @@ window.T = {
     fail: 'GAME OVER', clear: 'CLEAR!', next: 'NEXT',
     hurt: '好痛！', hurtFar: '⋯⋯', // 第二階段撞到時；跑超過 500m 後改成 hurtFar
     result: '距離 {n}m　最高紀錄 {b}m', // 無限關結束
+    hearts: '愛心 {n}', // 每次結算
   },
   date: {
     name: '恩石',

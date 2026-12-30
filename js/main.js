@@ -49,10 +49,10 @@ const Main = (() => {
   };
 
   const introLines = () => S.loop ? T.intro.again : T.intro.lines, introWarn = () => S.loop ? '' : T.intro.warn;
+  // 遊玩說明直接跳在首頁上面
   const intro = () => {
-    app.innerHTML = `<div class="intro"></div>`;
-    const v = popup({ title: T.intro.title, lines: introLines(), small: introWarn(), buttons: [[T.intro.start, home, 'main']] });
-    v.style.background = 'none';
+    home();
+    popup({ title: T.intro.title, lines: introLines(), small: introWarn(), buttons: [[T.intro.start, null, 'main']] });
   };
 
   // 公告：每一則都是連結 { x 文字, lines 點開的內文（沒有就是 x）, go 點了之後, id }
