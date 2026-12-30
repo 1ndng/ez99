@@ -18,9 +18,9 @@ Games.dress = x => {
   };
   q('.go').onclick = () => {
     if (wait) return;
-    // 前兩個任務有正確答案，穿錯只會搖頭，穿對會跳出對話框，再換下一個任務
+    // 前兩個任務有正確答案，穿錯只會搖頭，穿對會在照片上出現對話框（和「我討厭你」同一個位置），再換下一個任務
     const want = D.tasks[task].look;
-    if (want) { const ok = now === want; move(ok ? 'yes' : 'no'); Snd.fx(ok ? 'ok' : 'bad'); if (ok) { wait = true; x.after(500, () => x.popup({ title: T.games.dress, lines: [D.good], buttons: [[T.site.ok, () => { wait = false; move(); ask(task + 1); }, 'main']] })); } return; }
+    if (want) { const ok = now === want; move(ok ? 'yes' : 'no'); Snd.fx(ok ? 'ok' : 'bad'); if (ok) { wait = true; x.say(D.good, 'top:58%', 1900); x.after(1900, () => { wait = false; move(); ask(task + 1); }); } return; }
     // 第三個任務：第一階段開始異常，怎麼穿都不行，第三次後強制退出
     if (mode === 'first') { const s = D.stay[no++]; Snd.stop(); /* 音樂突然停掉，再換衣服才回來 */ move('no'); Snd.fx('bad'); x.say(s, 'top:58%', no < D.stay.length ? 1900 : 0).classList.toggle('redt', no >= D.stay.length); /* 只有「我討厭你」是紅字 */ if (no >= D.stay.length) { wait = true; x.after(1300, hate); } return; }
     move('yes'); Snd.fx('ok'); x.popup({ title: T.games.dress, lines: [D.freeWin], buttons: [[T.site.again, () => ask(0), 'main'], [T.site.leave, x.home]] });
