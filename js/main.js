@@ -127,7 +127,7 @@ const Main = (() => {
     };
     q('.bk').onclick = () => { Snd.fx('tap'); x.leave(); };
     // 第二階段：按過任何一次遊戲按鈕就算玩過（BACK 不算）
-    const touch = e => { if (e.type === 'keydown' ? ['ArrowUp', 'ArrowDown', ' ', '1', '2', '3', '4'].includes(e.key) : e.target.closest('.ctl button,.stage button,.lane')) x.seen(); };
+    const touch = e => { if (e.type === 'keydown' ? ['ArrowUp', 'ArrowDown', ' ', '1', '2', '3', '4'].includes(e.key) : e.target.closest('.ctl button,.stage button:not(.start),.lane')) x.seen(); };
     for (const ev of ['pointerdown', 'click', 'keydown']) { addEventListener(ev, touch, true); offs.push(() => removeEventListener(ev, touch, true)); }
     // 轉動手機後畫面大小改變，需要重新排的遊戲自己處理
     let w0 = 0, h0 = 0, rt; const size = () => { clearTimeout(rt); rt = setTimeout(() => { if (!alive) return; if (Math.abs(x.W - w0) > 20 || Math.abs(x.H - h0) > 20) { w0 = x.W; h0 = x.H; x.resize?.(); } }, 250); };

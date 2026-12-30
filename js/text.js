@@ -59,10 +59,12 @@ window.T = {
     no: '先不維修',
   },
   runner: {
-    duck: '蹲下', jump: '跳躍',
+    jump: 'JUMP', duck: 'SLIDE',
+    // 開始畫面：關卡數、目標距離
+    stage: 'STAGE {n}', goal: '目標 {n}m',
     how: '操作taroo，讓他「跳」或「蹲」躲避障礙物，直至抵達終點。',
-    go: 'START',
-    fail: 'GAME OVER', clear: 'CLEAR!',
+    go: 'START!',
+    fail: 'GAME OVER', clear: 'CLEAR!', next: 'NEXT',
     hurt: '好痛！',
   },
   date: {
