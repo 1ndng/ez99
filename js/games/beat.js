@@ -1,7 +1,7 @@
-// 燦榮：音樂節奏。只有一首歌；星星落到最下面的六顆星星上時按下去，有尾巴的要按住。照片調暗當背景
+// 燦榮：音樂節奏。只有一首歌；星星落到最下面的五顆星星上時按下去，有尾巴的要按住。照片調暗當背景
 Games.beat = x => {
   const { T, t, g, mode } = x, B = T.beat, second = mode === 'second';
-  // 歌固定 170 拍；每八分音符一格，S 是那一格聲音的強弱（0～9），L 是音高（決定哪顆星星）。56 小節後回到開頭循環
+  // 歌固定 170 拍；每格半拍的一半，正拍在 i % 4 === 2（i % 16 是 6、14 時是小鼓）；S 是那一格聲音的強弱（0～9），L 是音高（決定哪顆星星）。56 小節後回到開頭循環
   const E = 60 / 170 / 2, LEN = 448 * E, LEAD = 16 * E;
   const S = '2070808369485373146241903556708168522081373396914561409087548667343070912612548724509095383163682461109417359093767088642542509170321073756390818451336325658290867391950824716045743063236096192461537074346690869141802753735015564291582498813633429057109266152360608424797439304281855163603581659029378681145064930690368584403182364263626081519078649042206330718584889561633660259570539621249064438252807063908551625160523091788297953442353058377190';
   const L = '2315424103341122040314450320353025150552542033203114234304041032052011545502243312055022303423204114021535434442150005200321254251031520355141313102152030143440353555403322414112501202150415040243152044225042321304410053204252204551115521423344510313450305342500121110450024412332503555322304114140351102222041310154054054543554210532003143003103202231125513555301142230403143351103405052124414524500313114502352245004312250413031423155423501004325';
@@ -13,10 +13,10 @@ Games.beat = x => {
   let lv = mode === 'first' && (g.songs || g.glitch) ? 2 : 1;
   x.stage.innerHTML = `<img class="cover bgp" alt="">`;
   const bg = () => { const k = second ? 'odd' : 'level' + lv, e = x.stage.querySelector('.bgp'); e.src = art('beat_' + k); e.dataset.k = k; };
-  const N = 6;
+  const N = 5;
   let hit = () => {}, rel = () => {}, stop, met = () => {}, playing = false;
   const clear = () => x.stage.querySelectorAll('.nte,.lane,.judge,.hp,.pts,.rdy,.say,.now').forEach(e => e.remove());
-  const kd = e => { const i = '123456'.indexOf(e.key); if (e.key.length === 1 && i >= 0 && !e.repeat) hit(i); }, ku = e => { const i = '123456'.indexOf(e.key); if (e.key.length === 1 && i >= 0) rel(i); };
+  const kd = e => { const i = '12345'.indexOf(e.key); if (e.key.length === 1 && i >= 0 && !e.repeat) hit(i); }, ku = e => { const i = '12345'.indexOf(e.key); if (e.key.length === 1 && i >= 0) rel(i); };
   const down = new Map(), up = e => { if (down.has(e.pointerId)) { rel(down.get(e.pointerId)); down.delete(e.pointerId); } }; // 哪根手指按著哪顆星星
   addEventListener('keydown', kd); addEventListener('keyup', ku); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   x.stage.oncontextmenu = e => e.preventDefault();
@@ -33,20 +33,21 @@ Games.beat = x => {
     const mine = ++turn, easy = lv === 1 && !second; playing = false;
     const t0 = await Snd.beat({ lead: LEAD, loop: easy ? 0 : LEN, alt: Snd.compose({ ...SONG, bars: easy ? 8 : 28 }) }); if (!t0 || mine !== turn) return;
     playing = true; clear(); bg();
-    const endless = lv === 2 && !second, long = E * 6, until = easy ? 112 * E : second ? 224 * E : Infinity, H = x.H, lineY = H * .8;
+    const endless = lv === 2 && !second, long = E * 8, until = easy ? 112 * E : second ? 224 * E : Infinity, H = x.H, lineY = H * .8;
     const lanes = Array.from({ length: N }, (_, l) => { const e = x.add(`<div class="lane" data-l="${l}" style="left:${l * 100 / N}%"><span class="tgt" style="top:${lineY}px">${img('beat_star')}</span></div>`); x.press(e, v => { if (v.pointerId > 0) down.set(v.pointerId, hit(l, v) ?? l); else hit(l); }); return e; });
     const jd = x.add('<div class="judge" style="top:44%"></div>'), tag = second ? x.add(`<div class="now"><span>♪ ${B.song}</span></div>`) : x.add('<div class="hp"></div>'), pt = x.add('<div class="pts"></div>');
-    // 要按的音符：第一關只取強拍、間隔大一點；無限關每循環一次就更密
-    let last = -9, lastL = -1, busy = -9, cnt = 0, lap = 0; const notes = [];
-    const put = () => { const at = lap * LEN, gap = easy ? .6 : lap ? .17 : .34; for (let i = 0; i < 448; i++) {
-      const t = at + i * E; if (t > until - 1) break;
-      if (+S[i] < (i % 2 ? (lap ? 8 : 10) : easy ? 4 : 3) || t - last < gap || (easy && t < busy)) continue;
-      let l = +L[i]; if (l === lastL && t - last < .75) l = (l + 1) % N;
-      const h = notes.findLast(o => o.dur); if (h && h.l === l && t < busy) l = (l + 1) % N;
-      // 每五個有一個長按；長按時第一關不會再有別的星星，其他關會有
-      const dur = ++cnt % 5 === 0 && t >= busy && t + long < until ? long : 0; if (dur) busy = t + dur + .3;
-      // 越後面掉得越快，最快 1.7 倍
-      last = t; lastL = l; notes.push({ t, l, dur, fall: 1.8 / (endless ? Math.min(1.7, 1 + t / 160) : 1) });
+    // 要按的星星全部落在正拍上：第一關每小節兩三顆，無限關差不多每拍一顆，循環一次後才加一點半拍的
+    let lastL = 2, busy = -9, cnt = 0, lap = 0; const notes = [];
+    const put = () => { const at = lap * LEN; for (let i = 0; i < 448; i++) {
+      const t = at + i * E, k = i % 16, bar = i >> 4; if (t > until - 1) break;
+      const on = k === 6 || k === 14 || (k === 2 && (!easy || bar % 2)) || (k === 10 && !easy && bar % 2) || (k === 12 && lap && !(bar % 2) && +S[i] > 6);
+      if (!on || t < busy) continue;
+      // 左右一次最多跳兩顆，不會連續同一顆
+      let l = Math.max(lastL - 2, Math.min(lastL + 2, Math.round(+L[i] * .8))); if (l === lastL) l += l === N - 1 || (l && bar % 2) ? -1 : 1;
+      // 每六個有一個長按，按兩拍；長按時不會有別的星星
+      const dur = ++cnt % 6 === 0 && k !== 12 && t + long < until - 1 ? long : 0; if (dur) busy = t + dur + E * 2;
+      // 無限關越後面掉得越快，最快 1.5 倍
+      lastL = l; notes.push({ t, l, dur, fall: 1.5 / (endless ? Math.min(1.5, 1 + t / 200) : 1) });
     } lap++; };
     put();
     const bug = mode === 'first' && lv === 2;
