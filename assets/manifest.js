@@ -72,11 +72,8 @@ window.ASSET_FILES = {
   runner_jump: 'assets/runner/jump.webp',
   runner_run: 'assets/runner/run.webp',
   runner_floor: null,
-  runner_item_1: null,
   runner_item_2: null,
-  runner_item_3: null,
   runner_ob_1: null,
-  runner_ob_2: null,
   runner_ob_3: null,
   ui_star: null,
   // 首頁縮圖（16:9）

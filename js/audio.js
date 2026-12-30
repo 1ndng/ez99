@@ -1,6 +1,7 @@
 // 音樂檔在 assets/music；音效由程式即時合成。
 (() => {
   const BGM = 76 * 240 / 158; // 背景音樂剛好循環在整數小節
+  const LOUD = 1.5; // 音樂節奏第二階段兩首疊在一起時的音量
   let ac, out, songN, songG, moreG, bgm = false, pace = 1, turn = null, noise, on = true;
   try { on = localStorage.getItem('p6-sound') !== '0'; } catch {}
   const init = () => { if (ac) { if (ac.state !== 'running') ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = new A(); out = ac.createGain(); out.gain.value = on ? .5 : 0; out.connect(ac.destination); if (bgm) { bgm = false; Snd.music('bgm'); } } catch { ac = null; } };
@@ -57,8 +58,17 @@
     fade(d = 1) { if (ac && songG) { songG.gain.setValueAtTime(songG.gain.value, ac.currentTime); songG.gain.linearRampToValueAtTime(0, ac.currentTime + d); } },
     // 接在目前的歌後面（無限關）
     async more(s, delay) { const at = ac && ac.currentTime + delay, g = songG; if (ac && g && !await load('beat') && g === songG) playAt(s, Math.max(at, ac.currentTime + .02), g); },
-    // 疊在目前的歌上面再放一首
-    async layer(alt, quick) { if (!ac) return; const mine = turn, s = await load('odd'); if (turn !== mine) return; kill(moreG); const g = moreG = ac.createGain(); g.gain.setValueAtTime(.15, ac.currentTime); g.gain.linearRampToValueAtTime(s ? 1.4 : .95, ac.currentTime + (quick ? .3 : 5)); g.connect(out); if (s) file(s, g, ac.currentTime + .05, [0, s.buf.duration - s.on - .06]); else playAt(alt, ac.currentTime + .1, g); },
+    // 疊在目前的歌上面再放一首；原本那首變調的歌同時變大聲、音高忽高忽低，蓋過疊上來的這首
+    async layer(alt, quick) {
+      if (!ac) return; const mine = turn, s = await load('odd'); if (turn !== mine) return; kill(moreG);
+      const a = ac.currentTime, g = moreG = ac.createGain(), d = quick ? .3 : 5;
+      // 兩首一起放會超過音量上限，用壓縮器擋住，才不會爆音
+      const c = ac.createDynamicsCompressor(), up = ac.createGain(); c.threshold.value = -10; c.knee.value = 6; c.ratio.value = 14; c.attack.value = .002; c.release.value = .15; up.gain.value = LOUD; c.connect(up); up.connect(out);
+      g.gain.setValueAtTime(.15, a); g.gain.linearRampToValueAtTime(s ? 1.4 : .95, a + d); g.connect(c);
+      if (songG) { songG.disconnect(); songG.connect(c); songG.gain.setValueAtTime(songG.gain.value, a); songG.gain.linearRampToValueAtTime(3, a + d); }
+      if (songN) for (const [f, v] of [[.23, .05], [.9, .025]]) { const o = ac.createOscillator(), w = ac.createGain(); o.frequency.value = f; w.gain.setValueAtTime(0, a); w.gain.linearRampToValueAtTime(v, a + d * 2); o.connect(w); w.connect(songN.playbackRate); o.start(); songN.addEventListener('ended', () => o.stop()); }
+      if (s) file(s, g, a + .05, [0, s.buf.duration - s.on - .06]); else playAt(alt, a + .1, g);
+    },
     // 按中星星的聲音：短短一聲沙鈴，不跟歌的旋律打架
     tick() { if (!ac || !on) return; if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * .06, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; } const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noise; f.type = 'highpass'; f.frequency.value = 3500; g.gain.value = .55; n.connect(f); f.connect(g); g.connect(out); n.start(); tone(1760, ac.currentTime, .05, 'sine', .07); },
     stop() { turn = null; songN = null; if (ac) { kill(songG); kill(moreG); } songG = moreG = null; bgm = false; },

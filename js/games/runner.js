@@ -79,10 +79,10 @@ Games.runner = x => {
       if (y > 0 || vy > 0) { vy -= grav * dt; y += vy * dt; if (y <= 0) { y = 0; vy = 0; if (soon > 0) jump(); } }
       soon -= dt; duck = Math.max(duck - dt, low ? .05 : -1); hurt -= dt; mad -= dt;
       if ((next -= dt) < 0) {
-        const hi = Math.random() < .4, k = hi ? 3 : 1 + (Math.random() < .5), h = hi ? P * 1.15 : P * .42, w = hi ? h * .5 : h, top = hi ? ground - P * .68 - h : ground - h;
+        const hi = Math.random() < .4, k = hi ? 3 : 1, /* 地上的只有星星方塊 */ h = hi ? P * 1.15 : P * .42, w = hi ? h * .5 : h, top = hi ? ground - P * .68 - h : ground - h;
         obs.push({ e: x.add(img('runner_ob_' + k, 'ab', `left:0;top:${top}px;width:${w}px;height:${h}px;z-index:2`)), X: W + 20, w, hi });
-        const kk = Math.random() < .75 ? 1 : 1 + Math.ceil(Math.random() * 2), s = P * .3;
-        for (let i = 0; i < (kk === 1 ? 3 : 1); i++) obs.push({ e: x.add(img('runner_item_' + kk, 'ab', `left:0;top:${ground - (hi ? P * .4 : P * 1.35)}px;width:${s}px;height:${s}px`)), X: W + 20 + (i - 1) * s * 1.2 + w / 2, w: s, coin: [0, 50, 150, 300][kk], up: !hi });
+        const n = Math.random() < .75 ? 3 : 1, s = P * .3; // 蒐集的只有愛心，一次三個或一個
+        for (let i = 0; i < n; i++) obs.push({ e: x.add(img('runner_item_2', 'ab', `left:0;top:${ground - (hi ? P * .4 : P * 1.35)}px;width:${s}px;height:${s}px`)), X: W + 20 + (i - 1) * s * 1.2 + w / 2, w: s, coin: 50, up: !hi });
         next = (swapped && !g.glitch && swapT < 5 ? 1.9 : 1.5) - Math.min(time, 50) * .008 + Math.random() * .5;
       }
       // 只算身體中間；障礙物比畫面上的身體窄，擦到邊不算
