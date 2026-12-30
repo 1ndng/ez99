@@ -263,12 +263,13 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 [data-g=beat] .ctl{display:none}[data-g=beat] .stage{margin:8px 10px;background:#1a1030}
 [data-g=beat] .bgp{filter:brightness(.5) saturate(.9);object-position:50% 22%}[data-g=beat] .bgp[data-k=odd]{object-position:50% 15%}
 .lane{position:absolute;top:0;bottom:0;width:calc(100%/6);cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.lane.on{background:linear-gradient(transparent 30%,#ffffff30)}
-.tgt,.nte{position:absolute;width:calc(100%/6);height:min(24cqh,14.5cqw,112px);margin-top:calc(min(24cqh,14.5cqw,112px)/-2);display:flex;justify-content:center;pointer-events:none}
+.tgt,.nte{position:absolute;width:calc(100%/6);height:min(29cqh,16.6cqw,134px);margin-top:calc(min(29cqh,16.6cqw,134px)/-2);display:flex;justify-content:center;pointer-events:none}
 .tgt{left:0;width:100%}.nte{top:0;z-index:3;will-change:transform}.tgt img,.nte img{height:100%;width:auto}.nte img{transform:scale(.88)}
-.tgt img{opacity:.5;transition:transform .08s,opacity .08s}.lane.on .tgt img{opacity:1;transform:scale(.9)}
-.tgt.pop::after{content:"";position:absolute;top:0;height:100%;aspect-ratio:1;border:4px solid #fff;border-radius:50%;animation:pop .35s ease-out both}@keyframes pop{from{transform:scale(.5)}to{transform:scale(1.35);opacity:0}}
+.tgt img{opacity:.45;transition:transform .08s,opacity .08s}.lane.on .tgt img{opacity:1;transform:scale(.9)}
+.tgt.pop img{animation:pop .3s steps(4) both}@keyframes pop{from{transform:scale(1.4);opacity:1}to{transform:none;opacity:.45}}
 [data-g=beat] .judge{pointer-events:none}[data-g=beat] .tag{z-index:5;pointer-events:none;white-space:nowrap}
 .now{position:absolute;z-index:5;top:12px;left:50%;transform:translateX(-50%);display:grid;gap:3px;text-align:center;color:#fff;font-size:15px;white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #000}.now .two{animation:flash .6s steps(2) 4}
 .rdy{position:absolute;inset:0;z-index:6;display:grid;align-content:center;justify-items:center;gap:12px;padding:44px 16px 12px;color:#fff;text-align:center;text-shadow:0 1px 5px #000}.rdy h3{margin:0;font-weight:400;font-size:32px}.rdy p{margin:0;font-size:17px}
 .rdy .go{min-width:190px;min-height:58px;margin-top:8px;border:3px solid #fff;outline:0;border-radius:20px;background:linear-gradient(#e59bff,#9a45d0);box-shadow:0 0 0 2px #6a2a9c,0 5px 0 2px #6a2a9c;color:#fff;font-size:26px;letter-spacing:2px;-webkit-text-stroke:4px #4a1c70;paint-order:stroke fill}.rdy .go:active{transform:translateY(4px);box-shadow:0 0 0 2px #6a2a9c,0 1px 0 2px #6a2a9c}
-.nte i{position:absolute;bottom:50%;left:50%;width:30px;margin-left:-15px;border:3px solid #fff;border-bottom:0;border-radius:15px 15px 0 0;opacity:.8}.nte img{position:relative}.nte.on i{opacity:1;box-shadow:0 0 14px #fff}.nte.on img{transform:scale(1.05)}
+/* 長按的尾巴：跟星星一樣寬，往上漸淡，像流星 */
+.nte i{position:absolute;bottom:59%;left:50%;width:calc(min(29cqh,16.6cqw,134px)*.6286);transform:translateX(-50%);background:linear-gradient(to top,#fff0a0e0,#fff0a080 35%,#fff0a030 70%,#fff0a000)}.nte img{position:relative}.nte.on i{width:calc(min(29cqh,16.6cqw,134px)*.7857);filter:brightness(1.15)}.nte.on img{transform:scale(1.1)}

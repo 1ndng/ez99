@@ -94,8 +94,12 @@
   };
   for (const m in M) for (const f of ['normal', 'stare', 'smile']) G[`avatar_${m}_${f}`] = () => avatar(m, f === 'smile' ? 'made' : f);
   for (const k in icons) G['ui_' + k] = () => small(icons[k]);
-  // 節奏的六色星星
-  ['#ff7fa8', '#ffb066', '#ffe066', '#7de0b8', '#8fc8ff', '#c9a0ff'].forEach((c, i) => G['beat_star_' + (i + 1)] = () => svg(100, 100, `<path d="M50 9L62 36L91 39L69 59L76 88L50 73L24 88L31 59L9 39L38 36Z" fill="${c}" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="M50 9L62 36L91 39L69 59L76 88L50 73L24 88L31 59L9 39L38 36Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><ellipse cx="40" cy="45" rx="8" ry="4.5" transform="rotate(-35 40 45)" fill="#fff" opacity=".85"/>`));
+  // 節奏的星星：點陣、素色、帶一點光暈
+  G.beat_star = () => {
+    const px = ['.......#.......', '......###......', '......###......', '.....#####.....', '###############', '.#############.', '..###########..', '...#########...', '...#########...', '..###########..', '..#####.#####..', '.####.....####.', '.##.........##.'];
+    const d = px.map((r, y) => [...r.matchAll(/#+/g)].map(m => `M${m.index + 3} ${y + 4}h${m[0].length}v1h-${m[0].length}z`).join('')).join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 21 21"><filter id="b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.1"/></filter><path d="${d}" fill="#fff0a0" opacity=".75" filter="url(#b)"/><path d="${d}" fill="#fff0a0" shape-rendering="crispEdges"/></svg>`;
+  };
   for (const k in G) if (/^(pet_food|pet_ball)/.test(k)) { const f = G[k]; G[k] = () => f().replace('</svg>', gloss + '</svg>'); }
   const cache = {}, draw = k => { soft = !HOME.test(k); K = soft ? '#6a3434' : '#2b1238'; return G[k](); };
   window.ART_KEYS = Object.keys(G).sort();

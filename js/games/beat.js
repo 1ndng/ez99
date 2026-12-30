@@ -7,7 +7,7 @@ Games.beat = x => {
   let lv = mode === 'first' && (g.songs || g.glitch) ? 2 : 1;
   x.stage.innerHTML = `<img class="cover bgp" alt="">`;
   const bg = () => { const k = second ? 'odd' : 'level' + lv, e = x.stage.querySelector('.bgp'); e.src = art('beat_' + k); e.dataset.k = k; };
-  const N = 6, COL = ['#ff7fa8', '#ffb066', '#ffe066', '#7de0b8', '#8fc8ff', '#c9a0ff'];
+  const N = 6;
   let hit = () => {}, rel = () => {}, stop, met = () => {}, playing = false;
   const clear = () => x.stage.querySelectorAll('.nte,.lane,.judge,.tag,.rdy,.say,.now').forEach(e => e.remove());
   const kd = e => { const i = '123456'.indexOf(e.key); if (e.key.length === 1 && i >= 0 && !e.repeat) hit(i); }, ku = e => { const i = '123456'.indexOf(e.key); if (e.key.length === 1 && i >= 0) rel(i); };
@@ -25,7 +25,7 @@ Games.beat = x => {
   const play = () => {
     playing = true; clear(); bg();
     const song = Snd.compose(SONG), H = x.H, lineY = H * .8, fall = 1.8, lead = 2.2;
-    const lanes = Array.from({ length: N }, (_, l) => { const e = x.add(`<div class="lane" data-l="${l}" style="left:${l * 100 / N}%"><span class="tgt" style="top:${lineY}px">${img('beat_star_' + (l + 1))}</span></div>`); x.press(e, v => { if (v.pointerId > 0) down.set(v.pointerId, l); hit(l); }); return e; });
+    const lanes = Array.from({ length: N }, (_, l) => { const e = x.add(`<div class="lane" data-l="${l}" style="left:${l * 100 / N}%"><span class="tgt" style="top:${lineY}px">${img('beat_star')}</span></div>`); x.press(e, v => { if (v.pointerId > 0) down.set(v.pointerId, l); hit(l); }); return e; });
     const jd = x.add('<div class="judge" style="top:44%"></div>'), tag = second ? x.add(`<div class="now"><span>♪ ${B.song}</span></div>`) : x.add('<div class="tag" style="top:10px;left:50%;transform:translateX(-50%)"></div>'), pt = x.add('<div class="tag" style="top:10px;right:10px"></div>');
     // 要按的音符：第一關只取正拍、間隔大一點；其他關全部
     let last = -9, lastL = -1, busy = -9, cnt = 0; const notes = [], easy = lv === 1 && !second, long = song.e * 4;
@@ -77,7 +77,7 @@ Games.beat = x => {
       if (joined && !told && n > JOIN + 4) { told = true; x.seen(); }
       for (const o of notes) {
         if (o.done) continue; const d = o.t - n; if (d > fall) break;
-        if (!o.e) o.e = x.add(`<div class="nte" style="left:${o.l * 100 / N}%">${o.dur ? `<i style="height:${lineY / fall * o.dur}px;background:${COL[o.l]}"></i>` : ''}${img('beat_star_' + (o.l + 1))}</div>`);
+        if (!o.e) o.e = x.add(`<div class="nte" style="left:${o.l * 100 / N}%">${o.dur ? `<i style="height:${lineY / fall * o.dur}px"></i>` : ''}${img('beat_star')}</div>`);
         if (o.held) { const r = o.t + o.dur - n; if (r <= 0) { full(o); continue; } o.e.classList.add('on'); o.e.firstChild.style.height = lineY / fall * Math.min(r, o.dur) + 'px'; o.e.style.transform = `translateY(${lineY}px)`; continue; }
         if (d < -.22) { drop(o); miss(); if (over) return false; continue; }
         o.e.style.transform = `translateY(${lineY * (1 - d / fall)}px)`;
