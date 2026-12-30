@@ -195,14 +195,14 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .dist em{position:absolute;top:50%;width:26px;height:26px;margin:-13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M13 2.5l3.2 6.6 7.3 1-5.300 5.100 1.300 7.200L13 19l-6.500 3.400 1.300-7.200L2.500 10.100l7.300-1z' fill='%23fff' stroke='%231a6fbe' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .dist span{-webkit-text-stroke:4px #fff;paint-order:stroke fill}
 [data-g=runner] .c2[hidden]{display:none}[data-g=runner] .ctl::before{content:none}
-/* 蛋糕：粉白遮陽棚、巧克力磚牆、愛心桌布，蛋糕兩旁是綁蝴蝶結的刀叉 */
-#app[data-g=cook]{--aw:min(15cqh,60px);--cw:min(100cqh + 24px,60cqw,520px);background:url(../assets/ui/awning.svg) 0 0/auto min(15vh,60px) repeat-x,url(../assets/ui/hearts.svg) 0 100%/33px 33px repeat-x,linear-gradient(#0000 calc(100% - 66px),#f3bdd3 0 calc(100% - 65px),#0000 0),url(../assets/ui/hearts.svg) 0 calc(100% - 33px)/33px 33px repeat-x,url(../assets/ui/choco.svg) 50% 0/46px 60px}
+/* 蛋糕：粉白遮陽棚、巧克力磚牆、愛心桌布，中間只有蛋糕 */
+#app[data-g=cook]{--aw:min(15cqh,60px);--cw:min(118cqh,60cqw,540px);background:url(../assets/ui/awning.svg) 0 0/auto min(15vh,60px) repeat-x,url(../assets/ui/hearts.svg) 0 100%/33px 33px repeat-x,linear-gradient(#0000 calc(100% - 66px),#f3bdd3 0 calc(100% - 65px),#0000 0),url(../assets/ui/hearts.svg) 0 calc(100% - 33px)/33px 33px repeat-x,url(../assets/ui/choco.svg) 50% 0/46px 60px}
 [data-g=cook] .stage{margin:0;border:0;border-radius:0;box-shadow:none;background:none}
 @keyframes ch{35%{transform:translateY(-7%)}60%{transform:none}80%{transform:translateY(-3%)}}
 @keyframes cp{20%,60%{transform:translateX(-2.5%)}40%,80%{transform:translateX(2.5%)}}
 .veil.yum{align-content:center;gap:0}.yum>img{height:min(58cqh,260px);max-width:94%;margin-bottom:-6px;animation:up .35s ease-out}.yum .win{position:relative;z-index:1}
 @keyframes up{from{transform:translateY(30%);opacity:0}}
-@media(orientation:portrait) and (max-width:600px){#app[data-g=cook]{--cw:min(100vw + 24px,60vh);background-size:auto min(15vw,60px),33px 33px,auto,33px 33px,46px 60px}} /* 直拿時整個畫面轉 90 度 */
+@media(orientation:portrait) and (max-width:600px){#app[data-g=cook]{--cw:min(118vw,60vh);background-size:auto min(15vw,60px),33px 33px,auto,33px 33px,46px 60px}} /* 直拿時整個畫面轉 90 度 */
 .who{position:absolute;left:0;right:0;bottom:-7px;margin:auto;aspect-ratio:771/510;max-width:calc(66cqh*771/510)}.chef{height:100%;transform-origin:45% 100%}.chef img{width:100%;height:100%;display:block}
 .ask,.ans{position:absolute;z-index:4;width:max-content;border:3px solid #f5a6c6;border-radius:16px;background:#fff;box-shadow:0 0 0 2px #fff,0 3px 0 2px #0001;color:#6a3434;font-size:min(5.6cqh,21px);line-height:1.35;text-align:center;animation:pop .2s}
 .ask{left:8px;right:8px;top:min(22cqh,86px);max-width:calc(100% - 16px);margin:auto;padding:7px 18px}
@@ -211,9 +211,9 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .ask::after{left:50%;bottom:100%;margin-left:-10px;background:linear-gradient(#fff,#fff) 50% 100%/12px 3px no-repeat,#f5a6c6}
 .ans::after{right:100%;top:50%;margin:-7px -3px 0 0;transform:rotate(-90deg);background:#f0609c}
 [data-g=cook] .ctl{position:relative;padding:var(--aw) 0 0;border:0;overflow:hidden;display:grid;place-items:center;background:none}
-[data-g=cook] .ctl::before,[data-g=cook] .ctl::after{content:"";position:absolute;inset:auto;left:6px;top:calc(var(--aw) + 8px);width:min(10cqh,40px);height:min(55cqh,220px);background:url(../assets/ui/fork.svg) 50%/contain no-repeat}[data-g=cook] .ctl::after{left:auto;right:6px;background-image:url(../assets/ui/knife.svg)}
-.cake{position:relative;width:min(100% - 84px,100cqh - var(--aw) - 12px);aspect-ratio:1}.cake img{width:100%;height:100%;display:block;pointer-events:none}
-.cake canvas{position:absolute;left:7.5%;top:7.5%;width:85%;height:85%;border-radius:50%;touch-action:none;cursor:crosshair}
+[data-g=cook] .ctl::before{content:none}
+.cake{position:relative;width:min(100% - 8px,(100cqh - var(--aw) - 12px)*1.36);aspect-ratio:934/686;filter:drop-shadow(0 5px 5px #c8467f40)}.cake img{width:100%;height:100%;display:block;pointer-events:none}
+.cake canvas{position:absolute;left:2.5%;top:1.9%;width:95%;height:71.46%;border-radius:50%;touch-action:none;cursor:crosshair}
 [data-g=cook] .ctl button{position:absolute;bottom:8px;min-height:0;width:min(19cqh,72px);height:min(12cqh,42px);padding:0;font-size:min(4.6cqh,17px)}
 [data-g=cook] .ctl [data-r]{left:8px}[data-g=cook] .ctl [data-ok]{right:8px}
 [data-g=cook] :is(.ctl button,.win button,.bk){border:2px solid #f5a6c6;border-radius:99px;color:#c8467f;background:#fff;box-shadow:0 0 0 2px #fff,0 3px 0 2px #f0b3cb}

@@ -10,8 +10,8 @@ Games.cook = x => {
   // ask：上方傳來的要求；ans：成燦自己說的話
   const talk = s => txt => { const e = q(s); e.hidden = true; void e.offsetWidth; e.textContent = txt; e.hidden = !txt; }, ask = talk('.ask'), ans = talk('.ans');
 
-  // 醬料：每一筆是一串 0～1 的座標，畫三層（深色邊、本體、亮光）
-  const CHOCO = ['#43200f', '#6e3718', '#b87a4c'], RED = ['#7d0a0a', '#d3161a', '#ff8d80'], LINE = .047;
+  // 醬料：每一筆是一串座標，以蛋糕上面的寬為 1，高為 RY；畫三層（深色邊、本體、亮光）
+  const CHOCO = ['#43200f', '#6e3718', '#b87a4c'], RED = ['#7d0a0a', '#d3161a', '#ff8d80'], LINE = .034, RY = .5525;
   let lines = [], sos = [], fade = 1, grow = 0, drawing = null, pen = 0, busy = true, odd = 0;
   const layer = (all, col) => [[1, 0], [.74, 0], [.17, -.2]].forEach(([w, off], i) => {
     const S = cv.width, u = LINE * S; p.strokeStyle = p.fillStyle = col[i]; p.lineCap = p.lineJoin = 'round';
@@ -28,18 +28,18 @@ Games.cook = x => {
     if (fade > 0) { p.globalAlpha = fade; layer(lines, CHOCO); p.globalAlpha = 1; }
     if (grow > 0) { let n = Math.floor(grow * sos.reduce((a, l) => a + l.length, 0)); const part = []; for (const l of sos) { if (n <= 0) break; part.push(l.slice(0, n)); n -= l.length; } layer(part, RED); }
   };
-  const size = () => { const s = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)); if (s && s !== cv.width) cv.width = cv.height = s; draw(); };
+  const size = () => { const s = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)); if (s && s !== cv.width) { cv.width = s; cv.height = Math.round(s * RY); } draw(); };
   x.resize = size; size();
 
   // 手機直拿時整個畫面轉了 90 度，座標要跟著換
   const turned = matchMedia('(orientation:portrait) and (max-width:600px)');
-  const at = e => { const r = cv.getBoundingClientRect(); return turned.matches ? [(e.clientY - r.top) / r.height, (r.right - e.clientX) / r.width] : [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  const at = e => { const r = cv.getBoundingClientRect(); return turned.matches ? [(e.clientY - r.top) / r.height, (r.right - e.clientX) / r.height] : [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width]; };
   const add = e => {
-    let [a, b] = at(e); const d = Math.hypot(a - .5, b - .5), max = .5 - LINE / 2; if (d > max) { a = .5 + (a - .5) * max / d; b = .5 + (b - .5) * max / d; }
+    let [a, b] = at(e); const d = Math.hypot((a - .5) / (.5 - LINE / 2), (b - RY / 2) / (RY / 2 - LINE / 2)); if (d > 1) { a = .5 + (a - .5) / d; b = RY / 2 + (b - RY / 2) / d; } // 不會畫到蛋糕外面
     const l = drawing.at(-1); if (!l || Math.hypot(a - l[0], b - l[1]) > .008) { drawing.push([a, b]); draw(); }
   };
   cv.onpointerdown = e => {
-    if (busy || drawing) return; const [a, b] = at(e); if (Math.hypot(a - .5, b - .5) > .5) return;
+    if (busy || drawing) return; const [a, b] = at(e); if (Math.hypot((a - .5) * 2, (b - RY / 2) * 2 / RY) > 1) return;
     e.preventDefault(); Snd.init(); Snd.fx('tap'); try { cv.setPointerCapture(e.pointerId); } catch {}
     pen = e.pointerId; lines.push(drawing = []); add(e);
   };
@@ -57,7 +57,7 @@ Games.cook = x => {
   };
   const haunt = then => {
     busy = true; chef('puzzled'); Snd.fx('off'); let time = 0;
-    if (!second || !odd) sos = letters(.5, .5, .26); else sos = letters(.3 + Math.random() * .4, .28 + Math.random() * .44, .13 + Math.random() * .12, Math.random() * .8 - .4);
+    if (!second || !odd) sos = letters(.5, RY / 2, .27); else sos = letters(.3 + Math.random() * .4, .17 + Math.random() * .21, .11 + Math.random() * .08, Math.random() * .8 - .4);
     const before = second && odd ? red.slice() : []; if (second) { odd++; red.push(...sos); }
     const all = [...before, ...sos], n0 = before.reduce((a, l) => a + l.length, 0), n = all.reduce((a, l) => a + l.length, 0); sos = all;
     x.frame(dt => {
@@ -87,7 +87,7 @@ Games.cook = x => {
   x.press(c('[data-r]'), () => { if (busy) return; Snd.fx('tap'); if (!second) wipe(); });
   x.press(c('[data-ok]'), () => {
     if (busy || second) return;
-    if (ink() < .5) { Snd.fx('bad'); chef('puzzled'); stopAns?.(); ans(C.more); stopAns = x.after(1600, () => ans(C.reply)); return; }
+    if (ink() < .3) { Snd.fx('bad'); chef('puzzled'); stopAns?.(); ans(C.more); stopAns = x.after(1600, () => ans(C.reply)); return; }
     // 不像指定的圖案就不能過關；畫的東西留著，可以補畫或重畫。門檻很低，大概像就會過
     if (Draw(lines, last) < .05) { Snd.fx('bad'); chef('puzzled'); stopAns?.(); ans(t(C.wrong, { pat: C.pat[last] })); stopAns = x.after(2200, () => ans(C.reply)); return; }
     busy = true; drawing = null; stopAns?.();
