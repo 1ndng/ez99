@@ -164,7 +164,7 @@ const Main = (() => {
     const commit = () => {
       const secs = S.secs; S = fresh(true); S.secs = secs; S.thanks = true; save();
       const go = app.querySelector('.go'); go.disabled = true; go.textContent = T.admin.saving;
-      setTimeout(() => { const a = app.querySelector('.ap'); a.innerHTML = T.admin.done.map(x => `<div>${x}</div>`).join('') + `<button class="go">${T.admin.home}</button>`; Snd.fx('ok'); Snd.music('bgm'); /* 工作臺一直沒有音樂，儲存完成才回來 */ a.querySelector('.go').onclick = home; }, 2500);
+      setTimeout(() => { const a = app.querySelector('.ap'); a.innerHTML = T.admin.done.map(x => `<div>${x}</div>`).join('') + `<button class="go">${T.admin.home}</button>`; Snd.fx('ok'); /* 工作臺一直沒有音樂，回到首頁才響起 */ a.querySelector('.go').onclick = home; }, 2500);
     };
     draw();
   }
