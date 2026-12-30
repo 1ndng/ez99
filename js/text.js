@@ -130,7 +130,7 @@ window.T = {
   beat: {
     level: ['新手關', '無限關'], song: 'Behind The Shine', load: '載入中…', go: 'START!', next: 'NEXT',
     how: '星星落到下面的星星上時按下去，<br>有尾巴的要按住，尾巴結束再放開。',
-    other: '月台燈', // 第二階段疊上來的另一首歌
+    other: '？？？', // 第二階段疊上來的另一首歌
     life: '生命',
     perfect: 'PERFECT', good: 'GOOD', miss: 'MISS',
     fail: 'GAME OVER', clear: 'CLEAR!', result: '得分 {n}　最高連擊 {c}',
