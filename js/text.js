@@ -58,7 +58,7 @@ window.T = {
     alert: ['【僅限管理員】偵測到 6 項未授權行為', '【僅限管理員】工作臺權限已開放'],
     adminLink: '工作臺',
     thanks: '謝謝您的維修！因為您，網站才能持續營運。',
-    thanksNews: ['六款小遊戲皆已恢復正常，請放心遊玩。', '六位成員都很期待和你永遠玩在一起！'],
+    thanksNews: ['六款小遊戲皆已恢復正常，請放心遊玩。', '六位成員都很期待和你永遠玩在一起！'], thanksRed: '永遠玩在一起', // thanksRed：上一句裡用紅字的部分
     welcome: 'WELCOME BACK!',
     normal: ['SYSTEM STATUS: NORMAL'],
   },
@@ -129,7 +129,7 @@ window.T = {
     pat: { heart: '愛心', star: '星星', flower: '花', cat: '貓咪', smile: '笑臉', rabbit: '兔子', bow: '蝴蝶結', deer: '小鹿' },
     done: '完成', reset: '重畫', more: '再多畫一點！', wrong: '好像不太像{pat}…',
     good: '看起來好好吃！', clear: '第 {n} 關完成！', next: 'NEXT',
-    odd: '⋯⋯。', rest: '今天先休息吧。',
+    odd: '先這樣。', rest: '今天先休息吧。',
   },
   dress: {
     go: '完成',
@@ -138,7 +138,6 @@ window.T = {
     freeWin: '你把比比打扮得很漂亮！他很開心！',
     // 初次異常：按完成時依序出現；最後一句會不斷重複，直到強制退出
     stay: ['比比不想穿成這樣。', '比比不開心。', '我討厭你。'], hate: '我討厭你',
-    self: '如何？我品味比你好吧？',
   },
   pet: {
     mood: '心情', next: 'NEXT',

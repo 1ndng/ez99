@@ -16,7 +16,7 @@ Games.pet = x => {
     const b = e.target.closest('button'); if (!b || busy) return; const k = b.dataset.k; busy = true;
     // 初次異常：想出門時，前三次只說想出去玩；之後按什麼都扣心情，扣完強制退出
     if (want) {
-      Snd.fx('bad'); if (++asked <= 3) { say(P.want, 1); return x.after(350, () => { busy = false; }); }
+      Snd.fx('bad'); if (++asked <= 3) { say(P.want); return x.after(350, () => { busy = false; }); }
       say(P.out, 1); down();
       return mood > 0 ? x.after(350, () => { busy = false; }) : x.after(1300, () => x.broke());
     }
@@ -27,7 +27,7 @@ Games.pet = x => {
     if (second || !(mood >= MAX || (mode === 'first' && acts >= 5))) x.after(450, () => { busy = false; });
     back?.(); back = x.after(1700, () => {
       if (!auto) show('day'); busy = false; if (second) return;
-      if (mode === 'first' && acts >= 5) { want = true; Snd.stop(); return say(P.want, 1); }
+      if (mode === 'first' && acts >= 5) { want = true; Snd.stop(); return say(P.want); }
       if (mood >= MAX) { busy = true; Snd.fx('ok'); x.after(500, () => x.popup({ title: t(P.day, { n: day }), lines: [P.full], buttons: [[P.next, () => { day++; mood = 3; hud(); say(pick(P.lines.idle)); busy = false; }, 'main'], [T.site.leave, x.home]] })); }
     });
   };

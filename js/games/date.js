@@ -26,7 +26,7 @@ Games.date = x => {
     const again = g.glitch > 0;
     if (odd >= D.odd.length) { ended = true; x.glitch(); if (again) return x.after(500, () => x.broke()); Snd.music('bgm'); return done(); }
     if (!odd) Snd.stop(); // 音樂突然停掉，恢復正常後才回來
-    pic('odd'); line(D.odd[odd], 1); opts(D.oddOpt[Math.floor(odd / 2)], strange); odd++;
+    pic('odd'); line(D.odd[odd], odd >= D.odd.length - 2); /* 只有最後兩句是紅字 */ opts(D.oddOpt[Math.floor(odd / 2)], strange); odd++;
   };
   const step = i => {
     if (mode === 'first' && i >= oddAt()) return strange();

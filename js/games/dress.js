@@ -3,7 +3,7 @@ Games.dress = x => {
   const { T, g, mode } = x, D = T.dress, N = 12, second = mode === 'second';
   const LOOKS = Array.from({ length: N }, (_, i) => i + 1);
   if (!LOOKS.includes(g.look)) g.look = 1;
-  let now = second && g.keep || g.look, no = 0, task = 0, wait = false; // 第二階段會亂跳，只動 now，不影響玩家原本選的
+  let now = second && g.keep || g.look, no = 0, task = 0, wait = false; // 第二階段他自己換，只動 now，不影響玩家原本選的
   x.stage.innerHTML = `<div class="doll">${img('dress_look' + now)}</div><button class="go">${D.go}</button>`;
   x.ctl.innerHTML = `${second ? '' : '<p class="task"></p>'}<div class="closet"><div class="parts">${LOOKS.map(k => `<button data-p="${k}">${img('dress_item' + k)}</button>`).join('')}</div></div>`;
   const q = s => x.stage.querySelector(s);
@@ -12,22 +12,17 @@ Games.dress = x => {
   const pre = LOOKS.map(k => Object.assign(new Image(), { src: art('dress_look' + k) }));
   const move = c => { const e = q('.doll'); e.classList.remove('no', 'yes'); void e.offsetWidth; if (c) e.classList.add(c); };
   const show = (k, mark = k) => { now = k; q('.doll img').src = pre[k - 1].src; x.ctl.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', +b.dataset.p === mark)); };
-  // 第二階段：不管按哪一格，都換成別張
-  const any = (...not) => { const a = LOOKS.filter(k => !not.includes(k)); return a[Math.floor(Math.random() * a.length)]; };
-  const jump = asked => { const k = any(asked, now); show(k, any(asked, k)); Snd.fx('bad'); };
   x.ctl.onclick = e => {
-    const k = +e.target.closest('[data-p]')?.dataset.p; if (!k || wait) return;
-    if (second) { Snd.stop(); /* 衣服開始亂跳，音樂突然停掉 */ g.keep = now; x.save(); jump(k); x.after(140, () => jump(k)); x.after(280, () => jump(k)); return; }
+    const k = +e.target.closest('[data-p]')?.dataset.p; if (!k || wait || second) return;
     Snd.music('bgm'); g.look = k; show(k); Snd.fx('duck'); x.save();
   };
   q('.go').onclick = () => {
-    if (wait) return;
-    if (second) { Snd.stop(); move('no'); Snd.fx('bad'); return x.say(D.self, 'top:58%', 2200).classList.add('redt'); }
+    if (wait || second) return;
     // 前兩個任務有正確答案，穿錯只會搖頭，穿對就換下一個任務
     const want = D.tasks[task].look;
     if (want) { const ok = now === want; move(ok ? 'yes' : 'no'); Snd.fx(ok ? 'ok' : 'bad'); if (ok) { wait = true; x.after(1100, () => { wait = false; move(); ask(task + 1); }); } return; }
     // 第三個任務：第一階段開始異常，怎麼穿都不行，第三次後強制退出
-    if (mode === 'first') { const s = D.stay[no++]; Snd.stop(); /* 音樂突然停掉，再換衣服才回來 */ move('no'); Snd.fx('bad'); x.say(s, 'top:58%', no < D.stay.length ? 1900 : 0).classList.add('redt'); if (no >= D.stay.length) { wait = true; x.after(1300, hate); } return; }
+    if (mode === 'first') { const s = D.stay[no++]; Snd.stop(); /* 音樂突然停掉，再換衣服才回來 */ move('no'); Snd.fx('bad'); x.say(s, 'top:58%', no < D.stay.length ? 1900 : 0).classList.toggle('redt', no >= D.stay.length); /* 只有「我討厭你」是紅字 */ if (no >= D.stay.length) { wait = true; x.after(1300, hate); } return; }
     move('yes'); Snd.fx('ok'); x.popup({ title: T.games.dress, lines: [D.freeWin], buttons: [[T.site.again, () => ask(0), 'main'], [T.site.leave, x.home]] });
   };
   // 「我討厭你」留在同一個對話框裡，字一直增加：框先撐大到和照片差不多，之後字溢出來蓋滿畫面，然後強制退出
@@ -47,7 +42,18 @@ Games.dress = x => {
   };
   x.onLeave = () => { if (second && g.keep) { g.keep = now; x.save(); } if (mode === 'first' && no) { g.broken = true; g.glitch = 1; x.save(); } };
   show(now); ask(0);
-  // 第二階段離開再進來：不用按，衣服也一直自己換
-  const wild = () => { const k = any(now); show(k); Snd.fx('duck'); x.after(450 + Math.random() * 900, wild); };
-  if (second && g.keep) { Snd.stop(); x.after(900, wild); }
+  // 第二階段：按什麼都沒有反應，他只會自己一直換衣服；離開再進來也一樣
+  if (second) {
+    const app = x.stage.parentNode; app.querySelectorAll('.closet,.go').forEach(e => { e.style.pointerEvents = 'none'; });
+    x.stage.onpointerdown = x.ctl.onpointerdown = () => x.seen(); // 按過就算玩過；沒按的話看他換五次也算
+    let n = 0;
+    const wild = () => {
+      if (!n++) Snd.stop(); // 開始自己換，音樂突然停掉
+      const a = LOOKS.filter(k => k !== now); show(a[Math.floor(Math.random() * a.length)]); g.keep = now; x.save(); Snd.fx('duck');
+      if (n === 5) { x.seen(); x.hint(); }
+      x.after(450 + Math.random() * 900, wild);
+    };
+    if (g.keep) Snd.stop();
+    x.after(g.keep ? 900 : 1500, wild);
+  }
 };

@@ -62,7 +62,7 @@ const Main = (() => {
     const hot = H.news.map(x => ({ x, lines: introLines(), small: introWarn() }));
     const odd = !S.loop && (S.phase === 'second' || S.phase === 'admin');
     const recs = IDS.map(i => { const [x, s] = H.recs[i], o = odd && S.g[i].seen; return { x: t(x, { name: T.games[i] }), key: o ? 'odd_' + i : '', lines: [o ? red(H.recsOdd[i]) : s] }; }); // 每款遊戲的推薦，排在最後面
-    if (S.thanks) return [...hot, ...plain(H.thanksNews), ...recs];
+    if (S.thanks) return [...hot, ...plain(H.thanksNews.map(s => s.replace(H.thanksRed, red))), ...recs];
     if (S.loop) return [...hot, ...plain(H.normal), ...recs];
     if (S.phase === 'fix') return [{ x: S.read ? H.adminRead : H.adminUnread, key: 'notice', id: 'notice', go: notice }, ...plain([H.noGames])];
     if (S.phase === 'second') return [...hot, ...plain(H.fixed), ...recs];
@@ -157,7 +157,7 @@ const Main = (() => {
     const draw = (changed = 0) => {
       const id = IDS[n], fin = n >= IDS.length;
       app.innerHTML = `<div class="adm"><div class="aw">${fin ? '' : `<header><span>${T.admin.title}</span><button id="x">×</button></header>`}<div class="ap${fin ? '' : ' two'}">
-      ${fin ? '' : `<div class="av${changed >= 4 ? ' off' : ''}">${img(`avatar_${id}_${changed >= 4 ? 'smile' : 'stare'}`)}</div><div class="mb">${t(T.admin.member, { name: T.names[id] })}</div><p class="lw redt">${changed ? '' : T.admin.last[id]}</p><div class="fs">${F.map((f, i) => { const on = i < 3 ? changed <= i : changed > 3; return `<div class="f"><span>${f}</span><i class="${on ? '' : 'x'}">${on ? T.admin.on : T.admin.off}</i></div>`; }).join('')}</div>`}
+      ${fin ? '' : `<div class="av${changed >= 4 ? ' off' : ''}">${img(`avatar_${id}_${changed >= 4 ? 'smile' : 'stare'}`)}</div><div class="mb">${t(T.admin.member, { name: T.names[id] })}</div><p class="lw">${changed ? '' : T.admin.last[id]}</p><div class="fs">${F.map((f, i) => { const on = i < 3 ? changed <= i : changed > 3; return `<div class="f"><span>${f}</span><i class="${on ? '' : 'x'}">${on ? T.admin.on : T.admin.off}</i></div>`; }).join('')}</div>`}
       <div class="lf">${t(T.admin.left, { n: IDS.length - n - (changed >= 4 ? 1 : 0) })}</div>
       <button class="go">${fin ? T.admin.save : changed >= 4 ? T.admin.nextOne : t(T.admin.apply, { name: T.names[id] })}</button></div></div></div>`;
       if (!fin) app.querySelector('#x').onclick = () => popup({ lines: [T.admin.unsaved], buttons: [[T.admin.stay]] });
