@@ -53,19 +53,15 @@
     const inner = o.behind ? body + back(m) + P(M[m].bang.replace(/^.*/, 'M46 88Q40 18 100 18Q160 18 154 88Q152 130 100 132Q48 130 46 88Z'), c.hair) : g;
     return svg(200, 240, `<g transform="${o.t || ''}">${inner}</g>`);
   };
-  const duck = m => svg(200, 240, `<g transform="translate(0 78)">${E(100, 136, 50, 22, M[m].shirt)}${limb(78, 146, 62, 154, M[m].pants)}${limb(122, 146, 138, 154, M[m].pants)}${back(m)}${head(m, 'flat')}</g>`);
   const avatar = (m, f, bg = 1) => svg(180, 180, (bg ? R(3, 3, 174, 174, 22, M[m].bg) : '') + `<g transform="translate(-10 18)">${back(m)}${P('M58 150Q100 118 142 150V170H58Z', M[m].shirt)}${head(m, f)}</g>`);
   // 半身：300 x 400，各圖層同一畫布
   const grad = (id, a, b) => `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`;
   const full = (w, h, a, b, x) => svg(w, h, grad('g', a, b) + `<rect width="${w}" height="${h}" fill="url(#g)"/>` + x);
   const cloud = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 40Q-24 40-20 20Q-10 2 12 10Q24-14 50-4Q76-12 80 14Q104 14 98 40Z" fill="#fff"/></g>`;
   const star = (x, y, r, f) => `<path transform="translate(${x} ${y}) scale(${r / 10})" d="M0-10L3-3L10-3L4 2L6 9L0 5L-6 9L-4 2L-10-3L-3-3Z" fill="${f}" ${st(2)}/>`;
-  const win = (x, y, w, h, f = '#bdeaff') => R(x, y, w, h, 6, f) + L(`M${x + w / 2} ${y}V${y + h}M${x} ${y + h / 2}H${x + w}`);
   const row = f => Object.keys(M).map((m, i) => `<g transform="translate(${8 + i * 75} ${i % 2 ? 40 : 52}) scale(.44)">${chibi(m, i % 2 ? 'cheer' : 'stand', f === 'made' ? 'made' : i % 3 ? 'happy' : 'smile').replace(/<\/?svg[^>]*>/g, '')}</g>`).join('');
   const small = b => svg(100, 100, b);
-  const gloss = `<g opacity=".7"><ellipse cx="36" cy="40" rx="9" ry="5" transform="rotate(-35 36 40)" fill="#fff"/></g>`;
   const hrt = (x, y, r, f) => `<path transform="translate(${x} ${y}) scale(${r / 10})" d="M0 9Q-13 0-9-6Q-4-11 0-4Q4-11 9-6Q13 0 0 9Z" fill="${f}"/>`;
-  const curtain = (x, y, w, h, f, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)">${P(`M0 0H${w}Q${w * .9} ${h * .5} ${w * .35} ${h * .62}Q${w * .5} ${h * .8} ${w * .45} ${h}H0Z`, f)}${L(`M${w * .3} 6Q${w * .3} ${h * .4} ${w * .12} ${h * .58}M${w * .62} 6Q${w * .6} ${h * .35} ${w * .24} ${h * .58}`, 2)}${R(-2, h * .57, w * .42, 9, 4, '#fff', 2)}</g>`;
   const check = (x, y, w, h, n, a, b) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${a}"/>` + many(Math.ceil(w / n) * Math.ceil(h / n), i => { const q = Math.ceil(w / n), X = i % q, Y = Math.floor(i / q); return (X + Y) % 2 ? `<rect x="${x + X * n}" y="${y + Y * n}" width="${n}" height="${Math.min(n, h - Y * n)}" fill="${b}"/>` : ''; });
   const icons = { board: P('M20 40L62 22V74L20 58Z', '#ff8b1f') + L('M72 36Q82 48 72 62'), rank: R(16, 52, 20, 32, 3, '#bdeaff') + R(40, 28, 20, 56, 3, '#ffe45c') + R(64, 42, 20, 42, 3, '#ffc2dc'), heart: P('M50 84Q8 54 20 30Q36 14 50 34Q64 14 80 30Q92 54 50 84Z', '#ff5d8f'), star: star(50, 52, 38, '#ffe45c') };
   const G = {
@@ -83,14 +79,6 @@
     // 對話
     // 餐廳
     // 打扮
-    // 寵物
-    pet_room: () => svg(480, 700, `<rect width="480" height="700" fill="#ffb38a"/>` + many(12, i => `<rect x="${i * 40}" width="14" height="480" fill="#ffc39f"/>`) + `<rect y="462" width="480" height="18" fill="#ff8a6a"/><rect y="480" width="480" height="220" fill="#f7c98b"/>` + many(5, i => L(`M0 ${520 + i * 40}H480`, 2, '#dfa15f')) + many(10, i => L(`M${(i * 107) % 480} ${480 + (i % 5) * 40}v40`, 2, '#dfa15f')) + win(170, 170, 150, 150) + curtain(158, 158, 58, 176, '#ffd84a') + curtain(332, 158, 58, 176, '#ffd84a', 1) + R(350, 330, 112, 150, 8, '#fff2c9') + L('M350 380H462M350 430H462') + many(5, i => R(360 + i * 18, 340 + i % 2 * 6, 14, 40 - i % 2 * 6, 2, ['#ff7fae', '#8ed0ff', '#b6e8a5', '#ffd84a', '#c9a8ff'][i], 2)) + C(406, 405, 5, '#a8623a') + C(406, 455, 5, '#a8623a') + R(-20, 340, 24, 190, 8, '#a8623a') + P('M-10 400Q70 380 128 402V520H-10Z', '#ff9cc2') + many(6, i => C(18 + i % 3 * 42, 430 + (i > 2) * 44, 17, '#ffb9d6', 2)) + P('M-6 372Q30 350 70 372Q78 400 60 408Q24 416-6 404Z', '#fff') + E(250, 602, 190, 58, '#ff8fb8') + E(250, 598, 160, 44, '#ffc4db', 0) + many(5, i => hrt(150 + i * 50, 600 + i % 2 * 12, 8, '#fff'))),
-    pet_inside: () => svg(480, 700, `<rect width="480" height="700" fill="#ff9cc2"/>` + many(60, i => hrt(24 + i % 8 * 62 + (Math.floor(i / 8) % 2) * 31, 20 + Math.floor(i / 8) * 90, 8, '#ffb9d6')) + R(24, 24, 432, 560, 60, '#fff') + R(40, 40, 400, 528, 48, '#a9dcff') + L('M80 96Q90 76 120 70', 10, '#fff') + many(3, i => C(180 + i * 60, 640, 20, ['#ffe45c', '#fff', '#8ed0ff'][i]))),
-    pet_idle_1: () => chibi('pet', 'stand', 'normal'), pet_idle_2: () => chibi('pet', 'stand', 'smile', { t: 'translate(0 5)' }), pet_eat_1: () => chibi('pet', 'hold', 'wow', { extra: `<g transform="translate(74 104) scale(.52)">${P('M50 10L88 84H12Z', '#fff')}${R(34, 58, 32, 26, 2, '#2b3a2b')}</g>` }), pet_eat_2: () => chibi('pet', 'hold', 'happy', { extra: `<g transform="translate(82 122) scale(.36)">${P('M50 10L88 84H12Z', '#fff')}${R(34, 58, 32, 26, 2, '#2b3a2b')}</g>` }),
-    pet_bath_1: () => chibi('pet', 'stand', 'happy', { extra: many(9, i => C(52 + i * 12, 26 + (i % 3) * 9, 13, '#fff', 3)) + many(5, i => C(60 + i * 20, 168 + (i % 2) * 14, 13, '#fff', 3)) }), pet_bath_2: () => chibi('pet', 'cheer', 'shy', { extra: many(9, i => C(52 + i * 12, 20 + ((i + 1) % 3) * 9, 13, '#e8f8ff', 3)) + many(5, i => C(60 + i * 20, 176 - (i % 2) * 14, 13, '#fff', 3)) }),
-    pet_happy_1: () => chibi('pet', 'cheer', 'happy'), pet_happy_2: () => chibi('pet', 'jump', 'happy', { t: 'translate(0 -8)' }), pet_play_1: () => chibi('pet', 'run1', 'smile', { extra: C(166, 176, 17, '#ff5d8f') }), pet_play_2: () => chibi('pet', 'jump', 'happy', { extra: C(160, 60, 17, '#ff5d8f') }), pet_want_1: () => chibi('pet', 'stand', 'normal', { behind: 1 }), pet_want_2: () => chibi('pet', 'stand', 'sad'),
-    pet_look: () => avatar('pet', 'smile', 0), pet_look_feed: () => avatar('pet', 'happy', 0), pet_look_bath: () => avatar('pet', 'made', 0), pet_look_play: () => avatar('pet', 'proud', 0),
-    pet_food: () => small(P('M50 12L90 86H10Z', '#fff') + R(34, 60, 32, 26, 2, '#2b3a2b')), pet_bubble: () => small(C(40, 56, 26, '#e8f8ff') + C(70, 38, 18, '#fff') + C(72, 74, 13, '#fff')), pet_ball: () => small(C(50, 50, 36, '#ff5d8f') + L('M20 36Q50 58 80 36', 5, '#fff')),
   };
   for (const m in M) for (const f of ['normal', 'stare', 'smile']) G[`avatar_${m}_${f}`] = () => avatar(m, f === 'smile' ? 'made' : f);
   for (const k in icons) G['ui_' + k] = () => small(icons[k]);
@@ -100,7 +88,10 @@
     const d = px.map((r, y) => [...r.matchAll(/#+/g)].map(m => `M${m.index + 3} ${y + 4}h${m[0].length}v1h-${m[0].length}z`).join('')).join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 21 21"><filter id="b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.1"/></filter><path d="${d}" fill="#fff0a0" opacity=".75" filter="url(#b)"/><path d="${d}" fill="#fff0a0" shape-rendering="crispEdges"/></svg>`;
   };
-  for (const k in G) if (/^(pet_food|pet_ball)/.test(k)) { const f = G[k]; G[k] = () => f().replace('</svg>', gloss + '</svg>'); }
+  // 寵物的三個按鈕
+  G.pet_i_feed = () => small(P('M50 12L90 86H10Z', '#fff') + R(34, 60, 32, 26, 2, '#2b3a2b'));
+  G.pet_i_wash = () => small(`<g transform="rotate(-35 50 50)">${R(6, 46, 88, 13, 6, '#8fd4ff') + R(60, 28, 30, 18, 4, '#fff') + L('M68 30V44M75 30V44M82 30V44', 2.5)}</g>` + C(24, 28, 9, '#e8f8ff', 3) + C(40, 16, 6, '#fff', 3));
+  G.pet_i_sleep = () => small(P('M58 12Q24 18 22 52Q24 86 58 88Q74 88 84 76Q48 74 46 46Q46 26 58 12Z', '#ffe45c') + L('M64 30H82L64 50H82', 5));
   const cache = {}, draw = k => { soft = !HOME.test(k); K = soft ? '#6a3434' : '#2b1238'; return G[k](); };
   window.ART_KEYS = Object.keys(G).sort();
   window.art = k => cache[k] ||= (window.ASSET_FILES?.[k]) || (G[k] ? 'data:image/svg+xml,' + encodeURIComponent(draw(k)) : (console.warn('缺少圖片', k), ''));

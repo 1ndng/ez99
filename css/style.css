@@ -74,8 +74,6 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .talk{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border:1px solid var(--ink);padding:18px 14px 12px;min-height:104px;z-index:5}
 .talk b{position:absolute;top:-17px;left:10px;font-weight:400;background:#336699;color:#fff;border:1px solid var(--ink);padding:0 10px}
 /* 餐廳 */
-.meter{height:12px;border:1px solid var(--ink);background:#fff}.meter i{display:block;height:100%;background:#3a6ea5}
-.ingb{padding:4px;font-size:14px;display:grid;justify-items:center}.ingb img{width:36px;height:36px}
 /* 打扮 */
 .tabs button{min-height:44px;padding:4px}.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.opts button{min-height:48px;font-size:15px;padding:4px}
 /* 寵物 */
@@ -135,22 +133,10 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 [data-g] .ctl .big{border-radius:24px;border-width:3px;color:var(--deep)}
 [data-g] .tag{border:2px solid var(--ac);border-radius:12px;color:var(--deep)}
 [data-g] .say{border:2px solid var(--ink);border-radius:22px;padding:9px 18px;box-shadow:0 3px 0 #6a343430}
-[data-g] .meter{border:2px solid var(--ink);border-radius:8px;overflow:hidden}[data-g] .meter i{background:linear-gradient(#8df0a0,#34c25c)}
 /* 成燦：木頭層架 */
 /* 元彬 */
 [data-g] .ctl .tabs button{min-height:40px;border-radius:18px;background:#fff8e0}
 [data-g] .ctl .tabs button.on{background:var(--deep);color:#fff3cc;box-shadow:none;transform:none}
-/* 炤熙：大頭照＋格子狀態 */
-[data-g=pet] .stats{top:0;left:0;right:0;background:var(--pat) var(--base);border:0;border-bottom:3px solid var(--deep);padding:8px 10px;grid-template-columns:auto 1fr;gap:10px;align-items:center}
-[data-g=pet] .stats .row:only-child{grid-column:1/-1}
-[data-g=pet] .stats div{display:block}
-[data-g=pet] .face{width:78px;text-align:center;font-size:13px}
-[data-g=pet] .face img{width:78px;height:74px;object-fit:cover;object-position:50% 40%;border:3px solid #fff;box-shadow:0 0 0 2px var(--deep);background:repeating-linear-gradient(90deg,#0002 0 3px,transparent 3px 12px),repeating-linear-gradient(0deg,#0002 0 3px,transparent 3px 12px),#d8324f}
-[data-g=pet] .face span{display:block;margin-top:5px;background:var(--deep);color:#fff;border-radius:8px}
-[data-g=pet] .stats .rows{display:grid;grid-template-columns:1fr;gap:4px}
-[data-g=pet] .row b{font-weight:400;font-size:13px;line-height:1.35;display:inline-block;background:var(--deep);color:#fff;border-radius:8px;padding:0 9px}
-[data-g=pet] .pips{display:grid;grid-template-columns:repeat(10,1fr);align-items:center;justify-items:center;height:17px;border-bottom:5px solid var(--deep);border-radius:3px}
-[data-g=pet] .pips img{width:17px;height:17px;margin-bottom:2px}[data-g=pet] .pips i{width:6px;height:6px;border-radius:50%;background:#8a7a80;border:1px solid var(--deep)}
 /* ===== 遊戲橫屏排法：左邊畫面，右邊操作 ===== */
 #app[data-g]{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) var(--cw,250px)}
 [data-g] .stage{margin:8px 6px 8px 10px}
@@ -158,19 +144,12 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 [data-g] .ctl::before{right:auto;bottom:0;width:12px;height:auto;background:radial-gradient(circle at 0 10px,#fff 8.5px,var(--ac) 9px 10.5px,transparent 11px) 0 0/12px 20px repeat-y}
 [data-g=beat] :is(.ctl,.c2,.c4){display:contents}
 /* 餐廳 */
-/* 寵物：狀態放畫面左側 */
-[data-g=pet] .stats:has(.face){right:auto;bottom:0;width:176px;grid-template-columns:1fr;align-content:center;justify-items:center;border-bottom:0;border-right:3px solid var(--deep);gap:8px}
-[data-g=pet] .stats .rows{width:100%}
-[data-g=pet] .stats:has(.face)~.me{left:calc(50% + 88px)!important;height:62%!important;bottom:8%!important}
-[data-g=date] .ctl button,[data-g=pet] .ctl>button{min-height:54px}
-[data-g=date] .pic{opacity:0;transition:opacity .45s,transform .5s;transform-origin:52% 32%}[data-g=date] .pic.on{opacity:1}
-[data-g=pet] .c3{grid-template-columns:1fr;gap:12px}[data-g=pet] .ingb{display:flex;align-items:center;justify-content:center;gap:14px;min-height:62px;font-size:17px}[data-g=pet] .ingb img{width:44px;height:44px}
+[data-g=date] .ctl button{min-height:54px}
+.pic{opacity:0;transition:opacity .45s,transform .5s;transform-origin:52% 32%}.pic.on{opacity:1}
 @container (max-height:350px){.game b{font-size:12px}}
 @container (max-width:640px){.game b,.box .lk{font-size:12px}.grid{gap:8px}.home{column-gap:10px}}
 .game .cap{white-space:nowrap}
-[data-g=pet] .stats:has(.face)~.say{left:calc(50% + 88px)}
-@container (max-width:640px){.game .cap{gap:4px}.game .cap::before,.game .cap::after{width:10px;height:10px;background-size:100%}
-[data-g=pet] .stats:has(.face){width:136px}[data-g=pet] .stats:has(.face)~.me,[data-g=pet] .stats:has(.face)~.say{left:calc(50% + 68px)!important}[data-g=pet] .pips img{width:12px;height:12px}[data-g=pet] .say{font-size:14px;padding:6px 10px}}
+@container (max-width:640px){.game .cap{gap:4px}.game .cap::before,.game .cap::after{width:10px;height:10px;background-size:100%}}
 @container (max-height:340px){.adm{padding:4px}.ap{padding:10px}.aw header button{min-height:34px}}
 /* 換裝：左邊是 3:4 照片，右邊 12 格沒有頭的 1:1 照片 */
 #app[data-g=dress]{--cw:min(58cqw,540px)}
@@ -189,9 +168,6 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 [data-g=dress] .parts button{aspect-ratio:1;min-height:0;min-width:0;padding:0;overflow:hidden;border-radius:10px;outline:0;border:3px solid #fff;background:#fff;box-shadow:0 0 0 2px #f3a3c4;transform:none}
 .parts img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
 [data-g=dress] .parts button.on{border-color:#ff6fa5;box-shadow:0 0 0 3px var(--deep)}
-/* 讓出 BACK 的位置 */
-[data-g=pet] .stats:not(:has(.face)){padding-left:112px}
-[data-g=pet] .stats:has(.face){padding-top:50px}
 /* 跑酷：畫面全寬，圓形按鈕疊在左右下角 */
 #app[data-g=runner]{grid-template-columns:minmax(0,1fr)}
 [data-g=runner] .stage{margin:8px}
@@ -289,3 +265,17 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .hp .gone{filter:brightness(0) invert(.45) sepia(1) saturate(14) hue-rotate(-45deg);animation:gone .7s steps(6) both}@keyframes gone{35%{transform:scale(1.9);opacity:1}to{transform:translateY(34px) scale(1.2);opacity:0}}
 .hp.ouch{animation:ouch .4s steps(4)}@keyframes ouch{25%{margin-left:-9px}50%{margin-left:9px}75%{margin-left:-5px}}
 [data-g=beat] .judge{-webkit-text-stroke:0;text-shadow:0 0 12px #fff0a0c0,0 1px 3px #000}
+/* 炤熙：左邊 1:1 照片，右邊對話、心情、按鈕 */
+#app[data-g=pet]{--cw:calc(min(100cqw,960px) - min(100cqh,480px))}
+@media(orientation:portrait) and (max-width:600px){#app[data-g=pet]{--cw:calc(100cqh - 100cqw)}} /* 直拿時整個畫面轉 90 度 */
+[data-g=pet] .pic{transition:opacity .25s}
+[data-g=pet] .ctl{gap:min(5cqh,20px);padding:10px 14px 10px 26px}
+.psay{position:relative;min-height:min(20cqh,76px);display:grid;place-items:center;padding:8px 14px;background:#fff;color:#5a2c2c;border:3px solid var(--deep);border-radius:22px;font-size:19px;text-align:center}
+.psay::before{content:"";position:absolute;left:-11px;top:50%;width:16px;height:16px;margin-top:-8px;background:#fff;border:3px solid var(--deep);border-top:0;border-right:0;transform:rotate(45deg)}
+.psay.in{animation:psay .25s steps(3)}@keyframes psay{from{transform:scale(.92)}}
+.mood{display:grid;gap:5px}.mood b{justify-self:start;font-weight:400;font-size:15px;line-height:1.4;background:var(--deep);color:#fff;border-radius:9px;padding:1px 12px}
+.mood span{display:grid;grid-template-columns:repeat(10,1fr);padding:5px 6px;background:#fff;border:3px solid var(--deep);border-radius:12px}
+.mood i{position:relative;aspect-ratio:1}.mood img{position:absolute;inset:0;width:100%;height:100%}.mood .no img:first-child{filter:grayscale(1) brightness(1.5);opacity:.35}
+.mood .gone{animation:gone .7s steps(6) both}.mood.ouch{animation:ouch .4s steps(4)}
+[data-g=pet] .c3{gap:10px}[data-g=pet] .c3 button{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;min-height:min(32cqh,122px);padding:6px 2px;font-size:17px}[data-g=pet] .c3 img{width:min(13cqh,52px);height:min(13cqh,52px)}
+@container (max-width:640px){.psay{font-size:16px}[data-g=pet] .c3{gap:6px}[data-g=pet] .c3 button{font-size:14px}}
