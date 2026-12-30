@@ -128,9 +128,10 @@ window.T = {
     act: { feed: '他餵你吃了一口。', bath: '他幫你搓了好多泡泡。', play: '他把你轉了一圈。' },
   },
   beat: {
-    pick: '選一首歌', songs: ['汽水星期天', '月台燈', '跑向操場'], stars: ['簡單', '普通', '困難'],
-    how: '音符碰到黃線時，按下對應的按鈕。',
-    life: '生命', chosen: '你選的：{name}',
+    level: '第 {n} 關', song: '汽水星期天', go: 'START!', next: 'NEXT',
+    how: '星星落到下面的星星上時按下去，<br>有尾巴的要按住，尾巴結束再放開。',
+    other: '月台燈', // 第二階段疊上來的另一首歌
+    life: '生命',
     perfect: 'PERFECT', good: 'GOOD', miss: 'MISS',
     fail: 'GAME OVER', clear: 'CLEAR!', result: '得分 {n}　最高連擊 {c}',
     more: '你還想聽什麼？',

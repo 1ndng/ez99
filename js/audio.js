@@ -1,6 +1,6 @@
 // 音樂與音效全部由程式即時合成，沒有使用任何現成歌曲。
 (() => {
-  let ac, out, songG, bgm, timer, on = true;
+  let ac, out, songG, moreG, bgm, timer, on = true;
   try { on = localStorage.getItem('p6-sound') !== '0'; } catch {}
   const init = () => { if (ac) { if (ac.state === 'suspended') ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = new A(); out = ac.createGain(); out.gain.value = on ? .5 : 0; out.connect(ac.destination); } catch { ac = null; } };
   const tone = (f, at, d, type = 'triangle', v = .2, to = out) => { if (!ac || !to) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .012); g.gain.exponentialRampToValueAtTime(.001, at + d); o.connect(g); g.connect(to); o.start(at); o.stop(at + d + .03); };
@@ -29,7 +29,16 @@
       let at = ac.currentTime + .1; const go = () => { if (songG !== g) return; if (ac.currentTime > at - 1) { at = Math.max(at, ac.currentTime + .05); playAt(s, at, g, name === 'quiet' || name === 'date'); at += s.len; } }; go(); timer = setInterval(go, 400);
     },
     song(s, delay, soft) { this.stop(); if (!ac) return; const g = songG = ac.createGain(); g.gain.value = .8; g.connect(out); playAt(s, ac.currentTime + delay, g, soft); },
-    stop() { clearInterval(timer); if (ac) kill(songG); songG = null; bgm = null; },
+    // 疊在目前的歌上面再放一首
+    layer(s) { if (!ac) return; kill(moreG); const g = moreG = ac.createGain(); g.gain.setValueAtTime(.15, ac.currentTime); g.gain.linearRampToValueAtTime(.95, ac.currentTime + 5); g.connect(out); playAt(s, ac.currentTime + .1, g); },
+    // 按中星星的聲音；d 是長按的秒數，回傳的函式可以提早停掉
+    note(n, d = 0) {
+      if (!ac || !on) return; const at = ac.currentTime, g = ac.createGain(); g.connect(out);
+      tone(hz(n), at, d ? d + 1.2 : .5, 'triangle', .26, g); tone(hz(n + 12), at, .22, 'sine', .1, g);
+      if (d) { g.gain.setValueAtTime(1, at + d); g.gain.linearRampToValueAtTime(0, at + d + .15); }
+      return () => { const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(1, t); g.gain.linearRampToValueAtTime(0, t + .06); };
+    },
+    stop() { clearInterval(timer); if (ac) { kill(songG); kill(moreG); } songG = moreG = null; bgm = null; },
     fx(k) { if (!ac || !on) return; const t = ac.currentTime, q = (a, d = .09, ty = 'square', v = .08) => a.forEach((f, i) => tone(f, t + i * d * .7, d, ty, v));
       ({ tap: () => q([660], .06), jump: () => q([392, 587], .09), duck: () => q([330, 247], .08), coin: () => q([988, 1319], .08), hit: () => q([140, 90], .16, 'sawtooth', .12), ok: () => q([523, 659, 784, 1047], .14, 'triangle', .16), bad: () => q([233, 196], .18, 'square', .07), hitnote: () => q([1175], .05, 'sine', .1), miss: () => q([110], .08, 'square', .05), off: () => q([392, 262, 131], .2, 'sine', .16) })[k]?.(); },
   };

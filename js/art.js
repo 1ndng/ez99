@@ -91,17 +91,11 @@
     pet_happy_1: () => chibi('pet', 'cheer', 'happy'), pet_happy_2: () => chibi('pet', 'jump', 'happy', { t: 'translate(0 -8)' }), pet_play_1: () => chibi('pet', 'run1', 'smile', { extra: C(166, 176, 17, '#ff5d8f') }), pet_play_2: () => chibi('pet', 'jump', 'happy', { extra: C(160, 60, 17, '#ff5d8f') }), pet_want_1: () => chibi('pet', 'stand', 'normal', { behind: 1 }), pet_want_2: () => chibi('pet', 'stand', 'sad'),
     pet_look: () => avatar('pet', 'smile', 0), pet_look_feed: () => avatar('pet', 'happy', 0), pet_look_bath: () => avatar('pet', 'made', 0), pet_look_play: () => avatar('pet', 'proud', 0),
     pet_food: () => small(P('M50 12L90 86H10Z', '#fff') + R(34, 60, 32, 26, 2, '#2b3a2b')), pet_bubble: () => small(C(40, 56, 26, '#e8f8ff') + C(70, 38, 18, '#fff') + C(72, 74, 13, '#fff')), pet_ball: () => small(C(50, 50, 36, '#ff5d8f') + L('M20 36Q50 58 80 36', 5, '#fff')),
-    // 節奏
-    beat_bg: () => full(480, 700, '#43207e', '#c354b8', many(30, i => i % 3 ? C((i * 83) % 480, (i * 47) % 420, 2 + i % 3, '#fff', 0) : hrt((i * 83) % 480, (i * 47) % 420, 7, '#ff9ce0')) + `<path d="M80 0L0 420H190ZM400 0L290 420H480Z" fill="#fff" opacity=".16"/>` + many(8, i => P(`M${i * 62 - 6} -4h62v34q-31 28-62 0z`, i % 2 ? '#ff7fc4' : '#e8439a')) + `<rect y="262" width="480" height="440" fill="#5a2a96"/>` + many(16, i => C(18 + i * 30, 262, 7, i % 2 ? '#ffe45c' : '#fff', 2))),
-    beat_miss: () => chibi('beat', 'stand', 'wow'), beat_done: () => chibi('beat', 'cheer', 'happy'), beat_confused: () => chibi('beat', 'hold', 'sad'), beat_ask: () => chibi('beat', 'stand', 'shy'),
   };
   for (const m in M) for (const f of ['normal', 'stare', 'smile']) G[`avatar_${m}_${f}`] = () => avatar(m, f === 'smile' ? 'made' : f);
-  const keys = x => R(20, 178, 160, 30, 6, '#fff') + many(7, i => L(`M${42 + i * 20} 180V206`, 3)) + x;
-  [['work1', 'smile'], ['work2', 'happy'], ['hold', 'smile'], ['work1', 'happy']].forEach(([p, f], i) => G['beat_play_' + (i + 1)] = () => chibi('beat', p, f, { extra: keys('') }));
-  ['work1', 'work2'].forEach((p, i) => G['beat_own_' + (i + 1)] = () => chibi('beat', p, i ? 'shy' : 'sleep', { extra: keys('') + star(30, 40, 9, '#ffe45c') }));
-  ['#ffc46b', '#6f8be0', '#ff7d92'].forEach((c, i) => G['beat_cover_' + (i + 1)] = () => svg(120, 120, R(3, 3, 114, 114, 12, c) + [C(60, 60, 28, '#fff') + C(60, 60, 8, c), R(52, 30, 16, 70, 4, '#fff') + C(60, 30, 16, '#ffe45c'), P('M20 92Q60 30 100 92Z', '#fff') + star(60, 36, 12, '#ffe45c')][i]));
   for (const k in icons) G['ui_' + k] = () => small(icons[k]);
-  for (let i = 0; i < 4; i++) G['beat_note_' + (i + 1)] = () => svg(120, 60, R(4, 6, 112, 48, 24, ['#ff5d8f', '#ffe45c', '#7de0b8', '#8fd4ff'][i]) + L('M26 22H60', 6, '#fff'));
+  // 節奏的六色星星
+  ['#ff7fa8', '#ffb066', '#ffe066', '#7de0b8', '#8fc8ff', '#c9a0ff'].forEach((c, i) => G['beat_star_' + (i + 1)] = () => svg(100, 100, `<path d="M50 9L62 36L91 39L69 59L76 88L50 73L24 88L31 59L9 39L38 36Z" fill="${c}" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="M50 9L62 36L91 39L69 59L76 88L50 73L24 88L31 59L9 39L38 36Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><ellipse cx="40" cy="45" rx="8" ry="4.5" transform="rotate(-35 40 45)" fill="#fff" opacity=".85"/>`));
   for (const k in G) if (/^(pet_food|pet_ball)/.test(k)) { const f = G[k]; G[k] = () => f().replace('</svg>', gloss + '</svg>'); }
   const cache = {}, draw = k => { soft = !HOME.test(k); K = soft ? '#6a3434' : '#2b1238'; return G[k](); };
   window.ART_KEYS = Object.keys(G).sort();
