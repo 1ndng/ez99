@@ -35,6 +35,7 @@ const Main = (() => {
   try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.v === 1) S = { vis: {}, ...o }; } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
   const t = (s, v = {}) => s.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);
+  const red = s => `<span class="redt">${s}</span>`; // 異常文字
   const pick = a => a[Math.floor(Math.random() * a.length)];
   let cur = null;
   setInterval(() => { if (!document.hidden) { S.secs += 5; if (S.secs % 30 === 0) save(); } }, 5000);
@@ -60,7 +61,7 @@ const Main = (() => {
     // 「網站火熱開放中！」一直都在，點開是遊玩說明的內文；只有全部維修中的時候沒有
     const hot = H.news.map(x => ({ x, lines: introLines(), small: introWarn() }));
     const odd = !S.loop && (S.phase === 'second' || S.phase === 'admin');
-    const recs = IDS.map(i => { const [x, s] = H.recs[i], o = odd && S.g[i].seen; return { x: t(x, { name: T.games[i] }), key: o ? 'odd_' + i : '', lines: [o ? H.recsOdd[i] : s] }; }); // 每款遊戲的推薦，排在最後面
+    const recs = IDS.map(i => { const [x, s] = H.recs[i], o = odd && S.g[i].seen; return { x: t(x, { name: T.games[i] }), key: o ? 'odd_' + i : '', lines: [o ? red(H.recsOdd[i]) : s] }; }); // 每款遊戲的推薦，排在最後面
     if (S.thanks) return [...hot, ...plain(H.thanksNews), ...recs];
     if (S.loop) return [...hot, ...plain(H.normal), ...recs];
     if (S.phase === 'fix') return [{ x: S.read ? H.adminRead : H.adminUnread, key: 'notice', id: 'notice', go: notice }, ...plain([H.noGames])];
@@ -98,7 +99,7 @@ const Main = (() => {
   // 維修後到按下 SAVE 之前，背景音樂慢 3%
   const slow = () => !S.loop && (S.phase === 'second' || S.phase === 'admin') ? .97 : 1;
   const repairBox = i => popup({ title: T.repair.title, lines: [t(T.repair.body, { name: T.games[i] })], buttons: [[T.site.ok]] });
-  const notice = () => { const no = S.no || 0; S.read = true; save(); popup({ title: T.notice.title, lines: [...T.notice.lines.slice(0, -1), ...Array.from({ length: no }, (_, i) => t(T.notice.refused, { n: i + 1 })), T.notice.lines.at(-1)], buttons: [[T.notice.yes, repairAll, 'main'], ...(no < 2 ? [[T.notice.no, () => { S.no = no + 1; home(); }]] : [])] }); };
+  const notice = () => { const no = S.no || 0; S.read = true; save(); popup({ title: T.notice.title, lines: [...T.notice.lines.slice(0, -1), ...Array.from({ length: no }, (_, i) => red(t(T.notice.refused, { n: i + 1 }))), T.notice.lines.at(-1)], buttons: [[T.notice.yes, repairAll, 'main'], ...(no < 2 ? [[T.notice.no, () => { S.no = no + 1; home(); }]] : [])] }); };
   // 進行維修：音樂停住一秒，這一秒內六款一個接一個從維修中變回正常
   const repairAll = () => {
     S.phase = 'second'; S.vis = {}; save(); Snd.pace(slow()); Snd.stall(1);
@@ -156,7 +157,7 @@ const Main = (() => {
     const draw = (changed = 0) => {
       const id = IDS[n], fin = n >= IDS.length;
       app.innerHTML = `<div class="adm"><div class="aw">${fin ? '' : `<header><span>${T.admin.title}</span><button id="x">×</button></header>`}<div class="ap${fin ? '' : ' two'}">
-      ${fin ? '' : `<div class="av${changed >= 4 ? ' off' : ''}">${img(`avatar_${id}_${changed >= 4 ? 'smile' : 'stare'}`)}</div><div class="mb">${t(T.admin.member, { name: T.names[id] })}</div><p class="lw">${changed ? '' : T.admin.last[id]}</p><div class="fs">${F.map((f, i) => { const on = i < 3 ? changed <= i : changed > 3; return `<div class="f"><span>${f}</span><i class="${on ? '' : 'x'}">${on ? T.admin.on : T.admin.off}</i></div>`; }).join('')}</div>`}
+      ${fin ? '' : `<div class="av${changed >= 4 ? ' off' : ''}">${img(`avatar_${id}_${changed >= 4 ? 'smile' : 'stare'}`)}</div><div class="mb">${t(T.admin.member, { name: T.names[id] })}</div><p class="lw redt">${changed ? '' : T.admin.last[id]}</p><div class="fs">${F.map((f, i) => { const on = i < 3 ? changed <= i : changed > 3; return `<div class="f"><span>${f}</span><i class="${on ? '' : 'x'}">${on ? T.admin.on : T.admin.off}</i></div>`; }).join('')}</div>`}
       <div class="lf">${t(T.admin.left, { n: IDS.length - n - (changed >= 4 ? 1 : 0) })}</div>
       <button class="go">${fin ? T.admin.save : changed >= 4 ? T.admin.nextOne : t(T.admin.apply, { name: T.names[id] })}</button></div></div></div>`;
       if (!fin) app.querySelector('#x').onclick = () => popup({ lines: [T.admin.unsaved], buttons: [[T.admin.stay]] });

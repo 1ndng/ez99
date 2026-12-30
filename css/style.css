@@ -68,6 +68,8 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .ab{position:absolute}.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tag{position:absolute;background:#fff;border:1px solid var(--ink);padding:3px 9px;z-index:5}
 .say{position:absolute;z-index:20;background:#fff;border:1px solid var(--ink);padding:8px 14px;max-width:86%;text-align:center;animation:pop .16s}
+/* 異常文字：用紅色顯示。深色底（音樂節奏）用亮一點的紅 */
+#app .redt{color:#d3161a}#app[data-g=beat] .redt{color:#ff4a4a}
 .say.mid{left:50%;transform:translateX(-50%);width:max-content}
 @keyframes pop{from{scale:.7}}
 .bg{position:absolute;inset:0;background-repeat:repeat-x}

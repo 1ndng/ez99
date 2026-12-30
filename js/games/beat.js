@@ -26,7 +26,7 @@ Games.beat = x => {
   // 開始畫面
   const ready = title => {
     playing = false; turn++; stop?.(); hit = rel = () => {}; clear(); bg();
-    const m = x.add(`<div class="rdy"><h3>${title || (second ? T.games.beat : B.level[lv - 1])}</h3><p>♪ ${B.song}</p><p>${B.how}</p><button class="go">${B.go}</button></div>`);
+    const m = x.add(`<div class="rdy"><h3${title ? ' class="redt"' : ''}>${title || (second ? T.games.beat : B.level[lv - 1])}</h3><p>♪ ${B.song}</p><p>${B.how}</p><button class="go">${B.go}</button></div>`);
     const go = m.querySelector('.go'); go.onclick = () => { if (go.disabled) return; go.disabled = true; go.textContent = B.load; Snd.init(); play(); };
   };
   const again = () => { met(); Snd.stop(); second && g.keep ? play() : ready(); };
@@ -65,7 +65,7 @@ Games.beat = x => {
     const hud = () => { if (!second && tag.dataset.n != life) { const lost = tag.dataset.n > life; tag.dataset.n = life; tag.innerHTML = B.life + [1, 2, 3, 4, 5].map(i => `<span class="${i > life ? 'no' : ''}">${img('beat_star')}${lost && i === life + 1 ? img('beat_star', 'gone') : ''}</span>`).join('');
         // 扣生命：那顆星星閃紅飛散、整排晃動
         if (lost) { tag.classList.remove('ouch'); void tag.offsetWidth; tag.classList.add('ouch'); } } pt.textContent = score.toLocaleString(); };
-    const miss = () => { combo = 0; judge(B.miss, '#fff'); Snd.fx('miss'); if (broken()) bad++; if (!second) life--; hud(); if (!second && life <= 0) fail(); }; // 生命扣完就要重玩這一關
+    const miss = () => { combo = 0; judge(B.miss, broken() ? '#ff4a4a' : '#fff'); Snd.fx('miss'); if (broken()) bad++; if (!second) life--; hud(); if (!second && life <= 0) fail(); }; // 生命扣完就要重玩這一關
     const drop = n => { n.done = 1; n.held = 0; n.e?.remove(); };
     hit = (l, v) => {
       if (over || joined || clk.hold) return; // 自己彈的時候、星星停住的時候，按了沒有用
@@ -103,7 +103,7 @@ Games.beat = x => {
     hud();
     stop = x.frame(dt => {
       if (over) return false; const n = now(); if ((jt -= dt) < 0) jd.textContent = '';
-      if (second && !joined && (old || n > JOIN)) { joined = true; if (!old) { const at = Snd.bend(SLOW, BEND); clk = { at, n: clk.n + (at - clk.at) / 1000, bend: 1, r: 1 }; } keep(); Snd.layer(Snd.compose(OTHER), !!old); tag.insertAdjacentHTML('beforeend', `<span class="two">♪ ${B.other}</span>`); }
+      if (second && !joined && (old || n > JOIN)) { joined = true; if (!old) { const at = Snd.bend(SLOW, BEND); clk = { at, n: clk.n + (at - clk.at) / 1000, bend: 1, r: 1 }; } keep(); Snd.layer(Snd.compose(OTHER), !!old); tag.insertAdjacentHTML('beforeend', `<span class="two redt">♪ ${B.other}</span>`); }
       // 初次異常：音樂突然停掉，星星全部停在半空一秒，再無聲地掉下來
       if (broken() && !hush) { hush = true; Snd.stop(); clk = { n, hold: 1 }; x.after(1000, () => { clk = { at: performance.now(), n, r: 1 }; }); }
       if (joined && !told && (old || n > JOIN + 4)) { told = true; x.seen(); if (old) x.after(8000, x.hint); }

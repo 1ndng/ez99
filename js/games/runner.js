@@ -97,7 +97,7 @@ Games.runner = x => {
         if (o.X > R1 || o.X + o.w < L) return true;
         const safe = o.hi ? duck > 0 && y < P * .1 : y > P * (second ? .4 : .24);
         if (!safe && !o.done && (second || (o.bad = (o.bad || 0) + dt) > .08)) { // 剛碰到的瞬間按下去也來得及
-          o.done = 1; if (second) { hurt = .9; vy = Math.min(vy, -grav * .3); duck = 0; said.h = 1; Snd.fx('hit'); x.say(m >= GOAL ? R.hurtFar : R.hurt, 'top:30%', 900); if (said.c) x.seen(); } else { end(false); } }
+          o.done = 1; if (second) { hurt = .9; vy = Math.min(vy, -grav * .3); duck = 0; said.h = 1; Snd.fx('hit'); x.say(m >= GOAL ? R.hurtFar : R.hurt, 'top:30%', 900).classList.add('redt'); if (said.c) x.seen(); } else { end(false); } }
         return true;
       });
       if (over) return false;

@@ -8,7 +8,7 @@ Games.cook = x => {
   const q = s => x.stage.querySelector(s), c = s => x.ctl.querySelector(s), cv = c('canvas'), p = cv.getContext('2d');
   const chef = k => { const e = q('.chef'); e.className = 'chef'; void e.offsetWidth; if (k) e.classList.add(k); };
   // ask：上方傳來的要求；ans：成燦自己說的話
-  const talk = s => txt => { const e = q(s); e.hidden = true; void e.offsetWidth; e.textContent = txt; e.hidden = !txt; }, ask = talk('.ask'), ans = talk('.ans');
+  const talk = s => (txt, red) => { const e = q(s); e.hidden = true; void e.offsetWidth; e.textContent = txt; e.classList.toggle('redt', !!red); e.hidden = !txt; }, ask = talk('.ask'), ans = talk('.ans');
 
   // 醬料：每一筆是一串座標，以蛋糕上面的寬為 1，高為 RY；畫三層（深色邊、本體、亮光）
   const CHOCO = ['#43200f', '#6e3718', '#b87a4c'], RED = ['#7d0a0a', '#d3161a', '#ff8d80'], LINE = .034, RY = .5525;
@@ -96,7 +96,7 @@ Games.cook = x => {
       const end = g.glitch > 0;
       return haunt(() => {
         if (!end) { if (!g.glitch) x.glitch(); return x.after(1500, clear); }
-        x.after(900, () => ans(C.odd)); x.after(3300, () => { chef('puzzled'); ans(C.rest); }); x.after(5900, () => x.broke());
+        x.after(900, () => ans(C.odd, 1)); x.after(3300, () => { chef('puzzled'); ans(C.rest); }); x.after(5900, () => x.broke());
       });
     }
     Snd.fx('ok'); chef('happy'); ans(''); ask(C.good); x.after(1500, clear);

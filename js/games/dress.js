@@ -22,12 +22,12 @@ Games.dress = x => {
   };
   q('.go').onclick = () => {
     if (wait) return;
-    if (second) { Snd.stop(); move('no'); Snd.fx('bad'); return x.say(D.self, 'top:58%', 2200); }
+    if (second) { Snd.stop(); move('no'); Snd.fx('bad'); return x.say(D.self, 'top:58%', 2200).classList.add('redt'); }
     // 前兩個任務有正確答案，穿錯只會搖頭，穿對就換下一個任務
     const want = D.tasks[task].look;
     if (want) { const ok = now === want; move(ok ? 'yes' : 'no'); Snd.fx(ok ? 'ok' : 'bad'); if (ok) { wait = true; x.after(1100, () => { wait = false; move(); ask(task + 1); }); } return; }
     // 第三個任務：第一階段開始異常，怎麼穿都不行，第三次後強制退出
-    if (mode === 'first') { const s = D.stay[no++]; Snd.stop(); /* 音樂突然停掉，再換衣服才回來 */ move('no'); Snd.fx('bad'); x.say(s, 'top:58%', no < D.stay.length ? 1900 : 0); if (no >= D.stay.length) { wait = true; x.after(1300, hate); } return; }
+    if (mode === 'first') { const s = D.stay[no++]; Snd.stop(); /* 音樂突然停掉，再換衣服才回來 */ move('no'); Snd.fx('bad'); x.say(s, 'top:58%', no < D.stay.length ? 1900 : 0).classList.add('redt'); if (no >= D.stay.length) { wait = true; x.after(1300, hate); } return; }
     move('yes'); Snd.fx('ok'); x.popup({ title: T.games.dress, lines: [D.freeWin], buttons: [[T.site.again, () => ask(0), 'main'], [T.site.leave, x.home]] });
   };
   // 「我討厭你」留在同一個對話框裡，字一直增加：框先撐大到和照片差不多，之後字溢出來蓋滿畫面，然後強制退出
@@ -35,7 +35,7 @@ Games.dress = x => {
     const app = x.stage.parentNode, s = q('.say'), H = s.offsetHeight, W0 = s.offsetWidth, W1 = Math.max(W0, q('.doll').offsetWidth), H1 = H * 2.4;
     const cx = x.stage.offsetLeft + s.offsetLeft, cy = x.stage.offsetTop + s.offsetTop + H / 2, full = 2 * Math.max(cx, app.clientWidth - cx);
     x.add('<div class="shield"></div>', app); // 這段時間不能按其他東西
-    const e = x.add(`<div class="say hate" style="left:${cx}px;top:${cy}px;transform:translate(-50%,-50%)"><p></p></div>`, app), p = e.firstChild; s.remove();
+    const e = x.add(`<div class="say hate redt" style="left:${cx}px;top:${cy}px;transform:translate(-50%,-50%)"><p></p></div>`, app), p = e.firstChild; s.remove();
     let n = 1, w = W0;
     const more = i => {
       n += 1 + Math.floor(i / 14); p.textContent = D.hate.repeat(n);
