@@ -3,19 +3,20 @@ Games.cook = x => {
   const { T, t, g, mode, pick } = x, C = T.cook, second = mode === 'second';
   g.level ||= 1;
   // 成燦是一張照片，用動作表示狀態：happy 跳一下、puzzled 搖晃、其他不動
-  x.stage.innerHTML = `<div class="ab chef">${img('cook_chef')}</div><div class="ask" hidden></div>`;
+  x.stage.innerHTML = `<div class="ask" hidden></div><div class="who"><div class="chef">${img('cook_chef')}</div><div class="ans" hidden></div></div>`;
   x.ctl.innerHTML = `<div class="cake">${img('cook_cake')}<canvas></canvas></div><button data-r>${C.reset}</button><button data-ok class="main">${C.done}</button>`;
   const q = s => x.stage.querySelector(s), c = s => x.ctl.querySelector(s), cv = c('canvas'), p = cv.getContext('2d');
-  const chef = k => { const e = q('.chef'); e.className = 'ab chef'; void e.offsetWidth; if (k) e.classList.add(k); };
-  const ask = txt => { const e = q('.ask'); e.hidden = !txt; e.textContent = txt; };
+  const chef = k => { const e = q('.chef'); e.className = 'chef'; void e.offsetWidth; if (k) e.classList.add(k); };
+  // ask：上方傳來的要求；ans：成燦自己說的話
+  const talk = s => txt => { const e = q(s); e.hidden = true; void e.offsetWidth; e.textContent = txt; e.hidden = !txt; }, ask = talk('.ask'), ans = talk('.ans');
 
   // 醬料：每一筆是一串 0～1 的座標，畫三層（深色邊、本體、亮光）
-  const CHOCO = ['#43200f', '#6e3718', '#b87a4c'], RED = ['#7d0a0a', '#d3161a', '#ff8d80'], LINE = .052;
+  const CHOCO = ['#43200f', '#6e3718', '#b87a4c'], RED = ['#7d0a0a', '#d3161a', '#ff8d80'], LINE = .047;
   let lines = [], sos = [], fade = 1, grow = 0, drawing = null, busy = true, odd = 0;
   const layer = (all, col) => [[1, 0], [.74, 0], [.17, -.2]].forEach(([w, off], i) => {
     const S = cv.width, u = LINE * S; p.strokeStyle = p.fillStyle = col[i]; p.lineCap = p.lineJoin = 'round';
     for (const l of all) {
-      const P = l.map(([a, b]) => [a * S + off * u, b * S + off * u]); if (!P.length) continue; p.lineWidth = u * w * (l.w || 1);
+      const P = l.map(([a, b]) => [a * S + off * u, b * S + off * u]); if (!P.length) continue; p.lineWidth = u * w;
       p.beginPath();
       if (P.length < 2) { p.arc(P[0][0], P[0][1], u * w / 2, 0, 7); p.fill(); continue; }
       p.moveTo(...P[0]); for (let k = 1; k < P.length - 1; k++) p.quadraticCurveTo(P[k][0], P[k][1], (P[k][0] + P[k + 1][0]) / 2, (P[k][1] + P[k + 1][1]) / 2);
@@ -25,7 +26,7 @@ Games.cook = x => {
   const draw = () => {
     p.clearRect(0, 0, cv.width, cv.height);
     if (fade > 0) { p.globalAlpha = fade; layer(lines, CHOCO); p.globalAlpha = 1; }
-    if (grow > 0) { let n = Math.floor(grow * sos.reduce((a, l) => a + l.length, 0)); const part = []; for (const l of sos) { if (n <= 0) break; part.push(Object.assign(l.slice(0, n), { w: l.w })); n -= l.length; } layer(part, RED); }
+    if (grow > 0) { let n = Math.floor(grow * sos.reduce((a, l) => a + l.length, 0)); const part = []; for (const l of sos) { if (n <= 0) break; part.push(l.slice(0, n)); n -= l.length; } layer(part, RED); }
   };
   const size = () => { const s = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)); if (s && s !== cv.width) cv.width = cv.height = s; draw(); };
   x.resize = size; size();
@@ -51,13 +52,12 @@ Games.cook = x => {
   const letters = (cx, cy, k, tilt = 0) => {
     const curve = P => { const o = []; for (let i = 0; i < P.length - 1; i++) { const [a, b, d, e] = [P[i - 1] || P[i], P[i], P[i + 1], P[i + 2] || P[i + 1]]; for (let s = 0; s < 8; s++) { const u = s / 8, f = n => .5 * (2 * b[n] + (d[n] - a[n]) * u + (2 * a[n] - 5 * b[n] + 4 * d[n] - e[n]) * u * u + (3 * b[n] - a[n] - 3 * d[n] + e[n]) * u ** 3); o.push([f(0), f(1)]); } } o.push(P.at(-1)); return o; };
     const S = curve([[.42, -.36], [.05, -.5], [-.36, -.3], [-.2, -.05], [.2, .08], [.38, .3], [0, .5], [-.42, .36]]), O = Array.from({ length: 41 }, (_, i) => [Math.sin(i * Math.PI / 20) * -.42, Math.cos(i * Math.PI / 20) * -.5]);
-    const drip = (a, b, h) => Array.from({ length: 8 }, (_, i) => [a, b + h * i / 7]);
-    const put = (l, dx, w = 1) => Object.assign(l.map(([a, b]) => { const X = (a * .8 + dx) * k, Y = b * k * 1.15; return [cx + X * Math.cos(tilt) - Y * Math.sin(tilt), cy + X * Math.sin(tilt) + Y * Math.cos(tilt)]; }), { w });
-    return [put(S, -1), put(O, 0), put(S, 1), put(drip(-.2, .48, .3), -1, .5), put(drip(.24, .4, .52), 0, .5), put(drip(.2, .46, .22), 1, .5)];
+    const put = (l, dx) => l.map(([a, b]) => { const X = (a * .8 + dx) * k, Y = b * k * 1.15; return [cx + X * Math.cos(tilt) - Y * Math.sin(tilt), cy + X * Math.sin(tilt) + Y * Math.cos(tilt)]; });
+    return [put(S, -1), put(O, 0), put(S, 1)];
   };
   const haunt = then => {
     busy = true; chef('puzzled'); Snd.fx('off'); let time = 0;
-    if (!second || !odd) sos = letters(.5, .48, .27); else sos = letters(.3 + Math.random() * .4, .28 + Math.random() * .44, .13 + Math.random() * .12, Math.random() * .8 - .4);
+    if (!second || !odd) sos = letters(.5, .5, .26); else sos = letters(.3 + Math.random() * .4, .28 + Math.random() * .44, .13 + Math.random() * .12, Math.random() * .8 - .4);
     const before = second && odd ? red.slice() : []; if (second) { odd++; red.push(...sos); }
     const all = [...before, ...sos], n0 = before.reduce((a, l) => a + l.length, 0), n = all.reduce((a, l) => a + l.length, 0); sos = all;
     x.frame(dt => {
@@ -71,31 +71,32 @@ Games.cook = x => {
   const red = [];
 
   const clear = () => {
-    const l = g.level; g.level++; x.save(); Snd.fx('ok'); ask('');
+    const l = g.level; g.level++; x.save(); Snd.fx('ok'); ask(''); ans('');
     const v = x.popup({ title: t(C.clear, { n: l }), buttons: [[C.next, start, 'main'], [T.site.leave, x.home]] });
     // 吃漢堡的動態圖站在方塊上緣
     if (v) { v.classList.add('yum'); v.insertAdjacentHTML('afterbegin', img('cook_clear')); }
   };
   new Image().src = art('cook_clear');
-  let last = '';
+  let last = '', stopAns;
   const start = () => {
     // 初次異常：第 3 關是貓咪；再進來的那一關畫完就維修
     const all = Object.keys(C.pat), k = mode === 'first' && g.level <= 3 ? ['heart', 'star', 'cat'][g.level - 1] : pick(all.filter(i => i !== last));
-    last = k; wipe(); chef(''); ask(t(C.order, { pat: C.pat[k] })); busy = false;
+    last = k; wipe(); chef(''); ans(''); ask(t(C.order, { pat: C.pat[k] })); busy = false;
+    stopAns?.(); stopAns = x.after(700, () => { ans(C.reply); Snd.fx('coin'); });
   };
   x.press(c('[data-r]'), () => { if (busy) return; Snd.fx('tap'); if (!second) wipe(); });
   x.press(c('[data-ok]'), () => {
     if (busy || second) return;
-    if (ink() < .5) { Snd.fx('bad'); chef('puzzled'); x.say(C.more, 'top:auto;bottom:8%', 1500); return; }
-    busy = true; drawing = null;
+    if (ink() < .5) { Snd.fx('bad'); chef('puzzled'); stopAns?.(); ans(C.more); stopAns = x.after(1600, () => ans(C.reply)); return; }
+    busy = true; drawing = null; stopAns?.();
     if (mode === 'first' && g.level >= 3) {
       const end = g.level > 3;
       return haunt(() => {
         if (!end) { if (!g.glitch) x.glitch(); return x.after(1500, clear); }
-        x.after(900, () => ask(C.odd)); x.after(3300, () => { chef('puzzled'); ask(C.rest); }); x.after(5900, () => x.broke());
+        x.after(900, () => ans(C.odd)); x.after(3300, () => { chef('puzzled'); ans(C.rest); }); x.after(5900, () => x.broke());
       });
     }
-    Snd.fx('ok'); chef('happy'); ask(C.good); x.after(1500, clear);
+    Snd.fx('ok'); chef('happy'); ans(''); ask(C.good); x.after(1500, clear);
   });
   second ? start() : x.popup({ title: T.games.cook, lines: [C.how], buttons: [[C.go, start, 'main']] });
 };

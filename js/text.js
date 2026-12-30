@@ -95,9 +95,9 @@ window.T = {
     next: 'NEXT',
   },
   cook: {
-    how: '操控成餐，完成顧客的點餐。', go: 'OK',
-    // 成燦要求的圖案；{pat} 會換成下面其中一個
-    order: '我要{pat}圖案！',
+    how: '操控成餐，畫出顧客想要的圖案。', go: 'OK',
+    // 上方傳來的要求；{pat} 會換成下面其中一個。reply 是成燦的回答
+    order: '我要{pat}圖案！', reply: '收到！',
     pat: { heart: '愛心', star: '星星', flower: '花', cat: '貓咪', smile: '笑臉', rabbit: '兔子', bow: '蝴蝶結', deer: '小鹿' },
     done: '完成', reset: '重畫', more: '再多畫一點！',
     good: '看起來好好吃！', clear: '第 {n} 關完成！', next: 'NEXT',
