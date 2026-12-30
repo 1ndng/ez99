@@ -1,4 +1,4 @@
-// 換成自己的圖：把檔案放進 assets/，再把 null 改成路徑，例如 'assets/runner_run_1.png'。
+// 換成自己的圖：把檔案放進 assets/，再把 null 改成路徑，例如 'assets/pet_ball.png'。
 // 留著 null 就繼續用暫用美術。
 window.ASSET_FILES = {
   logo: 'assets/logo.webp',
@@ -128,29 +128,19 @@ window.ASSET_FILES = {
   pet_room: null,
   pet_want_1: null,
   pet_want_2: null,
-  runner_angry: null,
   runner_bg_1: null,
   runner_bg_2: null,
   runner_bg_3: null,
-  runner_cheer: null,
-  runner_duck: null,
+  runner_duck: 'assets/runner/duck.webp',
+  runner_jump: 'assets/runner/jump.webp',
+  runner_run: 'assets/runner/run.webp',
   runner_floor: null,
-  runner_hit: null,
-  runner_hurt: null,
   runner_item_1: null,
   runner_item_2: null,
   runner_item_3: null,
-  runner_jump: null,
-  runner_land: null,
   runner_ob_1: null,
   runner_ob_2: null,
   runner_ob_3: null,
-  runner_run_1: null,
-  runner_run_2: null,
-  runner_run_3: null,
-  runner_run_4: null,
-  runner_run_5: null,
-  runner_run_6: null,
   ui_heart: null,
   ui_star: null,
   // 首頁縮圖（16:9）

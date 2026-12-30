@@ -82,7 +82,6 @@
     banner_people: () => svg(480, 180, `<g transform="translate(0 18)">${row()}</g>`),
     banner_thanks: () => svg(480, 180, `<g transform="translate(0 18)">${row('made')}</g>`),
     // 跑酷
-    runner_jump: () => chibi('runner', 'jump', 'happy'), runner_land: () => chibi('runner', 'stand', 'smile', { t: 'translate(0 8)' }), runner_duck: () => duck('runner'), runner_hit: () => chibi('runner', 'hurt', 'wow', { t: 'rotate(-14 100 200)' }), runner_angry: () => chibi('runner', 'stand', 'angry'), runner_hurt: () => chibi('runner', 'hurt', 'hurt', { t: 'rotate(-10 100 200)' }), runner_cheer: () => chibi('runner', 'cheer', 'happy'),
     runner_bg_1: () => svg(800, 600, grad('g', '#8fdcff', '#ffeaf6') + `<rect width="800" height="600" fill="url(#g)"/>` + cloud(60, 80) + cloud(330, 40, 1.3) + cloud(600, 130, .9) + many(9, i => (i % 2 ? hrt(40 + i * 90, 60 + (i * 71) % 190, 8, '#ffb9d6') : `<g opacity=".9">${star(40 + i * 90, 50 + (i * 53) % 200, 8, '#fff3a8')}</g>`))),
     runner_bg_2: () => svg(800, 300, `<path d="M0 300V150Q100 40 200 150T400 150T600 150T800 150V300Z" fill="#c9b8f5"/><path d="M0 300V220Q100 150 200 220T400 220T600 220T800 220V300Z" fill="#a5e6b4"/>` + many(8, i => hrt(50 + i * 100, 262, 9, '#d4f7d6'))),
     runner_bg_3: () => svg(800, 200, many(8, i => `<g transform="translate(${i * 100} 0)">${R(44, 120, 12, 80, 4, i % 2 ? '#fff' : '#c98a5e')}${i % 2 ? C(50, 92, 36, '#ff9cc2') + L('M50 92Q58 84 62 94Q60 112 44 110Q26 102 32 82Q44 62 66 72', 5, '#fff') : C(50, 102, 34, '#7fd98d') + C(38, 92, 5, '#ff6b8a', 2) + C(62, 100, 5, '#ff6b8a', 2) + C(46, 118, 5, '#ff6b8a', 2)}</g>`)),
@@ -119,7 +118,6 @@
     beat_miss: () => chibi('beat', 'stand', 'wow'), beat_done: () => chibi('beat', 'cheer', 'happy'), beat_confused: () => chibi('beat', 'hold', 'sad'), beat_ask: () => chibi('beat', 'stand', 'shy'),
   };
   for (const m in M) for (const f of ['normal', 'stare', 'smile']) G[`avatar_${m}_${f}`] = () => avatar(m, f === 'smile' ? 'made' : f);
-  for (let i = 1; i < 7; i++) G['runner_run_' + i] = () => chibi('runner', 'run' + i, 'smile');
   for (const f of ['normal', 'smile', 'shy', 'wow', 'flat', 'sad', 'stare', 'odd']) G['date_face_' + f] = () => faceL(f === 'odd' ? 'smile' : f);
   delete G.date_face_odd;
   for (let i = 0; i < 4; i++) { G[`guest_${i + 1}_wait`] = () => cust(i, 'normal'); G[`guest_${i + 1}_happy`] = () => cust(i, 'happy'); G[`guest_${i + 1}_odd`] = () => cust(i, 'odd'); G['beat_note_' + (i + 1)] = () => svg(120, 60, R(4, 6, 112, 48, 24, ['#ff5d8f', '#ffe45c', '#7de0b8', '#8fd4ff'][i]) + L('M26 22H60', 6, '#fff')); }

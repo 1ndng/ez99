@@ -19,10 +19,15 @@ Games.runner = x => {
     stop?.(); x.stage.innerHTML = '';
     const W = x.W, H = x.H, P = Math.min(H * .33, W * .31, 150), ground = H * .8, px = W * .1;
     const lay = [['runner_bg_1', 0, H, .06], ['runner_bg_2', H * .5, H * .32, .2], ['runner_bg_3', H * .6, H * .22, .5], ['runner_floor', ground, H - ground, 1]].map(([k, y, h, s]) => ({ e: x.add(`<div class="ab" style='left:0;right:0;top:${y}px;height:${h}px;background:url("${art(k)}") 0 0/auto 100% repeat-x'></div>`), s }));
-    const me = x.add(`<img class="ab" alt="" style="left:${px}px;top:0;width:${P * .83}px;height:${P}px;z-index:3">`);
-    const frames = {}; for (const k of ['run_1', 'run_2', 'run_3', 'run_4', 'run_5', 'run_6', 'jump', 'land', 'duck', 'hit', 'angry', 'hurt', 'cheer']) frames[k] = art('runner_' + k);
-    let shown = ''; const show = k => { if (shown !== k) me.src = frames[shown = k]; };
-    let time = 0, pts = 0, pos = 0, y = 0, vy = 0, duck = 0, land = 0, hurt = 0, mad = 0, next = 1.6, obs = [], swapT = 0, rand = 1, said = {}, over = false;
+    // 人物是三張照片：跑、跳、蹲；跑步的動作靠上下彈與傾斜
+    const me = x.add(`<div class="ab" style="left:${px + P * .42}px;top:${ground + 5}px;width:0;height:0;z-index:3">${['run', 'jump', 'duck'].map(k => img('runner_' + k, k, `position:absolute;left:0;bottom:0;max-width:none;transform-origin:50% 100%;height:${P * { run: 1.26, jump: 1.18, duck: .66 }[k]}px`)).join('')}</div>`);
+    const show = k => {
+      const pose = k === 'duck' || k === 'jump' ? k : 'run', beat = Math.sin(time * 6.5), step = k === 'run' || k === 'angry';
+      const tilt = { run: beat * 4, jump: vy > 0 ? -4 : 4, hit: -14, hurt: -14, angry: Math.sin(time * 40) * 6 }[k] || 0;
+      for (const e of me.children) e.style.visibility = e.className === pose ? '' : 'hidden';
+      me.querySelector('.' + pose).style.transform = `translateX(-50%) translateY(${step ? -Math.abs(beat) * P * .05 : 0}px) rotate(${tilt}deg)`;
+    };
+    let time = 0, pts = 0, pos = 0, y = 0, vy = 0, duck = 0, hurt = 0, mad = 0, next = 1.6, obs = [], swapT = 0, rand = 1, said = {}, over = false;
     const peak = P * 1.25, air = .7, grav = 8 * peak / air ** 2;
     const startAt = g.glitch ? 5 : 14; live = true; swapped = pressed = false;
     const jump = () => { if (y <= 0) { vy = grav * air / 2; y = .1; duck = 0; Snd.fx('jump'); } }, crouch = () => { if (y > 0) vy = -grav * .25; duck = .95; Snd.fx('duck'); };
@@ -45,8 +50,8 @@ Games.runner = x => {
       if (swapped) swapT += dt;
       lay.forEach(l => l.e.style.backgroundPositionX = -(pos * l.s) + 'px');
       if (second && (rand -= dt) < 0) { rand = .6 + Math.random() * 1.1; Math.random() < .5 ? jump() : crouch(); }
-      if (y > 0 || vy > 0) { vy -= grav * dt; y += vy * dt; if (y <= 0) { y = 0; vy = 0; land = .1; } }
-      duck -= dt; land -= dt; hurt -= dt; mad -= dt;
+      if (y > 0 || vy > 0) { vy -= grav * dt; y += vy * dt; if (y <= 0) { y = 0; vy = 0; } }
+      duck -= dt; hurt -= dt; mad -= dt;
       if ((next -= dt) < 0) {
         const hi = Math.random() < .4, k = hi ? 3 : 1 + (Math.random() < .5), h = hi ? P * 1.15 : P * .42, w = hi ? h * .5 : h, top = hi ? ground - P * .62 - h : ground - h;
         obs.push({ e: x.add(img('runner_ob_' + k, 'ab', `left:0;top:${top}px;width:${w}px;height:${h}px;z-index:2`)), X: W + 20, w, hi });
@@ -65,8 +70,8 @@ Games.runner = x => {
         return true;
       });
       if (over) return false;
-      show(hurt > 0 ? 'hurt' : y > 0 ? 'jump' : duck > 0 ? 'duck' : mad > 0 ? 'angry' : land > 0 ? 'land' : 'run_' + (1 + Math.floor(time * 13) % 6));
-      me.style.transform = `translateY(${ground - P - y + 4}px)`;
+      show(hurt > 0 ? 'hurt' : y > 0 ? 'jump' : duck > 0 ? 'duck' : mad > 0 ? 'angry' : 'run');
+      me.style.transform = `translateY(${-y}px)`;
       if (!second && !swapped && time >= TOTAL) end(true);
     });
   };
