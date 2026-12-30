@@ -88,10 +88,6 @@
     const d = px.map((r, y) => [...r.matchAll(/#+/g)].map(m => `M${m.index + 3} ${y + 4}h${m[0].length}v1h-${m[0].length}z`).join('')).join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 21 21"><filter id="b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.1"/></filter><path d="${d}" fill="#fff0a0" opacity=".75" filter="url(#b)"/><path d="${d}" fill="#fff0a0" shape-rendering="crispEdges"/></svg>`;
   };
-  // 寵物的三個按鈕
-  G.pet_i_feed = () => small(P('M50 12L90 86H10Z', '#fff') + R(34, 60, 32, 26, 2, '#2b3a2b'));
-  G.pet_i_wash = () => small(`<g transform="rotate(-35 50 50)">${R(6, 46, 88, 13, 6, '#8fd4ff') + R(60, 28, 30, 18, 4, '#fff') + L('M68 30V44M75 30V44M82 30V44', 2.5)}</g>` + C(24, 28, 9, '#e8f8ff', 3) + C(40, 16, 6, '#fff', 3));
-  G.pet_i_sleep = () => small(P('M58 12Q24 18 22 52Q24 86 58 88Q74 88 84 76Q48 74 46 46Q46 26 58 12Z', '#ffe45c') + L('M64 30H82L64 50H82', 5));
   const cache = {}, draw = k => { soft = !HOME.test(k); K = soft ? '#6a3434' : '#2b1238'; return G[k](); };
   window.ART_KEYS = Object.keys(G).sort();
   window.art = k => cache[k] ||= (window.ASSET_FILES?.[k]) || (G[k] ? 'data:image/svg+xml,' + encodeURIComponent(draw(k)) : (console.warn('缺少圖片', k), ''));

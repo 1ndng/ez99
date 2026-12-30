@@ -1,4 +1,4 @@
-// 換成自己的圖：把檔案放進 assets/，再把 null 改成路徑，例如 'assets/pet_i_feed.png'。
+// 換成自己的圖：把檔案放進 assets/，再把 null 改成路徑，例如 'assets/ui_heart.png'。
 // 留著 null 就繼續用暫用美術。
 window.ASSET_FILES = {
   date_walk: 'assets/date/walk.webp',
@@ -61,9 +61,6 @@ window.ASSET_FILES = {
   pet_feed: 'assets/pet/feed.webp',
   pet_wash: 'assets/pet/wash.webp',
   pet_sleep: 'assets/pet/sleep.webp',
-  pet_i_feed: null,
-  pet_i_wash: null,
-  pet_i_sleep: null,
   runner_bg_1: null,
   runner_bg_2: null,
   runner_bg_3: null,

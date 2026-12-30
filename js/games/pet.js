@@ -3,7 +3,7 @@ Games.pet = x => {
   const { T, t, g, mode, pick } = x, P = T.pet, second = mode === 'second', KEYS = ['feed', 'wash', 'sleep'], MAX = 10;
   let mood = 3, busy = false, acts = 0, want = false, day = 1, lost = 0; const did = {};
   x.stage.innerHTML = ['day', ...KEYS].map(k => `<img class="cover pic" data-k="${k}" src="${art('pet_' + k)}" alt="">`).join('');
-  x.ctl.innerHTML = `<div class="psay"></div><div class="mood"><b>${second ? P.moodHis : P.mood}</b><span></span></div><div class="c3">${KEYS.map(k => `<button data-k="${k}">${img('pet_i_' + k)}<span>${second ? P[k + '2'] : P[k]}</span></button>`).join('')}</div>`;
+  x.ctl.innerHTML = `<div class="psay"></div><div class="mood"><b>${second ? P.moodHis : P.mood}</b><span></span></div><div class="c3">${KEYS.map(k => `<button data-k="${k}">${second ? P[k + '2'] : P[k]}</button>`).join('')}</div>`;
   const q = c => x.ctl.querySelector(c), show = k => x.stage.querySelectorAll('.pic').forEach(e => e.classList.toggle('on', e.dataset.k === k));
   const say = s => { const e = q('.psay'); e.textContent = s; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); };
   const hud = () => { q('.mood span').innerHTML = Array.from({ length: MAX }, (_, i) => `<i class="${i < mood ? '' : 'no'}">${img('ui_heart')}${i === lost - 1 ? img('ui_heart', 'gone') : ''}</i>`).join(''); lost = 0; };
