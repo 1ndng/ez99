@@ -195,9 +195,9 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .dist em{position:absolute;top:50%;width:26px;height:26px;margin:-13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M13 2.5l3.2 6.6 7.3 1-5.300 5.100 1.300 7.200L13 19l-6.500 3.400 1.300-7.200L2.500 10.100l7.300-1z' fill='%23fff' stroke='%231a6fbe' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .dist span{-webkit-text-stroke:4px #fff;paint-order:stroke fill}
 [data-g=runner] .c2[hidden]{display:none}[data-g=runner] .ctl::before{content:none}
-/* 蛋糕：分左右兩格。左邊是草莓愛心格紋上的成燦；右邊是粉白遮陽棚、巧克力磚牆、愛心桌布和蛋糕 */
-#app[data-g=cook]{--aw:min(14cqh,56px);--cw:min(118cqh,60cqw,540px);background:url(../assets/cook/tile.svg) 0 0/92px}
-[data-g=cook] .stage{border-color:#fff;box-shadow:0 0 0 2px #f5a6c6;background:url(../assets/cook/tile.svg) 0 0/92px}
+/* 蛋糕：分左右兩格。左邊是淡粉底小白點上的成燦；右邊是粉白遮陽棚、巧克力磚牆、愛心桌布和蛋糕 */
+#app[data-g=cook]{--aw:min(14cqh,56px);--cw:min(118cqh,60cqw,540px);background:#ffd3e4}
+[data-g=cook] .stage{border-color:#fff;box-shadow:0 0 0 2px #f5a6c6;background:radial-gradient(#fff 2.6px,#fff0 3.2px) 0 0/26px 26px,radial-gradient(#fff 2.6px,#fff0 3.2px) 13px 13px/26px 26px,linear-gradient(#ffeff5,#ffdbe8)}
 @keyframes ch{35%{transform:translateY(-7%)}60%{transform:none}80%{transform:translateY(-3%)}}
 @keyframes cp{20%,60%{transform:translateX(-2.5%)}40%,80%{transform:translateX(2.5%)}}
 .veil.yum{align-content:center;gap:0}.yum>img{height:min(58cqh,260px);max-width:94%;margin-bottom:-6px;animation:up .35s ease-out}.yum .win{position:relative;z-index:1}
