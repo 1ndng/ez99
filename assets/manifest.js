@@ -17,6 +17,7 @@ window.ASSET_FILES = {
   dress_item10: 'assets/dress/item10.webp',
   dress_item11: 'assets/dress/item11.webp',
   dress_item12: 'assets/dress/item12.webp',
+  dress_item13: 'assets/dress/item13.webp', // 第二階段：按過的格子都變成這張
   dress_look1: 'assets/dress/look1.webp',
   dress_look2: 'assets/dress/look2.webp',
   dress_look3: 'assets/dress/look3.webp',
@@ -29,6 +30,7 @@ window.ASSET_FILES = {
   dress_look10: 'assets/dress/look10.webp',
   dress_look11: 'assets/dress/look11.webp',
   dress_look12: 'assets/dress/look12.webp',
+  dress_look13: 'assets/dress/look13.webp', // 第二階段：不管按哪件，左邊都是這張
   logo: 'assets/logo.webp',
   avatar_beat_normal: null,
   avatar_beat_smile: 'assets/avatars/beat.webp',
