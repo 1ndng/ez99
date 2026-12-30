@@ -58,8 +58,8 @@ const Main = (() => {
   // 公告：每一則都是連結 { x 文字, lines 點開的內文（沒有就是 x）, go 點了之後, id }
   const news = () => {
     const H = T.home, plain = a => a.map(x => ({ x }));
-    // 「網站火熱開放中！」一直都在，點開是遊玩說明的內文；只有全部維修中的時候沒有
-    const hot = H.news.map(x => ({ x, lines: introLines(), small: introWarn() }));
+    // 「網站火熱開放中！」一直都在，點開是遊玩說明的內文（沒有淺色小字的提醒）；只有全部維修中的時候沒有
+    const hot = H.news.map(x => ({ x, lines: introLines() }));
     const odd = !S.loop && (S.phase === 'second' || S.phase === 'admin');
     const recs = IDS.map(i => { const [x, s] = H.recs[i], o = odd && S.g[i].seen; return { x: t(x, { name: T.games[i] }), key: o ? 'odd_' + i : '', lines: [o ? red(H.recsOdd[i]) : s] }; }); // 每款遊戲的推薦，排在最後面
     if (S.thanks) return [...hot, ...H.thanksNews.map(x => ({ x, title: H.board, lines: [x.replace(H.thanksRed, red)] })), /* 紅字點開才看得到 */ ...recs];
@@ -88,7 +88,7 @@ const Main = (() => {
     </div>`;
     const q = s => app.querySelector(s);
     q('#snd').onclick = () => { q('#snd span').textContent = Snd.toggle() ? T.site.soundOn : T.site.soundOff; };
-    q('.box').onclick = e => { const b = e.target.closest('.lk'); if (!b) return; const n = list[b.dataset.n]; S.vis[key(n)] = 1; save(); b.classList.add('vis'); Snd.init(); Snd.fx('tap'); n.go ? n.go() : popup({ title: n.title || (n.lines ? n.x : H.board), lines: n.lines || [n.x], small: n.small, buttons: [[T.site.ok]] }); };
+    q('.box').onclick = e => { const b = e.target.closest('.lk'); if (!b) return; const n = list[b.dataset.n]; S.vis[key(n)] = 1; save(); b.classList.add('vis'); Snd.init(); Snd.fx('tap'); n.go ? n.go() : popup({ title: n.title || (n.lines ? n.x : H.board), lines: n.lines || [n.x], buttons: [[T.site.ok]] }); };
     if (q('#notice')) { if (arrived) { const b = q('#notice'); setTimeout(() => { if (b.isConnected) { b.style.display = ''; Snd.fx('coin'); } }, 3500); b.style.display = 'none'; } }
     if (q('#adm')) q('#adm').onclick = Admin;
     q('.grid').onclick = e => { const b = e.target.closest('.game'); if (b) enter(b.dataset.g); };
