@@ -111,6 +111,9 @@ const Main = (() => {
     };
     q('.bk').onclick = () => { Snd.fx('tap'); x.leave(); };
     q('.sd').onclick = e => { e.target.textContent = Snd.toggle() ? T.site.soundOn : T.site.soundOff; };
+    // 第二階段：按過任何一次遊戲按鈕就算玩過（BACK 和聲音不算）
+    const touch = e => { if (e.type === 'keydown' ? ['ArrowUp', 'ArrowDown', ' ', '1', '2', '3', '4'].includes(e.key) : e.target.closest('.ctl button,.stage button,.lane')) x.seen(); };
+    for (const ev of ['pointerdown', 'click', 'keydown']) { addEventListener(ev, touch, true); offs.push(() => removeEventListener(ev, touch, true)); }
     if (S.last !== id) S.last2 = S.last;
     S.last = id; S.vis[id] = 1; g.plays++; save();
     Snd.music(id === 'beat' ? null : id);
