@@ -56,7 +56,7 @@ Games.runner = x => {
     const jump = () => { if (y <= 0) { vy = grav * air / 2; y = .1; duck = 0; soon = 0; Snd.fx('jump'); } else soon = .2; low = false; }, crouch = () => { if (y > 0) vy = Math.min(vy, -grav * .4); soon = 0; duck = .95; low = !!hold && !second; Snd.fx('duck'); };
     act = k => {
       if (over) return;
-      if (second) { mad = 1.4; said.c = 1; if (said.h) x.seen(); return; }
+      if (second) { if (!said.c) Snd.stop(); /* 第一次不聽指令時音樂突然停掉 */ mad = 1.4; said.c = 1; if (said.h) x.seen(); return; }
       if (swapped) { pressed = true; if (swapT > 18) k = Math.random() < .5 ? 'jump' : 'duck'; else k = k === 'jump' ? 'duck' : 'jump'; }
       k === 'jump' ? jump() : crouch();
     };

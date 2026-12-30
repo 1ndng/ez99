@@ -17,6 +17,7 @@ Games.pet = x => {
       Snd.fx('bad'); say(P.want); down();
       return mood > 0 ? x.after(350, () => { busy = false; }) : x.after(1300, () => x.broke());
     }
+    if (second) Snd.stop(); // 換他照顧你，音樂突然停掉
     acts++; show(k); Snd.fx(second ? 'ok' : 'coin'); say(second ? P.act[k] : pick(P.lines[k])); mood = Math.min(MAX, mood + 1); hud();
     if (second) { did[k] = 1; if (Object.keys(did).length === KEYS.length) { x.seen(); x.hint(); } }
     // 還沒變回日常照也能按下一個；要換狀態的那次除外

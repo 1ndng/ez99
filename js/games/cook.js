@@ -56,7 +56,7 @@ Games.cook = x => {
     return [put(S, -1), put(O, 0), put(S, 1)];
   };
   const haunt = then => {
-    busy = true; chef('puzzled'); if (!second) Snd.stop(); /* 音樂突然停掉，下一關才回來 */ Snd.fx('off'); let time = 0;
+    busy = true; chef('puzzled'); Snd.stop(); /* 音樂突然停掉，一周目下一關才回來 */ Snd.fx('off'); let time = 0;
     if (!second || !odd) sos = letters(.5, RY / 2, .27); else sos = letters(.3 + Math.random() * .4, .17 + Math.random() * .21, .11 + Math.random() * .08, Math.random() * .8 - .4);
     const before = second && odd ? red.slice() : []; if (second) { odd++; red.push(...sos); }
     const all = [...before, ...sos], n0 = before.reduce((a, l) => a + l.length, 0), n = all.reduce((a, l) => a + l.length, 0); sos = all;

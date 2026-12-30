@@ -11,7 +11,7 @@ Games.date = x => {
     let n = 0;
     pic('odd'); line(D.where);
     // 一直重複，照片越來越近
-    const lie = () => { n++; if (n >= 2) x.seen(); if (n === 3) Snd.stop(); if (n === 4) x.hint(); q('.on').style.transform = `scale(${1 + Math.min(n, 10) * .06})`; line(D.lie); opts(D.lieOpt[(n - 1) % 3], lie); };
+    const lie = () => { n++; if (n >= 2) x.seen(); if (n === 1) Snd.stop(); if (n === 4) x.hint(); q('.on').style.transform = `scale(${1 + Math.min(n, 10) * .06})`; line(D.lie); opts(D.lieOpt[(n - 1) % 3], lie); };
     return opts(D.whereOpt, () => { line(t(D.caught, { game: T.games[game] })); opts([D.next], lie); });
   }
   const STEPS = ['walk', 'sick', 'cafe'].flatMap(k => D[k].map(s => ({ k, s })));
