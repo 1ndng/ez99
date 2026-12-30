@@ -62,6 +62,7 @@ window.T = {
     first: '新手關', goal: '目標 {n}m',
     endless: '無限關', far: '目標 無限',
     how: '操作taroo，讓他「跳」或「蹲」躲避障礙物，直至抵達終點。',
+    howEndless: '操作taroo，讓他「跳」或「蹲」躲避障礙物。', // 無限關沒有終點
     go: 'START!',
     fail: 'GAME OVER', clear: 'CLEAR!', next: 'NEXT',
     hurt: '好痛！',

@@ -40,7 +40,7 @@ Games.runner = x => {
     waiting = true; pad(false); Snd.music('bgm');
     const s = scene(.5); let time = 0;
     x.add(`<div class="bub"><b>${endless() ? R.endless : R.first}</b><span>${endless() ? R.far : x.t(R.goal, { n: GOAL })}</span></div>`);
-    x.add(`<p class="how">${R.how}</p>`);
+    x.add(`<p class="how">${endless() ? R.howEndless : R.how}</p>`);
     x.add(`<button class="start">${R.go}</button>`).onclick = () => { Snd.init(); Snd.fx('tap'); waiting = false; run(); };
     stop = x.frame(dt => { time += dt; s.scroll(time * s.P * 1.6); s.show('run', time); });
   };
