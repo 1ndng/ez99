@@ -118,6 +118,7 @@ window.T = {
     caught: '不對啊，你剛剛不是在玩{game}嗎。',
     lie: '為什麼騙我？',
     lieOpt: ['對不起', '對不起', '對不起'],
+    answer: '回答我。', // 第二階段按 BACK 想離開時
     next: '繼續',
   },
   cook: {

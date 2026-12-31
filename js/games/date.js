@@ -9,11 +9,18 @@ Games.date = x => {
   if (mode === 'second') {
     const game = x.prev && x.prev !== 'date' ? x.prev : x.most();
     let n = g.keep || 0;
-    pic('cafe'); line(D.where);
+    // 按 BACK 想離開：他說「回答我。」，過一下回到原本那句。問到「為什麼騙我？」之前都走不掉，之後要按三次才能離開
+    let now = [], tries = 0, wait;
+    const ask = (s, red) => { wait?.(); now = [s, red]; line(s, red); };
+    x.stage.parentNode.querySelector('.bk').addEventListener('click', e => {
+      if (n && ++tries >= 3) return;
+      e.stopImmediatePropagation(); Snd.fx('bad'); wait?.(); line(D.answer, 1); wait = x.after(1500, () => line(...now));
+    }, true);
+    pic('cafe'); ask(D.where);
     // 一直重複
-    const lie = () => { n++; g.keep = n; x.save(); if (n >= 2) x.seen(); line(D.lie, 1); opts(D.lieOpt, lie); };
+    const lie = () => { n++; g.keep = n; x.save(); if (n >= 2) x.seen(); ask(D.lie, 1); opts(D.lieOpt, lie); };
     if (n) { pic('odd'); Snd.stop(); return lie(); } // 離開再進來，他還在問
-    return opts(D.whereOpt, () => { Snd.stop(); /* 他發現的這一句，音樂突然停掉，照片換掉 */ pic('odd'); line(t(D.caught, { game: T.games[game] }), 1); opts([D.next], lie); });
+    return opts(D.whereOpt, () => { Snd.stop(); /* 他發現的這一句，音樂突然停掉，照片換掉 */ pic('odd'); ask(t(D.caught, { game: T.games[game] }), 1); opts([D.next], lie); });
   }
   const STEPS = ['walk', 'sick', 'cafe'].flatMap(k => D[k].map(s => ({ k, s })));
   // 初次異常：第一次在咖啡廳聊到一半開始，說前 HALF 句後恢復正常；再玩一次一進來就直接說後面的，說完強制退出
