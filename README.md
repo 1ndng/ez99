@@ -29,3 +29,5 @@
 ## 字體
 
 俐方體 11 號（Cubic 11），採 SIL Open Font License 1.1：https://github.com/ACh-K/Cubic-11
+
+更新任何 js 或 css 後，要把 `index.html` 裡所有 `?v=` 後面的數字換成新的，玩家的瀏覽器才會抓新版。
