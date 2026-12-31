@@ -167,7 +167,11 @@ const Main = (() => {
     const commit = () => {
       const secs = S.secs; S = fresh(true); S.secs = secs; S.thanks = true; save();
       const go = app.querySelector('.go'); go.disabled = true; go.textContent = T.admin.saving;
-      setTimeout(() => { const a = app.querySelector('.ap'); a.innerHTML = T.admin.done.map(x => `<div>${x}</div>`).join('') + `<button class="go">${T.admin.home}</button>`; Snd.fx('ok'); /* 工作臺一直沒有音樂，回到首頁才響起 */ a.querySelector('.go').onclick = home; }, 2500);
+      // 存好之後一行一行出現，全程沒有聲音，最後才出現 BACK；回到首頁音樂才響起
+      setTimeout(() => {
+        const a = app.querySelector('.ap'); a.innerHTML = T.admin.done.map(x => `<div style="visibility:hidden">${x}</div>`).join('') + `<button class="go" style="visibility:hidden">${T.admin.home}</button>`;
+        a.querySelector('.go').onclick = home; [...a.children].forEach((e, i, all) => setTimeout(() => { e.style.visibility = ''; }, i * 1000 + (i === all.length - 1 ? 500 : 0)));
+      }, 2500);
     };
     draw();
   }

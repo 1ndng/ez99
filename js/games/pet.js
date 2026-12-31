@@ -22,8 +22,8 @@ Games.pet = x => {
       say(P.out, 1); down();
       return mood > 0 ? x.after(350, () => { busy = false; }) : x.after(1300, () => x.broke());
     }
-    if (second) { Snd.stop(); g.keep = Math.min(MAX, mood + 1); x.save(); } // 換他照顧你，音樂突然停掉
-    acts++; show(second ? 'care' : k); Snd.fx(second ? 'ok' : 'coin'); say(second ? act(k) : pick(P.lines[k]), second); const up = mood < MAX; mood = Math.min(MAX, mood + 1); hud(up); float();
+    if (second) { g.keep = Math.min(MAX, mood + 1); x.save(); } // 換他照顧你；音樂照常、字也是平常的顏色
+    acts++; show(second ? 'care' : k); Snd.fx(second ? 'ok' : 'coin'); say(second ? act(k) : pick(P.lines[k])); const up = mood < MAX; mood = Math.min(MAX, mood + 1); hud(up); float();
     if (second) { did[k] = 1; if (Object.keys(did).length === KEYS.length) x.seen(); }
     // 還沒變回日常照也能按下一個；要換狀態的那次除外
     if (second || !(mood >= MAX || (mode === 'first' && acts >= 5))) x.after(450, () => { busy = false; });
@@ -36,8 +36,8 @@ Games.pet = x => {
   show('day'); hud(); say(pick(P.lines.idle));
   // 第二階段離開再進來：不用按，他也一直在照顧你
   if (second && g.keep) {
-    auto = true; Snd.stop(); mood = g.keep; show('care'); let i = 0;
-    const care = () => { if (!busy) { const k = KEYS[i++ % 3], b = q(`[data-k=${k}]`); b.classList.add('auto'); x.after(260, () => b.classList.remove('auto')); say(act(k), 1); Snd.fx('ok'); const up = mood < MAX; mood = g.keep = Math.min(MAX, mood + 1); hud(up); float(); x.save(); } x.after(2600, care); };
+    auto = true; mood = g.keep; show('care'); let i = 0;
+    const care = () => { if (!busy) { const k = KEYS[i++ % 3], b = q(`[data-k=${k}]`); b.classList.add('auto'); x.after(260, () => b.classList.remove('auto')); say(act(k)); Snd.fx('ok'); const up = mood < MAX; mood = g.keep = Math.min(MAX, mood + 1); hud(up); float(); x.save(); } x.after(2600, care); };
     hud(); care();
   }
 };
