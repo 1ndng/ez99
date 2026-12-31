@@ -23,6 +23,8 @@ Games.beat = x => {
   const down = new Map(), up = e => { if (down.has(e.pointerId)) { rel(down.get(e.pointerId)); down.delete(e.pointerId); } }; // 哪根手指按著哪顆星星
   addEventListener('keydown', kd); addEventListener('keyup', ku); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   x.stage.oncontextmenu = e => e.preventDefault();
+  // 一周目異常發生後不能退出：左上角按了沒反應，失敗的方塊也只剩再玩一次
+  let trap = false; x.stage.parentNode.querySelector('.bk').addEventListener('click', e => { if (trap) e.stopImmediatePropagation(); }, true);
   let keep = () => {}; // 第二階段：記住彈到哪裡，再進來時已經自己在彈
   x.onLeave = () => { keep(); met(); if (mode === 'first' && g.glitch >= 2) { g.broken = true; x.save(); } };
   // 開始畫面
@@ -94,7 +96,7 @@ Games.beat = x => {
     const fail = () => {
       const was = bad > 0; met(); over = true; playing = false; hit = rel = () => {}; Snd.stop(); Snd.fx('hit'); jd.textContent = ''; if (lv === 2) { g.top = Math.max(g.top || 0, score); x.save(); }
       if (was && g.glitch >= 2) return x.after(1500, () => x.broke());
-      x.after(900, () => x.popup({ title: B.fail, lines: lv === 2 ? [res(), t(B.top, { b: g.top.toLocaleString() })] : [res()], buttons: [[T.site.again, play, 'main'], leave] }));
+      x.after(900, () => x.popup({ title: B.fail, lines: lv === 2 ? [res(), t(B.top, { b: g.top.toLocaleString() })] : [res()], buttons: [[T.site.again, play, 'main'], ...(trap ? [] : [leave])] }));
     };
     const end = () => {
       over = true; playing = false; hit = rel = () => {}; Snd.fx('ok'); jd.textContent = B.clear;
@@ -107,7 +109,7 @@ Games.beat = x => {
       if (over) return false; const n = now(); if ((jt -= dt) < 0) jd.textContent = '';
       if (second && !joined && (old || n > JOIN)) { joined = true; if (!old) { stare(BEND - 2); /* 從變調開始，背景跟著慢慢變 */ const at = Snd.bend(SLOW, BEND); clk = { at, n: clk.n + (at - clk.at) / 1000, bend: 1, r: 1 }; } keep(); Snd.layer(Snd.compose(OTHER), !!old); tag.insertAdjacentHTML('beforeend', `<span class="two redt">♪ ${B.other}</span>`); }
       // 初次異常：音樂突然停掉，星星全部停在半空一秒，再無聲地掉下來
-      if (broken() && !hush) { hush = true; if (g.glitch) stare(0); /* 再玩一次時，第一顆星星就換背景 */ Snd.stop(); clk = { n, hold: 1 }; x.after(1000, () => { clk = { at: performance.now(), n, r: 1 }; }); }
+      if (broken() && !hush) { hush = trap = true; if (g.glitch) stare(0); /* 再玩一次時，第一顆星星就換背景 */ Snd.stop(); clk = { n, hold: 1 }; x.after(1000, () => { clk = { at: performance.now(), n, r: 1 }; }); }
       if (joined && !told && (old || n > JOIN + 4)) { told = true; x.seen(); }
       if ((endless || old) && n > lap * LEN - 4) { Snd.more(Snd.compose(SONG), lap * LEN - n); put(); if (notes.length > 600) notes.splice(0, 200); }
       for (const o of notes) {

@@ -18,27 +18,27 @@ Games.dress = x => {
   };
   q('.go').onclick = () => {
     if (wait) return;
-    // 前兩個任務有正確答案，穿錯只會搖頭，穿對會在照片上出現對話框（和「我討厭你」同一個位置），再換下一個任務
+    // 前兩個任務有正確答案，穿錯只會搖頭，穿對會在照片上出現對話框（和「不要」同一個位置），再換下一個任務
     const want = D.tasks[task].look;
     if (want) { const ok = now === want; move(ok ? 'yes' : 'no'); Snd.fx(ok ? 'ok' : 'bad'); if (ok) { wait = true; x.say(D.good, 'top:58%', 1900); x.after(1900, () => { wait = false; move(); ask(task + 1); }); } return; }
     // 第三個任務：第一階段開始異常，怎麼穿都不行，第三次後強制退出
-    if (mode === 'first') { const s = D.stay[no++]; Snd.stop(); /* 音樂突然停掉，再換衣服才回來 */ move('no'); Snd.fx('bad'); x.say(s, 'top:58%', no < D.stay.length ? 1900 : 0).classList.toggle('redt', no >= D.stay.length); /* 只有「我討厭你」是紅字 */ if (no >= D.stay.length) { wait = true; x.after(1300, hate); } return; }
+    if (mode === 'first') { const s = D.stay[no++]; Snd.stop(); /* 音樂突然停掉，再換衣服才回來 */ move('no'); Snd.fx('bad'); x.say(s, 'top:58%', no < D.stay.length ? 1900 : 0).classList.toggle('redt', no >= D.stay.length); /* 只有「不要」是紅字 */ if (no >= D.stay.length) { wait = true; x.after(1300, hate); } return; }
     move('yes'); Snd.fx('ok'); x.popup({ title: T.games.dress, lines: [D.freeWin], buttons: [[T.site.again, () => ask(0), 'main'], [T.site.leave, x.home]] });
   };
-  // 「我討厭你」留在同一個對話框裡，字一直增加：框先撐大到和照片差不多寬，之後字上下溢出來，蓋住左邊的照片（不會到右邊），然後強制退出
+  // 「不要」留在同一個對話框裡一直增加，對話框也跟著變大，最後佔滿整個照片格子，然後強制退出
   const hate = () => {
-    const app = x.stage.parentNode, s = q('.say'), doll = q('.doll'), H = s.offsetHeight, W0 = s.offsetWidth, W1 = Math.max(W0, doll.offsetWidth), H1 = H * 2.4;
-    const cx = x.stage.offsetLeft + s.offsetLeft, cy = x.stage.offsetTop + s.offsetTop + H / 2;
-    let top = 0; for (let e = doll; e && e !== app; e = e.offsetParent) top += e.offsetTop;
-    const low = top + doll.offsetHeight - cy, high = doll.offsetHeight + 12; // low：對話框中心到照片底部；high：要蓋滿的高度
+    const app = x.stage.parentNode, s = q('.say'), doll = q('.doll'), rect = e => { let l = 0, t = 0; for (let o = e; o && o !== app; o = o.offsetParent) { l += o.offsetLeft; t += o.offsetTop; } return [l, t, e.offsetWidth, e.offsetHeight]; };
+    const a = rect(s), b = rect(doll); a[0] -= a[2] / 2; // 對話框是用中線對齊的
     x.add('<div class="shield"></div>', app); // 這段時間不能按其他東西
-    const e = x.add(`<div class="say hate redt" style="left:${cx}px;top:${cy}px;transform:translate(-50%,-50%)"><p></p></div>`, app), p = e.firstChild; s.remove();
-    let n = 1, w = W0;
+    const e = x.add('<div class="say hate redt"><p></p></div>', app), p = e.firstChild; s.remove();
+    let n = 1; const END = 44;
     const more = i => {
-      w = Math.min(W1, w + 14); e.style.width = w + 'px'; e.style.height = Math.min(H1, H + i * 5) + 'px'; p.style.width = w - 12 + 'px';
-      if (p.offsetHeight < high) { n += 1 + (i > 30); p.textContent = D.hate.repeat(n); }
-      p.style.marginTop = -Math.max(0, p.offsetHeight / 2 - low - 6) + 'px'; // 碰到照片底部後改往上長
-      if (i < 24 || p.offsetHeight < high) x.after(50, () => more(i + 1)); else x.after(900, () => x.broke());
+      const k = Math.min(1, i / END), u = k * k * (3 - 2 * k), [l, t, w, h] = a.map((v, m) => v + (b[m] - v) * u);
+      e.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`; p.style.width = w - 20 + 'px';
+      const room = h - 14, add = c => { p.textContent = D.hate.repeat(c); return p.offsetHeight <= room; };
+      if (k < 1) { let c = n + 1 + Math.floor(i / 8); while (c > n && !add(c)) c--; n = c; add(n); return x.after(50, () => more(i + 1)); }
+      while (add(n + 1)) n++; add(n); // 最後把整格填滿
+      x.after(1000, () => x.broke());
     };
     more(0);
   };

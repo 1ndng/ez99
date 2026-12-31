@@ -5,7 +5,7 @@ Games.cook = x => {
   // 成燦是一張照片，用動作表示狀態：happy 跳一下、puzzled 搖晃、其他不動
   x.stage.innerHTML = `<div class="ask" hidden></div><div class="who"><div class="chef">${img('cook_chef')}</div><div class="ans" hidden></div></div>`;
   x.ctl.innerHTML = `<div class="cake">${img('cook_cake')}<canvas></canvas></div><button data-r>${C.reset}</button><button data-ok class="main">${C.done}</button>`;
-  const q = s => x.stage.querySelector(s), c = s => x.ctl.querySelector(s), cv = c('canvas'), p = cv.getContext('2d');
+  const q = s => x.stage.querySelector(s), c = s => x.ctl.querySelector(s), cv = c('canvas'), pen2d = cv.getContext('2d'), p = pen2d;
   const chef = k => { const e = q('.chef'); e.className = 'chef'; void e.offsetWidth; if (k) e.classList.add(k); };
   // ask：上方傳來的要求；ans：成燦自己說的話
   const talk = s => (txt, red) => { const e = q(s); e.hidden = true; void e.offsetWidth; e.textContent = txt; e.classList.toggle('redt', !!red); e.hidden = !txt; }, ask = talk('.ask'), ans = talk('.ans');
@@ -13,7 +13,7 @@ Games.cook = x => {
   // 醬料：每一筆是一串座標，以蛋糕上面的寬為 1，高為 RY；畫三層（深色邊、本體、亮光）
   const CHOCO = ['#43200f', '#6e3718', '#b87a4c'], RED = ['#7d0a0a', '#d3161a', '#ff8d80'], LINE = .034, RY = .5525;
   let lines = [], sos = [], fade = 1, grow = 0, drawing = null, pen = 0, busy = true, odd = 0;
-  const layer = (all, col) => [[1, 0], [.74, 0], [.17, -.2]].forEach(([w, off], i) => {
+  const layer = (all, col, p = pen2d) => [[1, 0], [.74, 0], [.17, -.2]].forEach(([w, off], i) => {
     const S = cv.width, u = LINE * S; p.strokeStyle = p.fillStyle = col[i]; p.lineCap = p.lineJoin = 'round';
     for (const l of all) {
       const P = l.map(([a, b]) => [a * S + off * u, b * S + off * u]); if (!P.length) continue; p.lineWidth = u * w;
@@ -26,9 +26,13 @@ Games.cook = x => {
   const draw = () => {
     p.clearRect(0, 0, cv.width, cv.height);
     if (fade > 0) { p.globalAlpha = fade; layer(lines, CHOCO); p.globalAlpha = 1; }
+    if (old.length) p.drawImage(under, 0, 0); // 之前寫的 SOS
     if (grow > 0) { let n = Math.floor(grow * sos.reduce((a, l) => a + l.length, 0)); const part = []; for (const l of sos) { if (n <= 0) break; part.push(l.slice(0, n)); n -= l.length; } layer(part, RED); }
   };
-  const size = () => { const s = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)); if (s && s !== cv.width) { cv.width = s; cv.height = Math.round(s * RY); } draw(); };
+  // 之前寫過的 SOS 先畫在另一張畫布上，一組疊一組，後寫的蓋住先寫的
+  const under = document.createElement('canvas'); let old = [];
+  const pile = () => { under.width = cv.width; under.height = cv.height; const u = under.getContext('2d'); old.forEach(s => layer(s, RED, u)); };
+  const size = () => { const s = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)); if (s && s !== cv.width) { cv.width = s; cv.height = Math.round(s * RY); pile(); } draw(); };
   x.resize = size; size();
 
   // 手機直拿時整個畫面轉了 90 度，座標要跟著換
@@ -49,27 +53,32 @@ Games.cook = x => {
   const wipe = () => { lines = []; sos = []; drawing = null; fade = 1; grow = 0; draw(); };
 
   // 異常：巧克力醬慢慢消失，紅色的 SOS 自己寫出來
-  const letters = (cx, cy, k, tilt = 0) => {
-    const curve = P => { const o = []; for (let i = 0; i < P.length - 1; i++) { const [a, b, d, e] = [P[i - 1] || P[i], P[i], P[i + 1], P[i + 2] || P[i + 1]]; for (let s = 0; s < 8; s++) { const u = s / 8, f = n => .5 * (2 * b[n] + (d[n] - a[n]) * u + (2 * a[n] - 5 * b[n] + 4 * d[n] - e[n]) * u * u + (3 * b[n] - a[n] - 3 * d[n] + e[n]) * u ** 3); o.push([f(0), f(1)]); } } o.push(P.at(-1)); return o; };
-    const S = curve([[.42, -.36], [.05, -.5], [-.36, -.3], [-.2, -.05], [.2, .08], [.38, .3], [0, .5], [-.42, .36]]), O = Array.from({ length: 41 }, (_, i) => [Math.sin(i * Math.PI / 20) * -.42, Math.cos(i * Math.PI / 20) * -.5]);
-    const put = (l, dx) => l.map(([a, b]) => { const X = (a * .8 + dx) * k, Y = b * k * 1.15; return [cx + X * Math.cos(tilt) - Y * Math.sin(tilt), cy + X * Math.sin(tilt) + Y * Math.cos(tilt)]; });
-    return [put(S, -1), put(O, 0), put(S, 1)];
+  // w：[第幾張, 中心 x, 中心 y, 寬幾倍, 高幾倍, 角度]
+  const letters = ([i, cx, cy, sx, sy, tilt]) => {
+    const all = SOS[i].flat(), mid = n => (Math.min(...all.map(v => v[n])) + Math.max(...all.map(v => v[n]))) / 2, mx = mid(0), my = mid(1), C = Math.cos(tilt), S = Math.sin(tilt);
+    return SOS[i].map(l => l.map(([a, b]) => { const X = (a - mx) * sx, Y = (b - my) * sy; return [cx + X * C - Y * S, cy + X * S + Y * C]; }));
+  };
+  // 畫滿蛋糕的那張照原樣；其他六張隨機改角度、位置和長寬，超出蛋糕就重挑
+  const FULL = (() => { const a = SOS[0].flat(), m = n => (Math.min(...a.map(v => v[n])) + Math.max(...a.map(v => v[n]))) / 2; return [0, m(0), m(1), 1, 1, 0]; })();
+  const loose = () => {
+    const r = (a, b) => a + Math.random() * (b - a), w = [1 + Math.floor(Math.random() * (SOS.length - 1)), 0, 0, r(.4, .95), r(.4, .95), r(-.7, .7)];
+    for (let n = 1; n < 400; n++) { w[1] = r(.05, .95); w[2] = r(.03, .52); if (letters(w).flat().every(([a, b]) => Math.hypot((a - .5) / (.5 - LINE / 2), (b - RY / 2) / (RY / 2 - LINE / 2)) < 1)) break; if (n % 25 === 0) { w[3] *= .85; w[4] *= .85; } }
+    return w;
   };
   const haunt = then => {
     busy = true; chef('puzzled'); Snd.stop(); /* 音樂突然停掉，一周目下一關才回來 */ Snd.fx('off'); let time = 0;
-    const w = !second || !odd ? [.5, RY / 2, .27, 0] : [.2 + Math.random() * .6, .12 + Math.random() * .31, .09 + Math.random() * .08, Math.random() * .8 - .4]; sos = letters(...w);
+    const wild = second && odd > 0, w = wild ? loose() : FULL; sos = letters(w);
+    const [gone, from, take] = wild ? [.2, .1, .4] : [.8, .7, 1.5]; // 醬料消失、開始寫、寫多久（秒）；第二階段失控後寫得很快
     if (second) { g.keep = [...(g.keep || []), w.map(v => +v.toFixed(3))].slice(-40); x.save(); } // 記住寫過的，再進來還在
-    const before = second && odd ? red.slice() : []; if (second) { odd++; red.push(...sos); red.splice(0, red.length - 120); }
-    const all = [...before, ...sos], n0 = before.reduce((a, l) => a + l.length, 0), n = all.reduce((a, l) => a + l.length, 0); sos = all;
+    grow = 0; if (second) odd++;
     x.frame(dt => {
-      time += dt; fade = Math.max(0, 1 - time / .8); grow = (n0 + (n - n0) * Math.max(0, Math.min(1, (time - .7) / 1.5))) / n; draw();
-      if (time < 2.2) return;
+      time += dt; fade = Math.max(0, 1 - time / gone); grow = Math.max(0, Math.min(1, (time - from) / take)); draw();
+      if (time < from + take) return;
       lines = []; fade = 1;
-      if (second) { x.seen(); busy = false; } else then?.();
+      if (second) { old = [...old, sos].slice(-40); sos = []; pile(); x.seen(); busy = false; } else then?.();
       return false;
     });
   };
-  const red = [];
 
   const clear = () => {
     const l = g.level; g.level++; x.save(); Snd.fx('ok'); ask(''); ans('');
@@ -101,9 +110,11 @@ Games.cook = x => {
     }
     Snd.fx('ok'); chef('happy'); ans(''); ask(C.good); x.after(1500, clear);
   });
+  if (g.keep) g.keep = g.keep.filter(w => w.length === 6 && SOS[w[0]]); // 舊版記的格式不同，略過
+  if (g.keep && !g.keep.length) g.keep = [FULL];
   // 第二階段離開再進來：寫過的 SOS 都還在，不用畫也會越寫越多
   if (second && g.keep) {
-    start(); Snd.stop(); red.push(...g.keep.flatMap(w => letters(...w))); odd = g.keep.length; sos = red.slice(); grow = 1; draw();
-    const more = () => { if (!busy && !drawing) haunt(); x.after(3200 + Math.random() * 1200, more); }; x.after(1600, more);
+    start(); Snd.stop(); old = g.keep.map(letters); odd = g.keep.length; pile(); draw();
+    const more = () => { if (!busy && !drawing) haunt(); x.after(700 + Math.random() * 500, more); }; x.after(900, more);
   } else second ? start() : x.popup({ title: T.games.cook, lines: [C.how], buttons: [[C.go, start, 'main']] });
 };
