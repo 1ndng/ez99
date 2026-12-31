@@ -250,7 +250,7 @@ button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 /* 燦榮：照片調暗當背景，最下面六顆星星 */
 #app[data-g=beat]{grid-template-columns:minmax(0,1fr)}
 [data-g=beat] .ctl{display:none}[data-g=beat] .stage{margin:8px 10px;border:0;border-radius:0;background:#0f0b1c;box-shadow:0 0 18px #fff0a030}
-[data-g=beat] .bgp{filter:brightness(.5) saturate(.9);object-position:50% 22%}[data-g=beat] .bgp[data-k=odd]{object-position:50% 15%}
+[data-g=beat] .bgp{filter:brightness(.5) saturate(.9);object-position:50% 22%}[data-g=beat] .bgp[data-k=odd]{object-position:50% 15%}[data-g=beat] .stare{object-position:50% 100%;opacity:0}
 .lane{position:absolute;top:0;bottom:0;width:calc(100%/5);cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.lane.on{background:linear-gradient(transparent 30%,#ffffff30)}
 .tgt,.nte{position:absolute;width:calc(100%/5);height:min(29cqh,16.6cqw,134px);margin-top:calc(min(29cqh,16.6cqw,134px)/-2);display:flex;justify-content:center;pointer-events:none}
 .tgt{left:0;width:100%}.nte{top:0;z-index:3;will-change:transform}.tgt img,.nte img{height:100%;width:auto}.nte img{transform:scale(.88)}

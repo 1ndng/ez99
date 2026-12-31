@@ -12,8 +12,10 @@ Games.beat = x => {
   const ODD = 20; // 無限關開始幾秒後全部變成 MISS（初次異常；再玩一次時從開頭就 MISS）
   // 關卡：新手關 20 秒；無限關會越來越快，一周目從第 20 秒起異常，二周目正常；第二階段用第三張照片
   let lv = mode === 'normal' || (mode === 'first' && (g.songs || g.glitch)) ? 2 : 1; // 二周目沒有新手關
-  x.stage.innerHTML = `<img class="cover bgp" alt="">`;
-  const bg = () => { const k = second ? 'odd' : 'level' + lv, e = x.stage.querySelector('.bgp'); e.src = art('beat_' + k); e.dataset.k = k; };
+  x.stage.innerHTML = `<img class="cover bgp" alt=""><img class="cover bgp stare" src="${art('beat_stare')}" alt="">`;
+  const bg = () => { const k = second ? 'odd' : 'level' + lv, e = x.stage.querySelector('.bgp'); e.src = art('beat_' + k); e.dataset.k = k; stare(second && g.keep ? 0 : -1); };
+  // 背景換成盯著看的那張：sec 秒內慢慢變過去，0 是馬上換，-1 是收起來
+  const stare = sec => { const e = x.stage.querySelector('.stare'); e.style.transition = sec > 0 ? `opacity ${sec}s linear` : 'none'; void e.offsetWidth; e.style.opacity = sec < 0 ? 0 : 1; };
   const N = 5;
   let hit = () => {}, rel = () => {}, stop, met = () => {}, playing = false;
   const clear = () => x.stage.querySelectorAll('.nte,.lane,.judge,.hp,.pts,.rdy,.say,.now').forEach(e => e.remove());
@@ -103,9 +105,9 @@ Games.beat = x => {
     hud();
     stop = x.frame(dt => {
       if (over) return false; const n = now(); if ((jt -= dt) < 0) jd.textContent = '';
-      if (second && !joined && (old || n > JOIN)) { joined = true; if (!old) { const at = Snd.bend(SLOW, BEND); clk = { at, n: clk.n + (at - clk.at) / 1000, bend: 1, r: 1 }; } keep(); Snd.layer(Snd.compose(OTHER), !!old); tag.insertAdjacentHTML('beforeend', `<span class="two redt">♪ ${B.other}</span>`); }
+      if (second && !joined && (old || n > JOIN)) { joined = true; if (!old) { stare(BEND - 2); /* 從變調開始，背景跟著慢慢變 */ const at = Snd.bend(SLOW, BEND); clk = { at, n: clk.n + (at - clk.at) / 1000, bend: 1, r: 1 }; } keep(); Snd.layer(Snd.compose(OTHER), !!old); tag.insertAdjacentHTML('beforeend', `<span class="two redt">♪ ${B.other}</span>`); }
       // 初次異常：音樂突然停掉，星星全部停在半空一秒，再無聲地掉下來
-      if (broken() && !hush) { hush = true; Snd.stop(); clk = { n, hold: 1 }; x.after(1000, () => { clk = { at: performance.now(), n, r: 1 }; }); }
+      if (broken() && !hush) { hush = true; if (g.glitch) stare(0); /* 再玩一次時，第一顆星星就換背景 */ Snd.stop(); clk = { n, hold: 1 }; x.after(1000, () => { clk = { at: performance.now(), n, r: 1 }; }); }
       if (joined && !told && (old || n > JOIN + 4)) { told = true; x.seen(); }
       if ((endless || old) && n > lap * LEN - 4) { Snd.more(Snd.compose(SONG), lap * LEN - n); put(); if (notes.length > 600) notes.splice(0, 200); }
       for (const o of notes) {

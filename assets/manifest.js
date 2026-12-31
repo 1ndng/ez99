@@ -58,6 +58,7 @@ window.ASSET_FILES = {
   beat_level1: 'assets/beat/level1.webp',
   beat_level2: 'assets/beat/level2.webp',
   beat_odd: 'assets/beat/odd.webp',
+  beat_stare: 'assets/beat/stare.webp', // 初次異常後再玩一次、第二階段變調後的背景
   beat_star: null,
   pet_day: 'assets/pet/day.webp',
   pet_feed: 'assets/pet/feed.webp',
