@@ -5,9 +5,9 @@ Games.dress = x => {
   if (!LOOKS.includes(g.look)) g.look = 1;
   let now = g.look, no = 0, task = 0, wait = false;
   x.stage.innerHTML = `<div class="doll">${img('dress_look' + now)}</div><button class="go">${D.go}</button>`;
-  x.ctl.innerHTML = `${second ? '' : '<p class="task"></p>'}<div class="closet"><div class="parts">${LOOKS.map(k => `<button data-p="${k}">${img('dress_item' + k)}</button>`).join('')}</div></div>`;
+  x.ctl.innerHTML = `<p class="task"></p><div class="closet"><div class="parts">${LOOKS.map(k => `<button data-p="${k}">${img('dress_item' + k)}</button>`).join('')}</div></div>`;
   const q = s => x.stage.querySelector(s);
-  const ask = n => { task = n; if (!second) x.ctl.querySelector('.task').textContent = D.tasks[n].say; };
+  const ask = n => { task = n; x.ctl.querySelector('.task').textContent = second ? D.free : D.tasks[n].say; };
   // 先載好全部照片，按了馬上換
   const pre = LOOKS.map(k => Object.assign(new Image(), { src: art('dress_look' + k) }));
   const move = c => { const e = q('.doll'); e.classList.remove('no', 'yes'); void e.offsetWidth; if (c) e.classList.add(c); };
