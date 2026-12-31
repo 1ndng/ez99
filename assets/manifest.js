@@ -3,8 +3,8 @@
 window.ASSET_FILES = {
   date_walk: 'assets/date/walk.webp',
   date_sick: 'assets/date/sick.webp',
-  date_cafe: 'assets/date/cafe.webp',
-  date_odd: 'assets/date/caught.webp',
+  date_cafe: 'assets/date/cup.webp',
+  date_odd: 'assets/date/look.webp',
   dress_item1: 'assets/dress/item1.webp',
   dress_item2: 'assets/dress/item2.webp',
   dress_item3: 'assets/dress/item3.webp',

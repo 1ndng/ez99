@@ -1,7 +1,7 @@
-// 恩奭：乙女對話。三段劇情各一張照片：帶狗散步、生病在家、咖啡廳；第二階段被他發現時換成第四張
+// 恩奭：乙女對話。三段劇情各一張照片：帶狗散步、生病在家、咖啡廳；異常時換成第四張（位置和大小跟咖啡廳對齊，只有眼神不同）
 Games.date = x => {
   const { T, t, g, mode } = x, D = T.date;
-  const PIC = { walk: '50% 62%', sick: '50% 56%', cafe: '50% 66%', odd: '46% 0%' }; // 照片要露出的位置
+  const PIC = { walk: '50% 62%', sick: '50% 56%', cafe: '50% 42%', odd: '50% 42%' }; // 照片要露出的位置
   x.stage.innerHTML = Object.keys(PIC).map(k => `<img class="cover pic" data-k="${k}" src="${art('date_' + k)}" style="object-position:${PIC[k]}" alt="">`).join('') + `<div class="talk"><b>${D.name}</b><p></p></div>`;
   const q = s => x.stage.querySelector(s), pic = k => x.stage.querySelectorAll('.pic').forEach(e => e.classList.toggle('on', e.dataset.k === k));
   const line = (s, red) => { const e = q('.talk p'); e.textContent = s; e.classList.toggle('redt', !!red); }; // red：異常文字
@@ -34,7 +34,7 @@ Games.date = x => {
     const at = odd + (again ? HALF : 0);
     if (at >= (again ? D.odd.length : HALF)) { ended = true; x.glitch(); if (again) return x.after(500, () => x.broke()); Snd.music('bgm'); return done(); }
     if (!odd) Snd.stop(); // 音樂突然停掉，恢復正常後才回來
-    pic('cafe'); /* 照片不變，一直是咖啡廳 */ line(D.odd[at], at >= HALF); /* 只有後面兩句是紅字 */ opts(D.oddOpt[at], strange); odd++;
+    pic('odd'); /* 同一個咖啡廳，但他抬眼看著你；恢復正常後換回來 */ line(D.odd[at], at >= HALF); /* 只有後面兩句是紅字 */ opts(D.oddOpt[at], strange); odd++;
   };
   const step = i => {
     if (mode === 'first' && i >= oddAt()) return strange();
